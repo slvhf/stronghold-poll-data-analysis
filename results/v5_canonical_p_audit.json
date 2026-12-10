@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-11 05:22:46",
-  "elapsed_sec": 15.52,
+  "generated_at": "2026-12-11 05:32:14",
+  "elapsed_sec": 13.97,
   "canonical_repo": "slvhf/stronghold-poll-data-analysis",
-  "canonical_commit": "27ae13f",
+  "canonical_commit": "5246b36",
   "canonical_data_baseline": "378fb93",
   "all": {
     "era": "all",
@@ -3233,7 +3233,7 @@
     }
   },
   "p_audit_summary": {
-    "canonical_commit": "27ae13f",
+    "canonical_commit": "5246b36",
     "canonical_data_baseline": "378fb93",
     "multiple_testing_counts_378fb93": {
       "all_core_n_tests": 72,
@@ -4212,6 +4212,7 @@
   },
   "root_cause_diagnostics": {
     "all": {
+      "exclusion_scope_note": "378fb93 historical baseline residual diagnostics matching video_stats_bundle.json (does NOT apply the post-hoc 6-page audited_exclusions.py ID filter; see top-level era blocks for 6-page-excluded results).",
       "h3_multi_round_dispersion_378fb93": {
         "default_378fb93_true_round": {
           "n_blocks": 63,
@@ -4501,6 +4502,7 @@
       }
     },
     "post_1202": {
+      "exclusion_scope_note": "378fb93 historical baseline residual diagnostics matching video_stats_bundle.json (does NOT apply the post-hoc 6-page audited_exclusions.py ID filter; see top-level era blocks for 6-page-excluded results).",
       "h3_multi_round_dispersion_378fb93": {
         "default_378fb93_true_round": {
           "n_blocks": 25,

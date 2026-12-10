@@ -330,9 +330,11 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
         rng_jb = np.random.default_rng(20261288 + len(all_ok_keys))
         b_gaps = []
         b_diffs = []
+        n_boot_all_cells = 0
         for _ in range(500):
             mult = rng_jb.multinomial(G, np.full(G, 1.0 / G))
             g_acc = d_acc = w_acc = 0.0
+            cells_present = 0
             for wn, pred_pp, idx_a, y1a, n1a, y2a, n2a in packed:
                 m_c = mult[idx_a]
                 sn1 = float(np.dot(m_c, n1a))
@@ -342,6 +344,9 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
                     d_acc += wn * dp
                     g_acc += wn * (dp - pred_pp)
                     w_acc += wn
+                    cells_present += 1
+            if cells_present == len(packed):
+                n_boot_all_cells += 1
             if w_acc > 0.5:
                 b_diffs.append(d_acc / w_acc)
                 b_gaps.append(g_acc / w_acc)
@@ -354,6 +359,7 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
                 "n_matches": G,
                 "n_boot": 500,
                 "n_boot_valid": int(len(b_gaps_arr)),
+                "n_boot_all_cells_present": int(n_boot_all_cells),
                 "iv_weighted_obs_diff_pp": round(obs_diff_w, 4),
                 "iv_weighted_pred_excl1_pp": round(obs_pred_w, 4),
                 "iv_weighted_gap_obs_minus_pred_pp": round(obs_gap, 4),
@@ -370,6 +376,7 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
                 "n_matches": G,
                 "n_boot": 500,
                 "n_boot_valid": int(len(b_gaps_arr)),
+                "n_boot_all_cells_present": int(n_boot_all_cells),
                 "iv_weighted_obs_diff_pp": round(obs_diff_w, 4),
                 "iv_weighted_pred_excl1_pp": round(obs_pred_w, 4),
                 "iv_weighted_gap_obs_minus_pred_pp": round(obs_gap, 4),

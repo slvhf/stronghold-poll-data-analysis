@@ -90,7 +90,7 @@
 │   │   ├── analyze_purchases_fresh_vs_stale.py     # 基于 purchases_clean.parquet 按刚买(dr≤1)/久买(dr≥4)分层、各比未买(k=0)对子卡听检验
 │   │   ├── run_pair_hold_analysis.py               # 快照级对子卡听与购买质检完整分析脚本
 │   │   ├── audit_p_lt_005.py                       # 旧五份结果选定探索性字段名义 p 值清单与专项核查（含按局聚类离散度与按页配对末槽检验）
-│   │   ├── audited_exclusions.py                   # 共享原片核验 6 页非普通刷新 clean_roll_id 清单（供 audit_p_lt_005 / compute_excl1_6x6 / compute_near20_curve / compute_n_roll_x_prob / check_single_rnd_n10 / analyze_purchases_fresh_vs_stale 统一剔除）
+│   │   ├── audited_exclusions.py                   # 共享原片核验 6 页非普通刷新 clean_roll_id 清单（供 compute_excl1_6x6 / compute_near20_curve / compute_n_roll_x_prob / check_single_rnd_n10 / analyze_purchases_fresh_vs_stale 及 audit_p_lt_005 规范专项分支〔分阶排一、同页重数、末槽、近20刷〕剔除；audit_p_lt_005 中 378fb93 历史残差诊断块另保原基线口径未追加6页ID剔除）
 │   │   ├── compute_excl1_6x6.py                    # 6×6 商店/阶位参考检验矩阵（含整局联合 Bootstrap 与 Holm 校正）
 │   │   ├── compute_n_roll_x_prob.py                # 按时间相邻的 10/20 个合格刷新页出 x 次分布（各序列等权、按局聚类 SE，含单回合子表）
 │   │   └── check_single_rnd_n10.py                 # 重建单回合 10 合格刷新页分布专项模块（由上脚本自动调用）

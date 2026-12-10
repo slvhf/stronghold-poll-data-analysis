@@ -751,17 +751,18 @@ def compute_era_v5_block(
     h3_ci_hi = float(h3_sn["ci95_pp"][1])
     k_eff_whole = 100.0 / h3_r2 if h3_r2 > 0 else 51.0
     by_k = {}
+    h3_se_valid = math.isfinite(h3_se) and h3_se > 1e-12
     for k_ex in (1, 2, 3, 5, 10, 15, 20):
         pred_ke = h3_r2 * k_ex / max(1.0, k_eff_whole - k_ex)
         pred_75 = h3_r2 * k_ex / max(1.0, 75.0 - k_ex)
         by_k[f"k_{k_ex}"] = {
             "k_excluded_ops": k_ex,
             "pred_pp_copyweighted_keff": round(pred_ke, 4),
-            "p_reject_copyweighted_keff": float(stats.norm.cdf((h3_diff - pred_ke) / h3_se)),
-            "power_alpha05_copyweighted_keff": float(stats.norm.sf(1.6448536 - pred_ke / h3_se)),
+            "p_reject_copyweighted_keff": float(stats.norm.cdf((h3_diff - pred_ke) / h3_se)) if h3_se_valid else None,
+            "power_alpha05_copyweighted_keff": float(stats.norm.sf(1.6448536 - pred_ke / h3_se)) if h3_se_valid else None,
             "pred_pp_nominal_K75": round(pred_75, 4),
-            "p_reject_nominal_K75": float(stats.norm.cdf((h3_diff - pred_75) / h3_se)),
-            "power_alpha05_nominal_K75": float(stats.norm.sf(1.6448536 - pred_75 / h3_se)),
+            "p_reject_nominal_K75": float(stats.norm.cdf((h3_diff - pred_75) / h3_se)) if h3_se_valid else None,
+            "power_alpha05_nominal_K75": float(stats.norm.sf(1.6448536 - pred_75 / h3_se)) if h3_se_valid else None,
         }
     whole_pool_excl_bounds = {
         "h3_same_vs_next_diff_pp": round(h3_diff, 4),
@@ -1428,6 +1429,10 @@ def run_378fb93_residual_diagnostics(ctx: dict[str, Any], gd: dict[str, Any], th
     }
 
     return {
+        "exclusion_scope_note": (
+            "378fb93 historical baseline residual diagnostics matching video_stats_bundle.json "
+            "(does NOT apply the post-hoc 6-page audited_exclusions.py ID filter; see top-level era blocks for 6-page-excluded results)."
+        ),
         "h3_multi_round_dispersion_378fb93": disp_378,
         "h2_same_page_without_replacement": h2_per_lv,
         "h1_within_round_sp_lock_sensitivity": h1_sp_diag,

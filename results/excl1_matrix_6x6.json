@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11 05:22:50",
+  "generated_at": "2026-12-11 05:32:18",
   "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2), opportunity-weighted ratio-of-sums per cell; dual-era canonicalized; L1-L4 all slots, L5-L6 Slots 0..3; theoretical reference pred_excl1_pp uses v3.1.1 random 5+5 Ban average K_t under equal-weight, independent-per-round uniform exclusion (not per-match Ban solved); joint match-block bootstrap (B=500) across all cells simultaneously",
   "K_t_theory_active_ops": {
     "T1": 12.37,
@@ -706,6 +706,7 @@
       "n_matches": 904,
       "n_boot": 500,
       "n_boot_valid": 500,
+      "n_boot_all_cells_present": 500,
       "iv_weighted_obs_diff_pp": 0.0122,
       "iv_weighted_pred_excl1_pp": 0.4728,
       "iv_weighted_gap_obs_minus_pred_pp": -0.4606,
@@ -1377,6 +1378,7 @@
       "n_matches": 302,
       "n_boot": 500,
       "n_boot_valid": 500,
+      "n_boot_all_cells_present": 500,
       "iv_weighted_obs_diff_pp": -0.004,
       "iv_weighted_pred_excl1_pp": 0.4765,
       "iv_weighted_gap_obs_minus_pred_pp": -0.4805,
