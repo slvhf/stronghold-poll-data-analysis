@@ -2275,7 +2275,7 @@ def run_full_analysis(
         f"- **H3 多回合连D离散度**: `{len(chi2_obs_ratios)}` 组高刷同本多回合块，实测 `Chi2/df = {h3_per_round['multi_round_dispersion']['obs_mean_chi2_df']:.4f}` vs `100` 次随机置换均值 `{h3_per_round['multi_round_dispersion']['null_mean_chi2_df']:.4f}`（块间配对 t 检验 `p = {p_chi:.4f}`；提示回合间存在轻度额外组成波动，锁店/耗池/换阵均属候选解释，需与主检验一并解读）。",
         f"- **H4 碰牌分阶去重计数**: `{h4_rewards.get('tier_counts', {})}`（均为 `round > 0` 且按同局同轮同三张折叠去重后的精确口径）。",
         "",
-        "## 三、玩家体感“牌包/牌浪”的纯随机定量示例（固定五本代表池 25,000 次蒙特卡洛）",
+        "## 三、玩家体感“牌包/牌浪”的纯随机定量示例（固定五本代表池 25,000 次蒙特卡洛；特定卡全空率为同一固定池解析值）",
         f"- **Ban 位缩容**: 142 张可见干员经 5 大 5 小 Ban 后，单局平均仅剩 `{illusions['ban_pool_shrink']['active_ops_mean']:.1f}` 张（缩水 `{illusions['ban_pool_shrink']['shrink_pct']:.1f}%`）。",
         f"- **纯随机 5 本连 D 20 下（100 槽，固定示例池）**:",
         f"  - 至少有 1 张干员刷出 `≥ 4 次` 的概率：**`{illusions['poisson_clumping_20_rolls_pure_random']['prob_max_op_ge_4_pct']:.1f}%`**（`≥ 5 次`: **`{illusions['poisson_clumping_20_rolls_pure_random']['prob_max_op_ge_5_pct']:.1f}%`**）",

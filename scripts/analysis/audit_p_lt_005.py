@@ -752,9 +752,11 @@ def compute_era_v5_block(
     k_eff_whole = 100.0 / h3_r2 if h3_r2 > 0 else 51.0
     by_k = {}
     h3_se_valid = math.isfinite(h3_se) and h3_se > 1e-12
+    r_base_75 = 100.0 / 75.0
     for k_ex in (1, 2, 3, 5, 10, 15, 20):
+        # Self-consistent equal-weight random-exclusion formula: 100*k / [K*(K-k)] pp (where r_base = 100/K)
         pred_ke = h3_r2 * k_ex / max(1.0, k_eff_whole - k_ex)
-        pred_75 = h3_r2 * k_ex / max(1.0, 75.0 - k_ex)
+        pred_75 = 100.0 * k_ex / (75.0 * max(1.0, 75.0 - k_ex))
         by_k[f"k_{k_ex}"] = {
             "k_excluded_ops": k_ex,
             "pred_pp_copyweighted_keff": round(pred_ke, 4),
@@ -765,6 +767,7 @@ def compute_era_v5_block(
             "power_alpha05_nominal_K75": float(stats.norm.sf(1.6448536 - pred_75 / h3_se)) if h3_se_valid else None,
         }
     whole_pool_excl_bounds = {
+        "model_note": "Both K_eff=100/r_2 and nominal K=75 use the self-consistent equal-weight random-exclusion formula 100*k/[K*(K-k)] pp (r_base=100/K).",
         "h3_same_vs_next_diff_pp": round(h3_diff, 4),
         "h3_same_vs_next_se_pp": round(h3_se, 4),
         "h3_same_vs_next_ci95_pp": [round(float(x), 4) for x in h3_sn["ci95_pp"]],
@@ -774,7 +777,7 @@ def compute_era_v5_block(
             max(0.0, k_eff_whole * h3_ci_hi / max(1e-9, h3_r2 + h3_ci_hi)) if h3_ci_hi > 0 else 0.0, 2
         ),
         "upper95_max_excluded_ops_nominal_K75": round(
-            max(0.0, 75.0 * h3_ci_hi / max(1e-9, h3_r2 + h3_ci_hi)) if h3_ci_hi > 0 else 0.0, 2
+            max(0.0, 75.0 * h3_ci_hi / max(1e-9, r_base_75 + h3_ci_hi)) if h3_ci_hi > 0 else 0.0, 2
         ),
         "by_k": by_k,
     }
@@ -856,7 +859,32 @@ def compute_era_v5_block(
         m_ch[v] += p_cs * (10 * m)
         m_co[v] += 10 * m
 
-    wvc = htv.cluster_ratio_diff(m_wh, m_wo, m_ch, m_co, n_boot=1000, seed=20261211)
+    wvc = htv.cluster_ratio_diff(m_wh, m_wo, m_ch, m_co, n_boot=1000, seed=20261211) if (w_opps > 0 and m_wh) else {}
+    wvc_ok = isinstance(wvc, dict) and ("diff_pp" in wvc) and (w_opps > 0)
+    within_vs_cs_obj = (
+        {
+            "status": "ok",
+            "n_pages": int(n_pg_paired),
+            "within_page_pair_pct": round(w_hits / w_opps * 100.0, 4),
+            "samernd_crossslot_pair_pct": round(cs_exp / w_opps * 100.0, 4),
+            "ratio": round(w_hits / cs_exp, 4) if cs_exp > 0 else None,
+            "diff_pp": round(float(wvc["diff_pp"]), 4),
+            "ci95_pp": [round(float(x), 4) for x in wvc["ci95_pp"]],
+            "p_two_sided": float(wvc["p_two_sided"]),
+            "ci_vs_p_note": "ci95_pp is percentile match-block bootstrap 95% CI; p_two_sided is Wald two-sided p using max(SE_cluster, SE_boot)",
+        }
+        if wvc_ok
+        else {
+            "status": "no_paired_rounds",
+            "n_pages": int(n_pg_paired),
+            "within_page_pair_pct": None,
+            "samernd_crossslot_pair_pct": None,
+            "ratio": None,
+            "diff_pp": None,
+            "ci95_pp": None,
+            "p_two_sided": None,
+        }
+    )
     same_page_audit = {
         "n_pages_raw": int(sum(hist_raw.values())),
         "n_excluded_audited_special_or_cv": len(excluded_list),
@@ -869,16 +897,7 @@ def compute_era_v5_block(
         "pct_verified": {str(k): round(hist_ver[k] / max(1, n_ver) * 100.0, 4) for k in range(1, 6)},
         "untouched_4p_norep_theory_expected_n": {str(k): float(theo_exp[k - 1]) for k in range(1, 6)},
         "untouched_4p_norep_theory_pct": {str(k): float(theo_exp[k - 1] / max(1, n_ver) * 100.0) for k in range(1, 6)},
-        "within_page_vs_samernd_crossslot": {
-            "n_pages": int(n_pg_paired),
-            "within_page_pair_pct": round(w_hits / max(1, w_opps) * 100.0, 4),
-            "samernd_crossslot_pair_pct": round(cs_exp / max(1, w_opps) * 100.0, 4),
-            "ratio": round(w_hits / max(1e-9, cs_exp), 4),
-            "diff_pp": round(float(wvc["diff_pp"]), 4),
-            "ci95_pp": [round(float(x), 4) for x in wvc["ci95_pp"]],
-            "p_two_sided": float(wvc["p_two_sided"]),
-            "ci_vs_p_note": "ci95_pp is percentile match-block bootstrap 95% CI; p_two_sided is Wald two-sided p using max(SE_cluster, SE_boot)",
-        },
+        "within_page_vs_samernd_crossslot": within_vs_cs_obj,
     }
 
     # ------------------------------------------------------------------
@@ -951,6 +970,7 @@ def compute_era_v5_block(
             },
             "slot4_vs_slots0_3_miracle_leak_check": {
                 "status": "ok" if has_exp else "no_exposure",
+                "clustered_inference_status": "ok" if p_mc is not None else "insufficient_clusters_or_zero_se",
                 "slot4_pct": round(s4_h / s4_n * 100.0, 2) if s4_n > 0 else None,
                 "slots0_3_mean_pct": round(s03_h / s03_n * 100.0, 2) if s03_n > 0 else None,
                 "diff_pp": round(mean_diff_pp, 2) if mean_diff_pp is not None else None,

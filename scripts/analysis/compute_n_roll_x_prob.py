@@ -127,8 +127,7 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
         shuf_card_hist = np.zeros((len(seqs), 6), dtype=np.float64)
         obs_slots_mean = np.zeros(len(seqs), dtype=np.float64)
 
-        # Average active ops by level under official 5+5 bans (computed cleanly below too)
-        # First compute exact active ops distribution & theoretical curves matched to lv_weights!
+        # Average active ops by level under official 5+5 bans (per-ban actual K used in MC reference; mean K used as window denominator floor)
         cfg = json.load(open(REPO_ROOT / "data" / "game_spec" / "act3autochess-v3_1_1" / "config.json", encoding="utf-8"))
         pc_4p = {int(k): int(v) * int(cfg["economy"]["coopPoolMultiplier"]) for k, v in cfg["economy"]["poolCopies"].items()}
         core_b, addon_b = list(gd_v311["core_bonds"]), list(gd_v311["addon_bonds"])
