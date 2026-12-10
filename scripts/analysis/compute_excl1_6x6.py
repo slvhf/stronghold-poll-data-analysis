@@ -347,7 +347,6 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
                     cells_present += 1
             if cells_present == len(packed):
                 n_boot_all_cells += 1
-            if w_acc > 0.5:
                 b_diffs.append(d_acc / w_acc)
                 b_gaps.append(g_acc / w_acc)
         b_gaps_arr = np.array(b_gaps)
