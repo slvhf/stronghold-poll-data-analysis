@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-11 04:31:26",
-  "elapsed_sec": 15.06,
+  "generated_at": "2026-12-11 04:42:03",
+  "elapsed_sec": 15.65,
   "canonical_repo": "slvhf/stronghold-poll-data-analysis",
-  "canonical_commit": "7a1a8fa",
+  "canonical_commit": "a11b97a",
   "canonical_data_baseline": "378fb93",
   "all": {
     "era": "all",
@@ -3189,7 +3189,7 @@
     }
   },
   "p_audit_summary": {
-    "canonical_commit": "7a1a8fa",
+    "canonical_commit": "a11b97a",
     "canonical_data_baseline": "378fb93",
     "multiple_testing_counts_378fb93": {
       "all_core_n_tests": 72,
@@ -3248,6 +3248,8 @@
         "root_cause": "Positive (opposite to negative-reversal claim); excluding Slot-4 & duplicate-slot transitions yields non-significant differences in both eras (ALL +0.054 pp p=0.847; Post-12.2 +0.692 pp p=0.163)."
       },
       "h2_same_page_dup": {
+        "slot_rule": "all_eligible_slots_up_to_5 (not restricted to full 5-slot pages; see same_page_audit for strict 5-slot)",
+        "comparison": "same_page_cross_slot_vs_same_round_cross_page_cross_slot",
         "all_5slots_diff_pp": -0.09023125982476309,
         "all_5slots_p": 0.02297043431825586,
         "all_slots0_3_diff_pp": -0.05889294417331416,
@@ -3338,15 +3340,15 @@
           },
           "static_plus_2_5pct_unflagged_frozen": {
             "n_sim": 250,
-            "obs_chi2_df": 1.0801014719338795,
-            "null_chi2_df": 1.0109371890426289,
-            "excess": 0.06916428289125065
+            "obs_chi2_df": 1.0560392550960664,
+            "null_chi2_df": 1.008876852360218,
+            "excess": 0.047162402735848374
           },
           "targeted_4p_buyout_plus_2_5pct_frozen": {
             "n_sim": 250,
-            "obs_chi2_df": 1.0698095801399479,
-            "null_chi2_df": 1.0088203290563433,
-            "excess": 0.060989251083604534
+            "obs_chi2_df": 1.073056703675134,
+            "null_chi2_df": 1.0105949523296485,
+            "excess": 0.06246175134548548
           }
         },
         "root_cause": "Descriptive sensitivity diagnostics restricting span <=2,400s and dropping order-dependent within-round same-slot duplicates shrink excess dispersion to +0.0291 (51 ALL blocks) / +0.0409 (19 Post blocks) while altering the sample (p omitted on drop_same_pos branches because slot-level permutation does not re-apply order-dependent removal); adjacent rounds (|dr|=1) show no detected excess whereas |dr|>=3 shows excess (no formal difference-of-p test performed)."
@@ -4245,15 +4247,15 @@
           },
           "static_plus_2_5pct_unflagged_frozen": {
             "n_sim": 250,
-            "obs_chi2_df": 1.0801,
-            "null_chi2_df": 1.01094,
-            "excess": 0.06916
+            "obs_chi2_df": 1.05604,
+            "null_chi2_df": 1.00888,
+            "excess": 0.04716
           },
           "targeted_4p_buyout_plus_2_5pct_frozen": {
             "n_sim": 250,
-            "obs_chi2_df": 1.06981,
-            "null_chi2_df": 1.00882,
-            "excess": 0.06099
+            "obs_chi2_df": 1.07306,
+            "null_chi2_df": 1.01059,
+            "excess": 0.06246
           }
         }
       },

@@ -203,7 +203,21 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
             res = htv.cluster_ratio_diff(py1, pn1, py2, pn2, n_boot=500, seed=20261200 + L * 10 + t)
             diff = float(res["diff_pp"])
             se = float(res["se_used_pp"])
-            p_rej = float(stats.norm.cdf((diff - pred_excl1_pp) / max(1e-9, se)))
+            if not math.isfinite(se) or se <= 1e-12:
+                row_out[f"T{t}"] = {
+                    "status": "degenerate_se",
+                    "n_matches": int(len(both_v)),
+                    "N_same": N1,
+                    "N_next": N2,
+                    "diff_pp": round(diff, 3),
+                    "se_pp": None,
+                    "K_t_theory": round(kt, 2),
+                    "pred_excl1_pp": round(pred_excl1_pp, 3),
+                    "p_reject_excl1": None,
+                    "pool_copy_share_pct": round(copy_frac[(L, t)] * 100.0, 2),
+                }
+                continue
+            p_rej = float(stats.norm.cdf((diff - pred_excl1_pp) / se))
             raw_cell[(L, t)] = (diff, se, pred_excl1_pp)
             row_out[f"T{t}"] = {
                 "status": "ok",
@@ -333,20 +347,37 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
                 b_gaps.append(g_acc / w_acc)
         b_gaps_arr = np.array(b_gaps)
         b_diffs_arr = np.array(b_diffs)
-        se_jb = float(np.std(b_gaps_arr, ddof=1))
-        z_jb = obs_gap / max(1e-9, se_jb)
-        p_jb = float(stats.norm.cdf(z_jb))
-        joint_boot = {
-            "n_matches": G,
-            "n_boot": 500,
-            "iv_weighted_obs_diff_pp": round(obs_diff_w, 4),
-            "iv_weighted_pred_excl1_pp": round(obs_pred_w, 4),
-            "iv_weighted_gap_obs_minus_pred_pp": round(obs_gap, 4),
-            "joint_boot_se_pp": round(se_jb, 4),
-            "joint_boot_ci95_diff_pp": [round(float(np.percentile(b_diffs_arr, 2.5)), 4), round(float(np.percentile(b_diffs_arr, 97.5)), 4)],
-            "joint_boot_z_reject_excl1": round(z_jb, 3),
-            "joint_boot_p_reject_excl1": p_jb,
-        }
+        se_jb = float(np.std(b_gaps_arr, ddof=1)) if len(b_gaps_arr) >= 2 else float("nan")
+        if len(b_gaps_arr) < 20 or not math.isfinite(se_jb) or se_jb <= 1e-12:
+            joint_boot = {
+                "status": "degenerate_boot",
+                "n_matches": G,
+                "n_boot": 500,
+                "n_boot_valid": int(len(b_gaps_arr)),
+                "iv_weighted_obs_diff_pp": round(obs_diff_w, 4),
+                "iv_weighted_pred_excl1_pp": round(obs_pred_w, 4),
+                "iv_weighted_gap_obs_minus_pred_pp": round(obs_gap, 4),
+                "joint_boot_se_pp": None,
+                "joint_boot_ci95_diff_pp": None,
+                "joint_boot_z_reject_excl1": None,
+                "joint_boot_p_reject_excl1": None,
+            }
+        else:
+            z_jb = obs_gap / se_jb
+            p_jb = float(stats.norm.cdf(z_jb))
+            joint_boot = {
+                "status": "ok",
+                "n_matches": G,
+                "n_boot": 500,
+                "n_boot_valid": int(len(b_gaps_arr)),
+                "iv_weighted_obs_diff_pp": round(obs_diff_w, 4),
+                "iv_weighted_pred_excl1_pp": round(obs_pred_w, 4),
+                "iv_weighted_gap_obs_minus_pred_pp": round(obs_gap, 4),
+                "joint_boot_se_pp": round(se_jb, 4),
+                "joint_boot_ci95_diff_pp": [round(float(np.percentile(b_diffs_arr, 2.5)), 4), round(float(np.percentile(b_diffs_arr, 97.5)), 4)],
+                "joint_boot_z_reject_excl1": round(z_jb, 3),
+                "joint_boot_p_reject_excl1": p_jb,
+            }
 
     return {
         "label": label,

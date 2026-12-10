@@ -1192,15 +1192,21 @@ def run_378fb93_residual_diagnostics(ctx: dict[str, Any], gd: dict[str, Any], th
                     prev_pg = None
                     for _rl in range(8):
                         p_cur = pool.copy()
-                        pg = []
+                        pg = [-1] * 5
+                        locked = [False] * 5
+                        if prev_pg is not None and frz_p > 0:
+                            for s in range(5):
+                                if rng.random() < frz_p and p_cur[prev_pg[s]] > 0:
+                                    ci = prev_pg[s]
+                                    pg[s] = ci
+                                    locked[s] = True
+                                    p_cur[ci] -= 1
                         for s in range(5):
-                            if prev_pg is not None and frz_p > 0 and rng.random() < frz_p:
-                                ci = prev_pg[s]
-                            else:
+                            if not locked[s]:
                                 ci = int(rng.choice(K, p=p_cur / p_cur.sum()))
                                 p_cur[ci] = max(0, p_cur[ci] - 1)
-                            pg.append(ci)
-                            r_ops.append(ci)
+                                pg[s] = ci
+                            r_ops.append(pg[s])
                         prev_pg = pg
                     rnd_draws.append(r_ops)
                     for idx in buy_ops:
@@ -1477,6 +1483,8 @@ def build_p_audit_summary(
                 "root_cause": "Positive (opposite to negative-reversal claim); excluding Slot-4 & duplicate-slot transitions yields non-significant differences in both eras (ALL +0.054 pp p=0.847; Post-12.2 +0.692 pp p=0.163).",
             },
             "h2_same_page_dup": {
+                "slot_rule": "all_eligible_slots_up_to_5 (not restricted to full 5-slot pages; see same_page_audit for strict 5-slot)",
+                "comparison": "same_page_cross_slot_vs_same_round_cross_page_cross_slot",
                 "all_5slots_diff_pp": b_all["hypotheses"]["h2_same_page_pack"]["same_page_dup"]["diff_pp"],
                 "all_5slots_p": b_all["hypotheses"]["h2_same_page_pack"]["same_page_dup"]["p_two_sided"],
                 "all_slots0_3_diff_pp": h2_all_s03["diff_pp"],
@@ -1584,7 +1592,15 @@ def main() -> None:
         print(f"\n================ {ek.upper()} ({d['n_matches']} matches, {d['n_rolls']:,} rolls, {d['n_strict_dedup_rewards']:,} rewards) ================")
         print(f"  Same-page verified (N={sp['n_pages_verified']:,}, excl {sp['n_excluded_audited_special_or_cv']}): {sp['hist_verified']}")
         print(f"  Within-page vs same-rnd cross-slot: {wc['within_page_pair_pct']:.4f}% vs {wc['samernd_crossslot_pair_pct']:.4f}% | ratio={wc['ratio']} diff={wc['diff_pp']:+.4f}pp CI={wc['ci95_pp']} p={wc['p_two_sided']}")
-        print(f"  5-Slot Uniformity: L5_T5={su['L5_T5']['rates_pct']} (p5={su['L5_T5']['p_value']}, p4={su['L5_T5']['slots_0_to_3_excl_miracle_slot']['p_value']}, s4_vs_03={su['L5_T5']['slot4_vs_slots0_3_miracle_leak_check']['diff_pp']:+.2f}pp p={su['L5_T5']['slot4_vs_slots0_3_miracle_leak_check']['p_fisher']}) | L6_T6={su['L6_T6']['rates_pct']} (p5={su['L6_T6']['p_value']}, p4={su['L6_T6']['slots_0_to_3_excl_miracle_slot']['p_value']})")
+        def _fmt_su(u_blk):
+            lk = u_blk["slot4_vs_slots0_3_miracle_leak_check"]
+            p_mc_s = f"{lk['p_page_paired_match_clustered']:.4f}" if lk.get("p_page_paired_match_clustered") is not None else "NA"
+            p_f_s = f"{lk['p_fisher']:.4f}" if lk.get("p_fisher") is not None else "NA"
+            return (
+                f"{u_blk['rates_pct']} (p5_chi2_nom={u_blk['p_value']}, p4={u_blk['slots_0_to_3_excl_miracle_slot']['p_value']}, "
+                f"s4_vs_03={lk['diff_pp']:+.2f}pp p_page_paired_match_clustered={p_mc_s} p_fisher_nominal={p_f_s})"
+            )
+        print(f"  5-Slot Uniformity: L5_T5={_fmt_su(su['L5_T5'])} | L6_T6={_fmt_su(su['L6_T6'])}")
         print(f"  Whole-pool H3 (diff={wp['h3_same_vs_next_diff_pp']:+.3f}pp SE={wp['h3_same_vs_next_se_pp']:.3f} CI={wp['h3_same_vs_next_ci95_pp']}): upper95 k(Keff={wp['implied_copyweighted_keff']})={wp['upper95_max_excluded_ops_copyweighted_keff']}, k(K75)={wp['upper95_max_excluded_ops_nominal_K75']}")
         print(f"  Per-tier excl-1 (378fb93 true_round_seq, clean_baseline, combined T1..T5 p={meta['p_reject_excl1_every_tier']:.3e}, rej={meta['n_tiers_individually_rejecting_excl1_at_005']}/6):")
         for tk in ("T1", "T2", "T3", "T4", "T5", "T6"):
@@ -1595,11 +1611,11 @@ def main() -> None:
             print(f"    {tk}: N1={v['N_same_rnd']:5d} N2={v['N_diff_rnd']:5d} | diff={v['diff_pp']:+.3f}pp CI={v['ci95_pp']} | pred1=+{v['predicted_excl1_op_pp']:.3f}pp p_rej1={v['p_reject_excl1_op']:.5f}")
         rc = out["root_cause_diagnostics"][ek]
         hd = rc["h3_multi_round_dispersion_378fb93"]
-        print(f"  H3 Disp 378fb93: orig={hd['default_378fb93_true_round']['obs_mean']:.4f} vs {hd['default_378fb93_true_round']['null_mean']:.4f} (p={hd['default_378fb93_true_round']['p_paired']:.4f}, n={hd['default_378fb93_true_round']['n_blocks']}) -> clean+drop_frz={hd['clean_span_le2400s_and_drop_frozen']['obs_mean']:.4f} vs {hd['clean_span_le2400s_and_drop_frozen']['null_mean']:.4f} (desc_only, n={hd['clean_span_le2400s_and_drop_frozen']['n_blocks']})")
+        print(f"  H3 Disp 378fb93: orig={hd['default_378fb93_true_round']['obs_mean']:.4f} vs {hd['default_378fb93_true_round']['null_mean']:.4f} (p_paired={hd['default_378fb93_true_round']['p_paired']:.4f}, p_mc={hd['default_378fb93_true_round']['p_match_clustered']:.4f}, n={hd['default_378fb93_true_round']['n_blocks']}) -> clean+drop_frz={hd['clean_span_le2400s_and_drop_frozen']['obs_mean']:.4f} vs {hd['clean_span_le2400s_and_drop_frozen']['null_mean']:.4f} (desc_only, n={hd['clean_span_le2400s_and_drop_frozen']['n_blocks']})")
         if "adjacent_dr1_pairs" in hd["clean_single_match_span_le2400s"]:
             a1 = hd["clean_single_match_span_le2400s"]["adjacent_dr1_pairs"]
             f3 = hd["clean_single_match_span_le2400s"]["far_dr_ge3_pairs"]
-            print(f"    adj |dr|==1 (n={a1['n_pairs']}): {a1['obs_mean']:.4f} vs {a1['null_mean']:.4f} (p={a1['p_paired']:.4f}) | far |dr|>=3 (n={f3['n_pairs']}): {f3['obs_mean']:.4f} vs {f3['null_mean']:.4f} (p={f3['p_paired']:.4f})")
+            print(f"    adj |dr|==1 (n={a1['n_pairs']}): {a1['obs_mean']:.4f} vs {a1['null_mean']:.4f} (p_mc={a1['p_match_clustered']:.4f}, p_paired={a1['p_paired']:.4f}) | far |dr|>=3 (n={f3['n_pairs']}): {f3['obs_mean']:.4f} vs {f3['null_mean']:.4f} (p_mc={f3['p_match_clustered']:.4f}, p_paired={f3['p_paired']:.4f})")
         hs = rc["h1_within_round_sp_lock_sensitivity"]
         print(f"  H1 sp<3 378fb93: Lag1 {hs['lag1_378fb93_orig']['diff_pp']:+.3f}(p={hs['lag1_378fb93_orig']['p_two_sided']:.4f}) -> {hs['lag1_378fb93_sp_lt3']['diff_pp']:+.3f}(desc) | Lag3 {hs['lag3_378fb93_orig']['diff_pp']:+.3f}(p={hs['lag3_378fb93_orig']['p_two_sided']:.4f}) -> {hs['lag3_378fb93_sp_lt3']['diff_pp']:+.3f}(desc)")
         n20 = d["near20_curve"]
