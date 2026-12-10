@@ -454,7 +454,11 @@ def main():
     for ek in ["all", "post_1202"]:
         d = out[ek]
         jb = d.get("joint_match_block_bootstrap") or {}
-        print(f"\n================ 6x6 Matrix: {d['label']} ({d['n_matches']} matches) | Joint-Boot Z={jb.get('joint_boot_z_reject_excl1')} p_rej={jb.get('joint_boot_p_reject_excl1', 1.0):.2e} (exploratory indep Stouffer Z={d['exploratory_stouffer_indep_z']}) | sig_pos_005={d['n_cells_sig_pos_005']}/{d['n_cells_tested']} | rej_005={d['n_cells_rejected_005']}/{d['n_cells_tested']} ================")
+        if jb.get("status") == "ok" and jb.get("joint_boot_p_reject_excl1") is not None:
+            jb_str = f"Joint-Boot Z={jb['joint_boot_z_reject_excl1']} p_rej={jb['joint_boot_p_reject_excl1']:.2e}"
+        else:
+            jb_str = f"Joint-Boot status={jb.get('status', 'none')} (valid={jb.get('n_boot_valid', 0)}/{jb.get('n_boot', 0)})"
+        print(f"\n================ 6x6 Matrix: {d['label']} ({d['n_matches']} matches) | {jb_str} (exploratory indep Stouffer Z={d['exploratory_stouffer_indep_z']}) | sig_pos_005={d['n_cells_sig_pos_005']}/{d['n_cells_tested']} | rej_005={d['n_cells_rejected_005']}/{d['n_cells_tested']} ================")
         hdr = "      " + " | ".join(f"     T{t} (pred +{100/(kt_mean[t]*(kt_mean[t]-1)):.2f})    " for t in range(1, 7))
         print(hdr)
         for L in range(1, 7):

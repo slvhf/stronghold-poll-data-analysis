@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11 04:42:07",
+  "generated_at": "2026-12-11 04:54:34",
   "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2), opportunity-weighted ratio-of-sums per cell; dual-era canonicalized; L1-L4 all slots, L5-L6 Slots 0..3; theoretical reference pred_excl1_pp uses v3.1.1 random 5+5 Ban average K_t under equal-weight, independent-per-round uniform exclusion (not per-match Ban solved); joint match-block bootstrap (B=500) across all cells simultaneously",
   "K_t_theory_active_ops": {
     "T1": 12.37,

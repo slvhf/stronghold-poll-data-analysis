@@ -73,18 +73,15 @@ def main() -> None:
     r, rw, _ = htv.assign_true_round_seq(r, rw)
     r = r.sort_values(["video_id", "refresh_seq_in_match"]).reset_index(drop=True)
 
-    name_cnt = collections.Counter(op["name"] for op in vis_ops.values())
-    uniq_nm = {op["name"]: cid for cid, op in vis_ops.items() if name_cnt[op["name"]] == 1}
-    p = p_raw.copy()
-    p["op_id_canon"] = p["op_name"].map(uniq_nm).fillna(p["op_id"])
-
     vid_bounds: dict[str, list[tuple[float, float, str]]] = collections.defaultdict(list)
     for vid, grp in r.groupby("video_id", sort=False):
         orig = str(vid).split("#")[0]
         vid_bounds[orig].append((float(grp["t_sec"].min()), float(grp["t_sec"].max()), str(vid)))
     for orig in vid_bounds:
         vid_bounds[orig].sort()
+    match_era_map = {str(vid): str(grp["patch_era"].iloc[0]) for vid, grp in r.groupby("video_id", sort=False)}
 
+    p = p_raw.copy()
     mapped_vid = []
     for row in p.itertuples(index=False):
         orig = str(row.video_id)
@@ -103,6 +100,36 @@ def main() -> None:
                     break
             mapped_vid.append(assigned)
     p["match_id"] = mapped_vid
+
+    # Era-aware canonical ID resolution: prefer unique op_name, else use patch_era-specific ID table
+    name_cnt = collections.Counter(op["name"] for op in vis_ops.values())
+    uniq_nm = {op["name"]: cid for cid, op in vis_ops.items() if name_cnt[op["name"]] == 1}
+    v31_to_canon = gd.get("v31_to_canon", {})
+    vis_v311 = gd.get("visible_ops_v311_only", vis_ops)
+    canon_ids = []
+    n_name_matched = n_era_fb_v31 = n_era_fb_v311 = n_fb_conflict_or_unmatched = 0
+    for row in p.itertuples(index=False):
+        nm = str(row.op_name)
+        raw_id = str(row.op_id)
+        if nm in uniq_nm:
+            canon_ids.append(uniq_nm[nm])
+            n_name_matched += 1
+            continue
+        era = match_era_map.get(str(row.match_id), "")
+        resolved = None
+        if era == "v3_1_pre1202":
+            cand = v31_to_canon.get(raw_id)
+            if cand and (cand in vis_ops) and (vis_ops[cand]["name"] == nm or not nm):
+                resolved = cand
+                n_era_fb_v31 += 1
+        elif era == "v3_1_1_post1202":
+            if raw_id in vis_v311 and (vis_v311[raw_id]["name"] == nm or not nm):
+                resolved = raw_id
+                n_era_fb_v311 += 1
+        if resolved is None:
+            n_fb_conflict_or_unmatched += 1
+        canon_ids.append(resolved)
+    p["op_id_canon"] = canon_ids
     p = p[p["op_id_canon"].isin(vis_ops) & (~p["is_diy"].astype(bool))].copy()
 
     ban_map = htv.solve_exact_match_bans(d, gd)
@@ -360,6 +387,13 @@ def main() -> None:
 
     out = {
         "n_purchases_aligned": int(len(p)),
+        "purchase_id_resolution_audit": {
+            "n_raw_purchases": int(len(p_raw)),
+            "n_unique_name_matched": n_name_matched,
+            "n_era_fallback_v31": n_era_fb_v31,
+            "n_era_fallback_v311": n_era_fb_v311,
+            "n_fallback_conflict_or_unmatched": n_fb_conflict_or_unmatched,
+        },
         "n_matches_with_purchases": int(p["match_id"].nunique()),
         "n_ban_solved_matches": int(len(ban_map)),
         "stage_bucketing_qc": {

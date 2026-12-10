@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-11 04:42:03",
-  "elapsed_sec": 15.65,
+  "generated_at": "2026-12-11 04:54:28",
+  "elapsed_sec": 16.24,
   "canonical_repo": "slvhf/stronghold-poll-data-analysis",
-  "canonical_commit": "a11b97a",
+  "canonical_commit": "c0c87c4",
   "canonical_data_baseline": "378fb93",
   "all": {
     "era": "all",
@@ -659,6 +659,7 @@
     },
     "slot_uniformity": {
       "L5_T5": {
+        "status": "ok",
         "n_rolls_5slot": 6148,
         "n_matches": 551,
         "total_slots": 30740,
@@ -693,6 +694,7 @@
           "p_value": 0.14865014167175353
         },
         "slot4_vs_slots0_3_miracle_leak_check": {
+          "status": "ok",
           "slot4_pct": 12.28,
           "slots0_3_mean_pct": 11.8,
           "diff_pp": 0.48,
@@ -704,6 +706,7 @@
         }
       },
       "L6_T6": {
+        "status": "ok",
         "n_rolls_5slot": 1640,
         "n_matches": 157,
         "total_slots": 8200,
@@ -738,6 +741,7 @@
           "p_value": 0.9747907163670235
         },
         "slot4_vs_slots0_3_miracle_leak_check": {
+          "status": "ok",
           "slot4_pct": 6.71,
           "slots0_3_mean_pct": 5.98,
           "diff_pp": 0.73,
@@ -2232,6 +2236,7 @@
     },
     "slot_uniformity": {
       "L5_T5": {
+        "status": "ok",
         "n_rolls_5slot": 1942,
         "n_matches": 181,
         "total_slots": 9710,
@@ -2266,6 +2271,7 @@
           "p_value": 0.3495166278104303
         },
         "slot4_vs_slots0_3_miracle_leak_check": {
+          "status": "ok",
           "slot4_pct": 12.62,
           "slots0_3_mean_pct": 12.14,
           "diff_pp": 0.48,
@@ -2277,6 +2283,7 @@
         }
       },
       "L6_T6": {
+        "status": "ok",
         "n_rolls_5slot": 482,
         "n_matches": 48,
         "total_slots": 2410,
@@ -2311,6 +2318,7 @@
           "p_value": 0.998719407321027
         },
         "slot4_vs_slots0_3_miracle_leak_check": {
+          "status": "ok",
           "slot4_pct": 8.51,
           "slots0_3_mean_pct": 5.76,
           "diff_pp": 2.75,
@@ -3189,7 +3197,7 @@
     }
   },
   "p_audit_summary": {
-    "canonical_commit": "a11b97a",
+    "canonical_commit": "c0c87c4",
     "canonical_data_baseline": "378fb93",
     "multiple_testing_counts_378fb93": {
       "all_core_n_tests": 72,
@@ -3248,8 +3256,8 @@
         "root_cause": "Positive (opposite to negative-reversal claim); excluding Slot-4 & duplicate-slot transitions yields non-significant differences in both eras (ALL +0.054 pp p=0.847; Post-12.2 +0.692 pp p=0.163)."
       },
       "h2_same_page_dup": {
-        "slot_rule": "all_eligible_slots_up_to_5 (not restricted to full 5-slot pages; see same_page_audit for strict 5-slot)",
-        "comparison": "same_page_cross_slot_vs_same_round_cross_page_cross_slot",
+        "slot_rule": "all_eligible_slots_up_to_5 (not restricted to full 5-slot pages; see strict_5slot_same_round_cross_page_audit below)",
+        "comparison": "same_page_cross_slot_vs_exact_pooled_slot_permutation_within_match_level",
         "all_5slots_diff_pp": -0.09023125982476309,
         "all_5slots_p": 0.02297043431825586,
         "all_slots0_3_diff_pp": -0.05889294417331416,
@@ -3258,6 +3266,13 @@
         "post_5slots_p": 0.8574882798702274,
         "post_slots0_3_diff_pp": 0.10644572476883468,
         "post_slots0_3_p": 0.2595679842415717,
+        "strict_5slot_same_round_cross_page_audit": {
+          "comparison": "strict_full_5slot_same_page_cross_slot_vs_same_round_cross_page_cross_slot",
+          "all_diff_pp": -0.0706,
+          "all_p_wald": 0.05363480613662201,
+          "post_diff_pp": 0.0145,
+          "post_p_wald": 0.8070829185642896
+        },
         "theory_fresh_norep_pp": -0.061782325405715995,
         "theory_depl25_norep_pp": -0.08240067901911446,
         "root_cause": "Negative (anti-pack); direction and magnitude are close to single-page without-replacement draw shift -(1-sum p^2)/(N-1), and excluding Slot-4 yields -0.059 pp (p=0.229) ALL / +0.106 pp (p=0.260) Post-12.2."

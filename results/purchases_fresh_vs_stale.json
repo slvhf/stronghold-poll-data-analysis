@@ -1,5 +1,12 @@
 {
-  "n_purchases_aligned": 34417,
+  "n_purchases_aligned": 34399,
+  "purchase_id_resolution_audit": {
+    "n_raw_purchases": 34417,
+    "n_unique_name_matched": 34399,
+    "n_era_fallback_v31": 0,
+    "n_era_fallback_v311": 0,
+    "n_fallback_conflict_or_unmatched": 18
+  },
   "n_matches_with_purchases": 1071,
   "n_ban_solved_matches": 941,
   "stage_bucketing_qc": {

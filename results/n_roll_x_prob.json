@@ -1,14 +1,17 @@
 {
-  "generated_at": "2026-12-11 03:32:42",
+  "generated_at": "2026-12-11 04:55:15",
   "all": {
     "label": "ALL",
     "n10_L4_L6_5slot_unfiltered": {
       "n_rolls_window": 10,
+      "min_qualified_pages": 15,
+      "sequence_grouping_key": "(video_id, shop_level)",
       "n_sequences": 464,
       "n_matches": 405,
       "n_excluded_audited_non_ordinary_rolls": 6,
       "n_permutations": 100,
-      "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+      "window_definition": "time-adjacent 10 qualified 5-slot pages within a (match, shop_level) sequence (>=15 qualified pages; non-qualified/filtered pages skipped before sliding window)",
+      "denominator_note": "per-window K_win = max(mean_active_K(shop_level), observed_distinct_cards_in_window) so all 6 mutually exclusive bins sum identically to 100%",
       "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 138,
@@ -24,7 +27,7 @@
           "theory_pct": 49.651,
           "diff_obs_vs_shuf_pp": 0.518,
           "se_pp": 0.0887,
-          "p_obs_vs_shuf": 1.0489837994479524e-08,
+          "p_obs_vs_shuf": 1.0489837994495822e-08,
           "se_method": "match_clustered_t"
         },
         {
@@ -34,7 +37,7 @@
           "theory_pct": 34.025,
           "diff_obs_vs_shuf_pp": -0.74,
           "se_pp": 0.1376,
-          "p_obs_vs_shuf": 1.3021585180894547e-07,
+          "p_obs_vs_shuf": 1.3021585180585716e-07,
           "se_method": "match_clustered_t"
         },
         {
@@ -44,7 +47,7 @@
           "theory_pct": 12.447,
           "diff_obs_vs_shuf_pp": -0.005,
           "se_pp": 0.0723,
-          "p_obs_vs_shuf": 0.9453395811214158,
+          "p_obs_vs_shuf": 0.9453395811210195,
           "se_method": "match_clustered_t"
         },
         {
@@ -54,7 +57,7 @@
           "theory_pct": 3.16,
           "diff_obs_vs_shuf_pp": 0.175,
           "se_pp": 0.0444,
-          "p_obs_vs_shuf": 9.268142207837319e-05,
+          "p_obs_vs_shuf": 9.268142207840092e-05,
           "se_method": "match_clustered_t"
         },
         {
@@ -64,7 +67,7 @@
           "theory_pct": 0.609,
           "diff_obs_vs_shuf_pp": 0.037,
           "se_pp": 0.0222,
-          "p_obs_vs_shuf": 0.09560753263469357,
+          "p_obs_vs_shuf": 0.09560753263468698,
           "se_method": "match_clustered_t"
         },
         {
@@ -74,7 +77,7 @@
           "theory_pct": 0.108,
           "diff_obs_vs_shuf_pp": 0.014,
           "se_pp": 0.0114,
-          "p_obs_vs_shuf": 0.22851680710749483,
+          "p_obs_vs_shuf": 0.2285168071074939,
           "se_method": "match_clustered_t"
         }
       ],
@@ -195,11 +198,14 @@
     },
     "n10_L4_L6_5slot_filtered": {
       "n_rolls_window": 10,
+      "min_qualified_pages": 15,
+      "sequence_grouping_key": "(video_id, shop_level)",
       "n_sequences": 452,
       "n_matches": 396,
       "n_excluded_audited_non_ordinary_rolls": 6,
       "n_permutations": 100,
-      "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+      "window_definition": "time-adjacent 10 qualified 5-slot pages within a (match, shop_level) sequence (>=15 qualified pages; non-qualified/filtered pages skipped before sliding window)",
+      "denominator_note": "per-window K_win = max(mean_active_K(shop_level), observed_distinct_cards_in_window) so all 6 mutually exclusive bins sum identically to 100%",
       "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 131,
@@ -387,11 +393,14 @@
     },
     "n20_L4_L6_5slot_unfiltered": {
       "n_rolls_window": 20,
+      "min_qualified_pages": 25,
+      "sequence_grouping_key": "(video_id, shop_level)",
       "n_sequences": 141,
       "n_matches": 134,
       "n_excluded_audited_non_ordinary_rolls": 6,
       "n_permutations": 100,
-      "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+      "window_definition": "time-adjacent 20 qualified 5-slot pages within a (match, shop_level) sequence (>=25 qualified pages; non-qualified/filtered pages skipped before sliding window)",
+      "denominator_note": "per-window K_win = max(mean_active_K(shop_level), observed_distinct_cards_in_window) so all 6 mutually exclusive bins sum identically to 100%",
       "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 43,
@@ -407,37 +416,37 @@
           "theory_pct": 25.352,
           "diff_obs_vs_shuf_pp": 0.637,
           "se_pp": 0.2451,
-          "p_obs_vs_shuf": 0.01045614614597683,
+          "p_obs_vs_shuf": 0.010456146145974753,
           "se_method": "match_clustered_t"
         },
         {
           "x_label": "1次",
           "obs_pct": 31.244,
-          "shuf_pct": 31.794,
+          "shuf_pct": 31.789,
           "theory_pct": 32.992,
-          "diff_obs_vs_shuf_pp": -0.549,
-          "se_pp": 0.3338,
-          "p_obs_vs_shuf": 0.1022778680945034,
+          "diff_obs_vs_shuf_pp": -0.545,
+          "se_pp": 0.3331,
+          "p_obs_vs_shuf": 0.10398368344976723,
           "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
           "obs_pct": 21.566,
-          "shuf_pct": 21.982,
+          "shuf_pct": 21.98,
           "theory_pct": 23.345,
-          "diff_obs_vs_shuf_pp": -0.416,
+          "diff_obs_vs_shuf_pp": -0.414,
           "se_pp": 0.2157,
-          "p_obs_vs_shuf": 0.05611773366981533,
+          "p_obs_vs_shuf": 0.05724520025480566,
           "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
           "obs_pct": 11.759,
-          "shuf_pct": 11.532,
+          "shuf_pct": 11.531,
           "theory_pct": 11.7,
-          "diff_obs_vs_shuf_pp": 0.227,
-          "se_pp": 0.1587,
-          "p_obs_vs_shuf": 0.1547767482440516,
+          "diff_obs_vs_shuf_pp": 0.228,
+          "se_pp": 0.1586,
+          "p_obs_vs_shuf": 0.15337569363749456,
           "se_method": "match_clustered_t"
         },
         {
@@ -447,7 +456,7 @@
           "theory_pct": 4.622,
           "diff_obs_vs_shuf_pp": -0.088,
           "se_pp": 0.1107,
-          "p_obs_vs_shuf": 0.42712375759126386,
+          "p_obs_vs_shuf": 0.42863211517427835,
           "se_method": "match_clustered_t"
         },
         {
@@ -457,7 +466,7 @@
           "theory_pct": 1.989,
           "diff_obs_vs_shuf_pp": 0.182,
           "se_pp": 0.0736,
-          "p_obs_vs_shuf": 0.014414064476295502,
+          "p_obs_vs_shuf": 0.014388269266046236,
           "se_method": "match_clustered_t"
         }
       ],
@@ -577,11 +586,15 @@
       ]
     },
     "n10_single_true_round_L4_L6": {
+      "n_rolls_window": 10,
+      "min_qualified_pages": 14,
+      "sequence_grouping_key": "(video_id, true_round_seq, shop_level)",
       "n_sequences": 29,
       "n_matches": 26,
       "n_excluded_audited_non_ordinary_rolls": 6,
       "n_permutations": 150,
       "window_definition": "time-adjacent 10 qualified 5-slot pages within a single reconstructed round (>=14 qualified pages; filtered pages skipped)",
+      "denominator_note": "per-window K_win = max(mean_active_K(shop_level), observed_distinct_cards_in_window) so all 6 mutually exclusive bins sum identically to 100%",
       "weighting_note": "equal weight per qualified (match, round, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 2,
@@ -596,7 +609,7 @@
           "theory_pct": 53.431,
           "diff_obs_vs_shuf_pp": -0.028,
           "se_pp": 0.2407,
-          "p_obs_vs_shuf": 0.9076465880549565,
+          "p_obs_vs_shuf": 0.907646588055003,
           "se_method": "match_clustered_t"
         },
         {
@@ -606,7 +619,7 @@
           "theory_pct": 32.505,
           "diff_obs_vs_shuf_pp": -0.151,
           "se_pp": 0.3694,
-          "p_obs_vs_shuf": 0.6862240446147762,
+          "p_obs_vs_shuf": 0.6862240446163995,
           "se_method": "match_clustered_t"
         },
         {
@@ -616,7 +629,7 @@
           "theory_pct": 10.9,
           "diff_obs_vs_shuf_pp": 0.219,
           "se_pp": 0.2565,
-          "p_obs_vs_shuf": 0.40122337302545774,
+          "p_obs_vs_shuf": 0.4012233730253507,
           "se_method": "match_clustered_t"
         },
         {
@@ -626,7 +639,7 @@
           "theory_pct": 2.615,
           "diff_obs_vs_shuf_pp": 0.048,
           "se_pp": 0.186,
-          "p_obs_vs_shuf": 0.7974952412135333,
+          "p_obs_vs_shuf": 0.7974952412134912,
           "se_method": "match_clustered_t"
         },
         {
@@ -636,7 +649,7 @@
           "theory_pct": 0.473,
           "diff_obs_vs_shuf_pp": -0.029,
           "se_pp": 0.0745,
-          "p_obs_vs_shuf": 0.7000551845822975,
+          "p_obs_vs_shuf": 0.700055184582292,
           "se_method": "match_clustered_t"
         },
         {
@@ -646,7 +659,7 @@
           "theory_pct": 0.075,
           "diff_obs_vs_shuf_pp": -0.059,
           "se_pp": 0.048,
-          "p_obs_vs_shuf": 0.22962981231086604,
+          "p_obs_vs_shuf": 0.22962981231086596,
           "se_method": "match_clustered_t"
         }
       ],
@@ -718,11 +731,14 @@
     "label": "POST_1202",
     "n10_L4_L6_5slot_unfiltered": {
       "n_rolls_window": 10,
+      "min_qualified_pages": 15,
+      "sequence_grouping_key": "(video_id, shop_level)",
       "n_sequences": 155,
       "n_matches": 124,
       "n_excluded_audited_non_ordinary_rolls": 3,
       "n_permutations": 100,
-      "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+      "window_definition": "time-adjacent 10 qualified 5-slot pages within a (match, shop_level) sequence (>=15 qualified pages; non-qualified/filtered pages skipped before sliding window)",
+      "denominator_note": "per-window K_win = max(mean_active_K(shop_level), observed_distinct_cards_in_window) so all 6 mutually exclusive bins sum identically to 100%",
       "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 49,
@@ -738,7 +754,7 @@
           "theory_pct": 49.66,
           "diff_obs_vs_shuf_pp": 1.001,
           "se_pp": 0.1549,
-          "p_obs_vs_shuf": 2.189835359028658e-09,
+          "p_obs_vs_shuf": 2.1898353590305985e-09,
           "se_method": "match_clustered_t"
         },
         {
@@ -748,7 +764,7 @@
           "theory_pct": 33.993,
           "diff_obs_vs_shuf_pp": -1.443,
           "se_pp": 0.2312,
-          "p_obs_vs_shuf": 6.409942070557227e-09,
+          "p_obs_vs_shuf": 6.40994207047529e-09,
           "se_method": "match_clustered_t"
         },
         {
@@ -758,7 +774,7 @@
           "theory_pct": 12.455,
           "diff_obs_vs_shuf_pp": 0.03,
           "se_pp": 0.1065,
-          "p_obs_vs_shuf": 0.7801128404584902,
+          "p_obs_vs_shuf": 0.7801128404588369,
           "se_method": "match_clustered_t"
         },
         {
@@ -768,7 +784,7 @@
           "theory_pct": 3.171,
           "diff_obs_vs_shuf_pp": 0.298,
           "se_pp": 0.073,
-          "p_obs_vs_shuf": 7.905768328782022e-05,
+          "p_obs_vs_shuf": 7.905768328782412e-05,
           "se_method": "match_clustered_t"
         },
         {
@@ -778,7 +794,7 @@
           "theory_pct": 0.612,
           "diff_obs_vs_shuf_pp": 0.087,
           "se_pp": 0.0382,
-          "p_obs_vs_shuf": 0.024882896860738635,
+          "p_obs_vs_shuf": 0.024882896860737767,
           "se_method": "match_clustered_t"
         },
         {
@@ -788,7 +804,7 @@
           "theory_pct": 0.109,
           "diff_obs_vs_shuf_pp": 0.027,
           "se_pp": 0.0187,
-          "p_obs_vs_shuf": 0.14455605426346577,
+          "p_obs_vs_shuf": 0.14455605426346546,
           "se_method": "match_clustered_t"
         }
       ],
@@ -909,11 +925,14 @@
     },
     "n10_L4_L6_5slot_filtered": {
       "n_rolls_window": 10,
+      "min_qualified_pages": 15,
+      "sequence_grouping_key": "(video_id, shop_level)",
       "n_sequences": 154,
       "n_matches": 124,
       "n_excluded_audited_non_ordinary_rolls": 3,
       "n_permutations": 100,
-      "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+      "window_definition": "time-adjacent 10 qualified 5-slot pages within a (match, shop_level) sequence (>=15 qualified pages; non-qualified/filtered pages skipped before sliding window)",
+      "denominator_note": "per-window K_win = max(mean_active_K(shop_level), observed_distinct_cards_in_window) so all 6 mutually exclusive bins sum identically to 100%",
       "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 48,
@@ -1101,11 +1120,14 @@
     },
     "n20_L4_L6_5slot_unfiltered": {
       "n_rolls_window": 20,
+      "min_qualified_pages": 25,
+      "sequence_grouping_key": "(video_id, shop_level)",
       "n_sequences": 55,
       "n_matches": 51,
       "n_excluded_audited_non_ordinary_rolls": 3,
       "n_permutations": 100,
-      "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+      "window_definition": "time-adjacent 20 qualified 5-slot pages within a (match, shop_level) sequence (>=25 qualified pages; non-qualified/filtered pages skipped before sliding window)",
+      "denominator_note": "per-window K_win = max(mean_active_K(shop_level), observed_distinct_cards_in_window) so all 6 mutually exclusive bins sum identically to 100%",
       "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 17,
@@ -1121,47 +1143,47 @@
           "theory_pct": 25.564,
           "diff_obs_vs_shuf_pp": 0.929,
           "se_pp": 0.4648,
-          "p_obs_vs_shuf": 0.05101668795299863,
+          "p_obs_vs_shuf": 0.051016687952994855,
           "se_method": "match_clustered_t"
         },
         {
           "x_label": "1次",
           "obs_pct": 32.54,
-          "shuf_pct": 33.71,
+          "shuf_pct": 33.702,
           "theory_pct": 32.971,
-          "diff_obs_vs_shuf_pp": -1.17,
-          "se_pp": 0.5989,
-          "p_obs_vs_shuf": 0.05633589249589818,
+          "diff_obs_vs_shuf_pp": -1.162,
+          "se_pp": 0.5962,
+          "p_obs_vs_shuf": 0.05695578852033965,
           "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
           "obs_pct": 22.39,
-          "shuf_pct": 22.575,
+          "shuf_pct": 22.571,
           "theory_pct": 23.253,
-          "diff_obs_vs_shuf_pp": -0.185,
-          "se_pp": 0.3735,
-          "p_obs_vs_shuf": 0.6223358959342824,
+          "diff_obs_vs_shuf_pp": -0.181,
+          "se_pp": 0.3733,
+          "p_obs_vs_shuf": 0.6301565502119455,
           "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
           "obs_pct": 11.554,
-          "shuf_pct": 11.363,
+          "shuf_pct": 11.362,
           "theory_pct": 11.639,
-          "diff_obs_vs_shuf_pp": 0.191,
-          "se_pp": 0.2727,
-          "p_obs_vs_shuf": 0.4865591965234767,
+          "diff_obs_vs_shuf_pp": 0.192,
+          "se_pp": 0.2728,
+          "p_obs_vs_shuf": 0.48397192528748245,
           "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
           "obs_pct": 4.8,
-          "shuf_pct": 4.597,
+          "shuf_pct": 4.596,
           "theory_pct": 4.595,
           "diff_obs_vs_shuf_pp": 0.204,
-          "se_pp": 0.1586,
-          "p_obs_vs_shuf": 0.20494067217995743,
+          "se_pp": 0.1587,
+          "p_obs_vs_shuf": 0.20370695228470997,
           "se_method": "match_clustered_t"
         },
         {
@@ -1170,8 +1192,8 @@
           "shuf_pct": 2.197,
           "theory_pct": 1.978,
           "diff_obs_vs_shuf_pp": 0.016,
-          "se_pp": 0.1103,
-          "p_obs_vs_shuf": 0.883271173313722,
+          "se_pp": 0.1104,
+          "p_obs_vs_shuf": 0.8819796491503997,
           "se_method": "match_clustered_t"
         }
       ],
@@ -1291,11 +1313,15 @@
       ]
     },
     "n10_single_true_round_L4_L6": {
+      "n_rolls_window": 10,
+      "min_qualified_pages": 14,
+      "sequence_grouping_key": "(video_id, true_round_seq, shop_level)",
       "n_sequences": 18,
       "n_matches": 15,
       "n_excluded_audited_non_ordinary_rolls": 3,
       "n_permutations": 150,
       "window_definition": "time-adjacent 10 qualified 5-slot pages within a single reconstructed round (>=14 qualified pages; filtered pages skipped)",
+      "denominator_note": "per-window K_win = max(mean_active_K(shop_level), observed_distinct_cards_in_window) so all 6 mutually exclusive bins sum identically to 100%",
       "weighting_note": "equal weight per qualified (match, round, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 1,
@@ -1310,7 +1336,7 @@
           "theory_pct": 53.879,
           "diff_obs_vs_shuf_pp": 0.055,
           "se_pp": 0.2909,
-          "p_obs_vs_shuf": 0.8537282720954056,
+          "p_obs_vs_shuf": 0.8537282720953845,
           "se_method": "match_clustered_t"
         },
         {
@@ -1320,7 +1346,7 @@
           "theory_pct": 32.31,
           "diff_obs_vs_shuf_pp": -0.206,
           "se_pp": 0.4706,
-          "p_obs_vs_shuf": 0.6679380956062617,
+          "p_obs_vs_shuf": 0.667938095607341,
           "se_method": "match_clustered_t"
         },
         {
@@ -1330,7 +1356,7 @@
           "theory_pct": 10.726,
           "diff_obs_vs_shuf_pp": 0.311,
           "se_pp": 0.2965,
-          "p_obs_vs_shuf": 0.31198959273664895,
+          "p_obs_vs_shuf": 0.3119895927365375,
           "se_method": "match_clustered_t"
         },
         {
@@ -1340,7 +1366,7 @@
           "theory_pct": 2.553,
           "diff_obs_vs_shuf_pp": -0.213,
           "se_pp": 0.197,
-          "p_obs_vs_shuf": 0.2986338804103182,
+          "p_obs_vs_shuf": 0.29863388041033756,
           "se_method": "match_clustered_t"
         },
         {
@@ -1350,7 +1376,7 @@
           "theory_pct": 0.459,
           "diff_obs_vs_shuf_pp": 0.048,
           "se_pp": 0.0871,
-          "p_obs_vs_shuf": 0.589103811206822,
+          "p_obs_vs_shuf": 0.5891038112068252,
           "se_method": "match_clustered_t"
         },
         {
@@ -1360,7 +1386,7 @@
           "theory_pct": 0.072,
           "diff_obs_vs_shuf_pp": 0.005,
           "se_pp": 0.0399,
-          "p_obs_vs_shuf": 0.9010719632257742,
+          "p_obs_vs_shuf": 0.9010719632257744,
           "se_method": "match_clustered_t"
         }
       ],

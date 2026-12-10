@@ -894,26 +894,29 @@ def compute_era_v5_block(
         # Nominal unpaired two-sided Fisher exact test (ignores within-page pairing & within-match clustering)
         s4_h, s4_n = int(hits_s[4]), int(tot_s[4])
         s03_h, s03_n = int(hits_s[:4].sum()), int(tot_s[:4].sum())
-        _, p_s4_vs_03 = stats.fisher_exact([[s4_h, s4_n - s4_h], [s03_h, s03_n - s03_h]]) if (s4_n > 0 and s03_n > 0) else (1.0, 1.0)
+        has_exp = (s4_n > 0 and s03_n > 0)
+        p_s4_vs_03 = float(stats.fisher_exact([[s4_h, s4_n - s4_h], [s03_h, s03_n - s03_h]])[1]) if has_exp else None
         # Page-paired, match-clustered cluster-robust SE & two-sided t-test on (slot4 - mean(slots0..3))
         n_pg = len(all_page_diffs)
         G_m = len(page_diffs_by_match)
-        mean_diff_pp = float(np.mean(all_page_diffs)) if n_pg > 0 else 0.0
-        if G_m >= 2 and n_pg > 0:
+        mean_diff_pp = float(np.mean(all_page_diffs)) if n_pg > 0 else None
+        if G_m >= 2 and n_pg > 0 and mean_diff_pp is not None:
             c_res = np.array([sum(x - mean_diff_pp for x in vals) for vals in page_diffs_by_match.values()], dtype=np.float64)
             se_mc = math.sqrt(float(np.sum(c_res ** 2)) / (n_pg ** 2) * (G_m / (G_m - 1)))
             p_mc = float(2.0 * stats.t.sf(abs(mean_diff_pp / se_mc), df=G_m - 1)) if se_mc > 1e-12 else None
         else:
             se_mc = None
             p_mc = None
-        rates = [round(float(hits_s[s] / max(1, tot_s[s]) * 100.0), 2) for s in range(5)]
+        rates = [round(float(hits_s[s] / tot_s[s] * 100.0), 2) if tot_s[s] > 0 else None for s in range(5)]
+        valid_rates = [x for x in rates if x is not None]
         slot_unif[f"L{target_lv}_T{target_tier}"] = {
+            "status": "ok" if has_exp else "no_exposure",
             "n_rolls_5slot": int(tot_s[0]),
             "n_matches": G_m,
             "total_slots": int(tot_s.sum()),
             "hits_per_slot": [int(x) for x in hits_s],
             "rates_pct": rates,
-            "max_min_spread_pp": round(max(rates) - min(rates), 2),
+            "max_min_spread_pp": round(max(valid_rates) - min(valid_rates), 2) if len(valid_rates) >= 2 else None,
             "chi2": round(float(chi2_5), 3) if chi2_5 is not None else None,
             "df": 4,
             "p_value": float(p_5) if p_5 is not None else None,
@@ -925,13 +928,14 @@ def compute_era_v5_block(
                 "p_value": float(p_4) if p_4 is not None else None,
             },
             "slot4_vs_slots0_3_miracle_leak_check": {
-                "slot4_pct": round(s4_h / max(1, s4_n) * 100.0, 2),
-                "slots0_3_mean_pct": round(s03_h / max(1, s03_n) * 100.0, 2),
-                "diff_pp": round(mean_diff_pp, 2),
+                "status": "ok" if has_exp else "no_exposure",
+                "slot4_pct": round(s4_h / s4_n * 100.0, 2) if s4_n > 0 else None,
+                "slots0_3_mean_pct": round(s03_h / s03_n * 100.0, 2) if s03_n > 0 else None,
+                "diff_pp": round(mean_diff_pp, 2) if mean_diff_pp is not None else None,
                 "n_matches": G_m,
                 "se_page_paired_match_clustered_pp": round(se_mc, 3) if se_mc is not None else None,
                 "p_page_paired_match_clustered": p_mc,
-                "p_fisher": float(p_s4_vs_03),
+                "p_fisher": p_s4_vs_03,
                 "p_fisher_note": "nominal two-sided unpaired unclustered Fisher exact p; see p_page_paired_match_clustered for page-paired match-clustered inference",
             },
         }
@@ -1416,6 +1420,8 @@ def build_p_audit_summary(
     c_post: dict[str, Any],
     rc_all: dict[str, Any],
     rc_post: dict[str, Any],
+    era_all: dict[str, Any],
+    era_post: dict[str, Any],
 ) -> dict[str, Any]:
     h2_all_s03 = b_all["hypotheses"]["h2_same_page_pack"]["same_page_dup"]["slots_0_to_3_excl_miracle_slot"]
     h2_post_s03 = b_post["hypotheses"]["h2_same_page_pack"]["same_page_dup"]["slots_0_to_3_excl_miracle_slot"]
@@ -1483,8 +1489,8 @@ def build_p_audit_summary(
                 "root_cause": "Positive (opposite to negative-reversal claim); excluding Slot-4 & duplicate-slot transitions yields non-significant differences in both eras (ALL +0.054 pp p=0.847; Post-12.2 +0.692 pp p=0.163).",
             },
             "h2_same_page_dup": {
-                "slot_rule": "all_eligible_slots_up_to_5 (not restricted to full 5-slot pages; see same_page_audit for strict 5-slot)",
-                "comparison": "same_page_cross_slot_vs_same_round_cross_page_cross_slot",
+                "slot_rule": "all_eligible_slots_up_to_5 (not restricted to full 5-slot pages; see strict_5slot_same_round_cross_page_audit below)",
+                "comparison": "same_page_cross_slot_vs_exact_pooled_slot_permutation_within_match_level",
                 "all_5slots_diff_pp": b_all["hypotheses"]["h2_same_page_pack"]["same_page_dup"]["diff_pp"],
                 "all_5slots_p": b_all["hypotheses"]["h2_same_page_pack"]["same_page_dup"]["p_two_sided"],
                 "all_slots0_3_diff_pp": h2_all_s03["diff_pp"],
@@ -1493,6 +1499,13 @@ def build_p_audit_summary(
                 "post_5slots_p": b_post["hypotheses"]["h2_same_page_pack"]["same_page_dup"]["p_two_sided"],
                 "post_slots0_3_diff_pp": h2_post_s03["diff_pp"],
                 "post_slots0_3_p": h2_post_s03["p_two_sided"],
+                "strict_5slot_same_round_cross_page_audit": {
+                    "comparison": "strict_full_5slot_same_page_cross_slot_vs_same_round_cross_page_cross_slot",
+                    "all_diff_pp": era_all["same_page_audit"]["within_page_vs_samernd_crossslot"]["diff_pp"],
+                    "all_p_wald": era_all["same_page_audit"]["within_page_vs_samernd_crossslot"]["p_two_sided"],
+                    "post_diff_pp": era_post["same_page_audit"]["within_page_vs_samernd_crossslot"]["diff_pp"],
+                    "post_p_wald": era_post["same_page_audit"]["within_page_vs_samernd_crossslot"]["p_two_sided"],
+                },
                 "theory_fresh_norep_pp": rc_all["h2_same_page_without_replacement"]["ALL"]["level_weighted_theory_fresh_norep_shift_pp"],
                 "theory_depl25_norep_pp": rc_all["h2_same_page_without_replacement"]["ALL"]["level_weighted_theory_depl25_norep_shift_pp"],
                 "root_cause": "Negative (anti-pack); direction and magnitude are close to single-page without-replacement draw shift -(1-sum p^2)/(N-1), and excluding Slot-4 yields -0.059 pp (p=0.229) ALL / +0.106 pp (p=0.260) Post-12.2.",
@@ -1559,7 +1572,7 @@ def main() -> None:
     rc_all = run_378fb93_residual_diagnostics(ctx_all, gd, theo_bench, run_mc=True)
     rc_post = run_378fb93_residual_diagnostics(ctx_post, gd, theo_bench, run_mc=False)
 
-    p_summary = build_p_audit_summary(commit_sha, inventory, b_all, b_post, c_all, c_post, rc_all, rc_post)
+    p_summary = build_p_audit_summary(commit_sha, inventory, b_all, b_post, c_all, c_post, rc_all, rc_post, era_all, era_post)
     theo_serializable = {k: v for k, v in theo_bench.items() if k != "theo_mult_arrays"}
 
     out = {

@@ -127,26 +127,32 @@ def run_single_true_round_n10(label: str, rolls: pd.DataFrame, gd_311: dict, gd_
         for st in starts:
             cnt = collections.Counter(o for r0 in seq_rolls[st:st + 10] for o in r0)
             obs_m[si, min(max(cnt.values()), 6) - 1] += 1.0
+            k_win = max(K_lv, float(len(cnt)))
             for v in cnt.values():
-                obs_c[si, min(v, 5)] += 1.0
-            obs_c[si, 0] += max(0.0, K_lv - len(cnt))
-        obs_m[si] /= len(starts); obs_c[si] /= (len(starts) * K_lv)
+                obs_c[si, min(v, 5)] += 1.0 / k_win
+            obs_c[si, 0] += (k_win - len(cnt)) / k_win
+        obs_m[si] /= len(starts); obs_c[si] /= len(starts)
 
         for _ in range(150):
             idxs = rng.choice(L, size=10, replace=False)
             cnt = collections.Counter(o for i0 in idxs for o in seq_rolls[i0])
             shuf_m[si, min(max(cnt.values()), 6) - 1] += 1.0
+            k_win = max(K_lv, float(len(cnt)))
             for v in cnt.values():
-                shuf_c[si, min(v, 5)] += 1.0
-            shuf_c[si, 0] += max(0.0, K_lv - len(cnt))
-        shuf_m[si] /= 150; shuf_c[si] /= (150 * K_lv)
+                shuf_c[si, min(v, 5)] += 1.0 / k_win
+            shuf_c[si, 0] += (k_win - len(cnt)) / k_win
+        shuf_m[si] /= 150; shuf_c[si] /= 150
 
     if not seqs:
         return {
+            "n_rolls_window": 10,
+            "min_qualified_pages": 14,
+            "sequence_grouping_key": "(video_id, true_round_seq, shop_level)",
             "n_sequences": 0,
             "n_matches": 0,
             "n_permutations": 150,
             "window_definition": "time-adjacent 10 qualified 5-slot pages within a single reconstructed round (>=14 qualified pages; filtered pages skipped)",
+            "denominator_note": "per-window K_win = max(mean_active_K(shop_level), observed_distinct_cards_in_window) so all 6 mutually exclusive bins sum identically to 100%",
             "level_mix": {},
             "per_active_card_prob": [],
             "max_card_exact_prob": [],
@@ -197,11 +203,15 @@ def run_single_true_round_n10(label: str, rolls: pd.DataFrame, gd_311: dict, gd_
     print("  Window MAX card P(max == x in 10 pages):")
     rows_m = build_rows(obs_m, shuf_m, th_m, ["1次", "2次", "3次", "4次", "5次", "≥6次"], fmt_w=2)
     return {
+        "n_rolls_window": 10,
+        "min_qualified_pages": 14,
+        "sequence_grouping_key": "(video_id, true_round_seq, shop_level)",
         "n_sequences": len(seqs),
         "n_matches": G_matches,
         "n_excluded_audited_non_ordinary_rolls": n_excl_audited,
         "n_permutations": 150,
         "window_definition": "time-adjacent 10 qualified 5-slot pages within a single reconstructed round (>=14 qualified pages; filtered pages skipped)",
+        "denominator_note": "per-window K_win = max(mean_active_K(shop_level), observed_distinct_cards_in_window) so all 6 mutually exclusive bins sum identically to 100%",
         "weighting_note": "equal weight per qualified (match, round, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
         "level_mix": dict(sorted(lv_w.items())),
         "per_active_card_prob": rows_c,

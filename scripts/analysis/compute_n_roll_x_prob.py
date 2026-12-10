@@ -191,11 +191,12 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
                 cnt = collections.Counter(o for roll in win for o in roll)
                 mx = max(cnt.values()) if cnt else 1
                 obs_max_hist[si, min(mx, 6) - 1] += 1.0
+                k_win = max(K_lv, float(len(cnt)))
                 for c_val in cnt.values():
-                    obs_card_hist[si, min(c_val, 5)] += 1.0
-                obs_card_hist[si, 0] += max(0.0, K_lv - len(cnt))
+                    obs_card_hist[si, min(c_val, 5)] += 1.0 / k_win
+                obs_card_hist[si, 0] += (k_win - len(cnt)) / k_win
             obs_max_hist[si] /= len(starts)
-            obs_card_hist[si] /= (len(starts) * K_lv)
+            obs_card_hist[si] /= len(starts)
             obs_slots_mean[si] /= len(starts)
 
             for _ in range(N_PERM):
@@ -203,19 +204,23 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
                 cnt = collections.Counter(o for i_r in idxs for o in seq_rolls[i_r])
                 mx = max(cnt.values()) if cnt else 1
                 shuf_max_hist[si, min(mx, 6) - 1] += 1.0
+                k_win = max(K_lv, float(len(cnt)))
                 for c_val in cnt.values():
-                    shuf_card_hist[si, min(c_val, 5)] += 1.0
-                shuf_card_hist[si, 0] += max(0.0, K_lv - len(cnt))
+                    shuf_card_hist[si, min(c_val, 5)] += 1.0 / k_win
+                shuf_card_hist[si, 0] += (k_win - len(cnt)) / k_win
             shuf_max_hist[si] /= N_PERM
-            shuf_card_hist[si] /= (N_PERM * K_lv)
+            shuf_card_hist[si] /= N_PERM
 
         # Level-weighted theoretical average matching exact seqs level mix!
         if not seqs:
             return {
                 "n_rolls_window": n_win,
+                "min_qualified_pages": n_win + 5,
+                "sequence_grouping_key": "(video_id, shop_level)",
                 "n_sequences": 0,
                 "n_matches": 0,
-                "window_definition": "time-adjacent qualified 5-slot pages (skipped filtered pages allowed)",
+                "window_definition": f"time-adjacent {n_win} qualified 5-slot pages within a (match, shop_level) sequence (>={n_win + 5} qualified pages; skipped filtered pages allowed)",
+                "denominator_note": "per-window K_win = max(mean_active_K(shop_level), observed_distinct_cards_in_window) so all 6 mutually exclusive bins sum identically to 100%",
                 "level_mix": {},
                 "mean_slots_per_window": None,
                 "per_active_card_prob": [],
@@ -269,11 +274,14 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
 
         res_obj = {
             "n_rolls_window": n_win,
+            "min_qualified_pages": n_win + 5,
+            "sequence_grouping_key": "(video_id, shop_level)",
             "n_sequences": len(seqs),
             "n_matches": G_matches,
             "n_excluded_audited_non_ordinary_rolls": n_excl_audited,
             "n_permutations": N_PERM,
-            "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+            "window_definition": f"time-adjacent {n_win} qualified 5-slot pages within a (match, shop_level) sequence (>={n_win + 5} qualified pages; non-qualified/filtered pages skipped before sliding window)",
+            "denominator_note": "per-window K_win = max(mean_active_K(shop_level), observed_distinct_cards_in_window) so all 6 mutually exclusive bins sum identically to 100%",
             "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
             "level_mix": dict(sorted(lv_weights.items())),
             "mean_slots_per_window": round(float(obs_slots_mean.mean()), 2),
