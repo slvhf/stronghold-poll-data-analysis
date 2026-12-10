@@ -1197,17 +1197,18 @@ def main() -> None:
                 "Shop snapshots (`*.snapshots.jsonl`) capture the shop bar and HUD (`funds` is non-null on "
                 f"{qc_tot['funds_non_null_snaps']/max(1,qc_tot['n_snaps'])*100:.1f}% of snapshots), NOT the player's board/bench. "
                 "Therefore, operator sell-backs (which return copies to the shared pool) and uncaptured fast buys/triple-merge reward picks "
-                "cannot be directly observed from snapshots alone. To eliminate sell-back dilution, we additionally evaluate an IMMEDIATE "
-                "pair-hunting window (`k2_immediate_pair`: rolls within <=1 round and <=15 clean refreshes right after buying the 2nd copy, "
-                "when the player is actively rolling for the 3rd copy and has virtually zero sell-backs)."
+                "cannot be directly observed from snapshots alone. We additionally evaluate a short post-buy window "
+                "(`k2_immediate_pair`: rolls within <=1 round and <=15 clean refreshes after buying the 2nd copy), "
+                "which reduces sell-back opportunity, though unobserved bench sell-backs remain a potential confounder."
             ),
             "stopping_time_methodology_note": (
                 "Comparing k=2 against k=0 strictly BEFORE the 1st buy inside the same (match, shop_level, op) triple "
                 "(literal Control A2) suffers from geometric stopping-time downward bias on k=0 (if a player buys an op on sight, "
                 "rolls strictly before the 1st buy are conditioned on NOT having bought it yet, artificially depressing k=0 rate). "
-                "Our PRIMARY estimator (`primary_same_op_same_round_mh`) and causal Control A1 (`k=2 vs k=1` across ALL ops that reached k>=1) "
-                "are 100% strictly causal (pre-roll k_bought only, zero future peeking), eliminating stopping-time bias, Ban-pool bias, "
-                "and operator-popularity/teammate-contestation confounding simultaneously."
+                "Our PRIMARY estimator (`primary_same_op_same_round_mh`) and Control A1 (`k=2 vs k=1` across ops that reached k>=1) "
+                "define cumulative purchase exposure prospectively from pre-roll purchases only (zero future peeking), avoiding mechanical "
+                "stopping-time lookahead and controlling for Ban-pool membership and (op, shop_level, round_bucket) strata; however, "
+                "unobserved bench sell-backs, concurrent teammate buys/sells, and endogenous post-buy rolling decisions remain potential confounders."
             ),
         },
         "ALL": res_all,

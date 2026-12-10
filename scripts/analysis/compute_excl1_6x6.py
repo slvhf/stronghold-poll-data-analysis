@@ -204,17 +204,17 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
                 "diff_pp": round(diff, 3),
                 "se_pp": round(se, 3),
                 "ci95_pp": [round(float(x), 3) for x in res["ci95_pp"]],
-                "p_two_sided": round(float(res["p_two_sided"]), 4),
+                "p_two_sided": float(res["p_two_sided"]),
                 "K_t_theory": round(kt, 2),
                 "pred_excl1_pp": round(pred_excl1_pp, 3),
-                "p_reject_excl1": round(p_rej, 5),
+                "p_reject_excl1": float(p_rej),
                 "rejected_005": bool(p_rej < 0.05),
                 "rejected_001": bool(p_rej < 0.01),
                 "pool_copy_share_pct": round(copy_frac[(L, t)] * 100.0, 2),
             }
         matrix[f"L{L}"] = row_out
 
-    # Inverse-variance pooled by Shop Level L (rows) and by Tier t (columns)
+    # Inverse-variance pooled by Shop Level L (rows) and by Tier t (columns) — exploratory independent approximation
     by_level_pooled = {}
     for L in range(1, 7):
         cells = [matrix[f"L{L}"][f"T{t}"] for t in range(1, L + 1)
@@ -230,8 +230,9 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
                 "diff_pp": round(diff_p, 3),
                 "se_pp": round(se_p, 3),
                 "pred_excl1_pp": round(pred_p, 3),
-                "p_reject_excl1": round(p_rej, 6),
+                "p_reject_excl1": float(p_rej),
                 "n_tiers": len(cells),
+                "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)",
             }
 
     by_tier_pooled = {}
@@ -250,13 +251,25 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
                 "se_pp": round(se_p, 3),
                 "ci95_pp": [round(diff_p - 1.96 * se_p, 3), round(diff_p + 1.96 * se_p, 3)],
                 "pred_excl1_pp": round(pred, 3),
-                "p_reject_excl1": round(p_rej, 6),
+                "p_reject_excl1": float(p_rej),
                 "n_levels": len(cells),
+                "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)",
             }
 
     all_ok_keys = [(L, t) for L in range(1, 7) for t in range(1, L + 1)
                    if matrix[f"L{L}"][f"T{t}"] and matrix[f"L{L}"][f"T{t}"]["status"] == "ok"]
     all_ok = [matrix[f"L{L}"][f"T{t}"] for (L, t) in all_ok_keys]
+
+    # Holm-Bonferroni adjustment across all tested cells for one-sided excl-1 rejection
+    if all_ok:
+        m_cells = len(all_ok)
+        order = sorted(range(m_cells), key=lambda idx: all_ok[idx]["p_reject_excl1"])
+        running_max = 0.0
+        for rank, idx in enumerate(order):
+            adj = min(1.0, all_ok[idx]["p_reject_excl1"] * (m_cells - rank))
+            running_max = max(running_max, adj)
+            all_ok[idx]["p_reject_excl1_holm"] = float(running_max)
+            all_ok[idx]["rejected_holm_005"] = bool(running_max < 0.05)
     z_list = [(c["diff_pp"] - c["pred_excl1_pp"]) / c["se_pp"] for c in all_ok]
     w_iv = [1.0 / (c["se_pp"] ** 2) for c in all_ok]
     z_stouffer = sum(math.sqrt(w) * z for w, z in zip(w_iv, z_list)) / math.sqrt(sum(w_iv)) if all_ok else 0.0
@@ -343,7 +356,11 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
         "global_excl1_p_reject": joint_boot["joint_boot_p_reject_excl1"] if joint_boot else None,
         "n_cells_tested": len(all_ok),
         "n_cells_rejected_005": sum(1 for c in all_ok if c["rejected_005"]),
+        "n_cells_rejected_holm_005": sum(1 for c in all_ok if c.get("rejected_holm_005")),
+        "holm_rejected_cells": [f"L{L}T{t}" for (L, t), c in zip(all_ok_keys, all_ok) if c.get("rejected_holm_005")],
         "n_cells_sig_pos_005": sum(1 for c in all_ok if c["p_two_sided"] < 0.05 and c["diff_pp"] > 0),
+        "sig_pos_definition": "two-sided p < 0.05 AND diff_pp > 0 (uncorrected)",
+        "cell_rejection_definition": "one-sided p_reject_excl1 < 0.05 (uncorrected nominal; Holm-adjusted count in n_cells_rejected_holm_005)",
     }
 
 
@@ -376,9 +393,18 @@ def main():
 
     out = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2); dual-era canonicalized; L1-L4 all slots, L5-L6 Slots 0..3; theoretical K_t from random 5+5 Ban reference (not per-match Ban solved); joint match-block bootstrap across all cells",
+        "method": (
+            "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2), opportunity-weighted ratio-of-sums per cell; "
+            "dual-era canonicalized; L1-L4 all slots, L5-L6 Slots 0..3; "
+            "theoretical reference pred_excl1_pp uses v3.1.1 random 5+5 Ban average K_t under equal-weight, independent-per-round uniform exclusion (not per-match Ban solved); "
+            "joint match-block bootstrap (B=500) across all cells simultaneously"
+        ),
         "K_t_theory_active_ops": {f"T{t}": round(v, 2) for t, v in kt_mean.items()},
         "pred_excl1_pp_by_tier": {f"T{t}": round(100.0 / (kt_mean[t] * (kt_mean[t] - 1.0)), 3) for t in range(1, 7)},
+        "h4_t6_reward_supplement_note": (
+            "Descriptive comparison of deduped H4 triple-merge rewards against an uncalibrated r/(K-1) reference model "
+            "(within-round exact-frozenset dedup is not simulated in the reference model; constrains only models sharing a blacklist across shop & rewards)."
+        ),
         "h4_t6_reward_supplement": h4_t6_supp,
         "all": res_all,
         "post_1202": res_post,

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
-Compute exact empirical vs shuffled-null vs official copyWeighted theoretical probabilities
-of a card appearing x times within n consecutive refreshes (n = 10 and n = 20),
-using commit 378fb93's exact canonical unified-name loader & split_multimatch_vods.
+Compute empirical vs shuffled-null vs official copyWeighted theoretical probabilities
+of a card appearing x times within n time-adjacent qualified 5-slot refreshes (n = 10 and n = 20;
+note: non-qualified / filtered pages are skipped before sliding the window),
+using the canonical dual-era unified-name loader & split_multimatch_vods.
 
-Outputs TWO intuitive distributions for both ALL (1,074 matches) and POST-12.2 (346 matches):
-  1) per_active_card_dist: Across active ops in a match/level, P(card appears x = 0, 1, 2, 3, 4, 5+ times in n rolls)
-     - Real consecutive n rolls
-     - Within-(match, level) shuffled n rolls (200 permutations)
-     - Official untouched 4P copyWeighted binomial/multinomial theory (level-weighted to match dataset L3..L6 mix)
-  2) max_card_in_window_dist: Across n-roll windows, P(max count of ANY card in window == x, for x = 1, 2, 3, 4, 5, 6+)
-     - Real consecutive n rolls
-     - Within-(match, level) shuffled n rolls
-     - Official untouched 4P copyWeighted MC theory (level-matched)
-  3) seen_card_cond_dist: Conditional on a card appearing at least once in n rolls, P(count == 1, 2, 3, 4, 5+)
+Outputs THREE tables for each window configuration (both ALL 1,074 matches and POST-12.2 346 matches):
+  1) per_active_card_prob: Across active ops in a match/level, P(card appears x = 0, 1, 2, 3, 4, >=5 times in n pages)
+     - Time-adjacent qualified n pages vs within-(match, level) shuffled n pages (N_PERM = 100 permutations;
+       single-round module uses N_PERM = 150)
+     - 0-count bin & normalization use random 5+5 Ban level-average active count K_lv
+     - Official untouched 4P copyWeighted MC theory (level-weighted to match dataset L4..L6 mix)
+  2) max_card_exact_prob: P(max count of ANY card in window == x, for x = 1, 2, 3, 4, 5, >=6)
+  3) max_card_tail_prob: Cumulative tail P(max count >= x, for x = 2..6)
+Inference is clustered at the match (`video_id`) level (averaging sequence diffs within each match first).
 """
 import collections
 import json
@@ -39,9 +39,6 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
     # Build op_id -> canonical name by patch_era
     id_to_name_311 = {cid: op["name"] for cid, op in vis_311.items()}
     id_to_name_31 = {cid: op["name"] for cid, op in vis_31.items()}
-
-    # Solve bans per match using 378fb93's own function if available, or count active ops per match/level
-    ban_map = htv.solve_exact_match_bans(draws, gd_v311, gd_v31) if "gd_v31" in htv.solve_exact_match_bans.__code__.co_varnames else htv.solve_exact_match_bans(draws, gd_v311)
 
     r_sorted = rolls.sort_values(["video_id", "refresh_seq_in_match"]).reset_index(drop=True)
     slot_ops = [r_sorted[f"slot{i}_op_id"].to_numpy() for i in range(5)]
@@ -206,41 +203,71 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
             shuf_card_hist[si] /= (N_PERM * K_lv)
 
         # Level-weighted theoretical average matching exact seqs level mix!
-        tot_s = max(1, len(seqs))
+        if not seqs:
+            return {
+                "n_rolls_window": n_win,
+                "n_sequences": 0,
+                "n_matches": 0,
+                "window_definition": "time-adjacent qualified 5-slot pages (skipped filtered pages allowed)",
+                "level_mix": {},
+                "mean_slots_per_window": None,
+                "per_active_card_prob": [],
+                "max_card_exact_prob": [],
+                "max_card_tail_prob": [],
+            }
+        tot_s = len(seqs)
         th_card = sum(theo_card_by_lv[lv_t] * lv_weights[lv_t] for lv_t in lv_weights) / tot_s
         th_max = sum(theo_max_by_lv[lv_t] * lv_weights[lv_t] for lv_t in lv_weights) / tot_s
+
+        # Group sequence indices by match (`video_id`) for match-clustered inference
+        match_to_idxs: dict[str, list[int]] = collections.defaultdict(list)
+        for si, (vid, _, _) in enumerate(seqs):
+            match_to_idxs[vid].append(si)
+        match_keys = sorted(match_to_idxs.keys())
+        G_matches = len(match_keys)
 
         def summarize(obs_m, shuf_m, th_v, labels):
             rows = []
             for j, lb in enumerate(labels):
-                o_mn = float(obs_m[:, j].mean() * 100.0) if len(seqs) else 0.0
-                s_mn = float(shuf_m[:, j].mean() * 100.0) if len(seqs) else 0.0
-                d = (obs_m[:, j] - shuf_m[:, j]) * 100.0 if len(seqs) else np.array([0.0])
-                diff = float(d.mean())
-                se = float(d.std(ddof=1) / math.sqrt(max(1, len(d)))) if len(seqs) > 1 else 0.0
-                p = float(2.0 * stats.t.sf(abs(diff / se), df=max(1, len(d) - 1))) if se > 0 else 1.0
+                o_mn = float(obs_m[:, j].mean() * 100.0)
+                s_mn = float(shuf_m[:, j].mean() * 100.0)
+                d_seq = (obs_m[:, j] - shuf_m[:, j]) * 100.0
+                diff = float(d_seq.mean())
+                # Match-clustered cluster-robust SE (accounting for multiple sequences per match)
+                if G_matches >= 2:
+                    # Cluster residual sum of weights = sum_{i in g} (d_i - mean_d)
+                    c_res = np.array([float(np.sum(d_seq[match_to_idxs[mk]] - diff)) for mk in match_keys], dtype=np.float64)
+                    se_mc = math.sqrt(float(np.sum(c_res ** 2)) / (len(seqs) ** 2) * (G_matches / (G_matches - 1)))
+                    p_mc = float(2.0 * stats.t.sf(abs(diff / se_mc), df=G_matches - 1)) if se_mc > 1e-12 else None
+                else:
+                    se_mc = None
+                    p_mc = None
                 rows.append({
                     "x_label": lb,
                     "obs_pct": round(o_mn, 3),
                     "shuf_pct": round(s_mn, 3),
                     "theory_pct": round(float(th_v[j] * 100.0), 3),
                     "diff_obs_vs_shuf_pp": round(diff, 3),
-                    "se_pp": round(se, 3),
-                    "p_obs_vs_shuf": round(p, 4),
+                    "se_pp": round(se_mc, 4) if se_mc is not None else None,
+                    "p_obs_vs_shuf": p_mc,
+                    "se_method": "match_clustered_t",
                 })
             return rows
 
         # Also cumulative tail P(max >= x) for x = 2, 3, 4, 5, 6!
         tail_labels = ["≥2次", "≥3次", "≥4次", "≥5次", "≥6次"]
-        obs_tail = np.column_stack([obs_max_hist[:, k:].sum(axis=1) for k in range(1, 6)]) if len(seqs) else np.zeros((0, 5))
-        shuf_tail = np.column_stack([shuf_max_hist[:, k:].sum(axis=1) for k in range(1, 6)]) if len(seqs) else np.zeros((0, 5))
+        obs_tail = np.column_stack([obs_max_hist[:, k:].sum(axis=1) for k in range(1, 6)])
+        shuf_tail = np.column_stack([shuf_max_hist[:, k:].sum(axis=1) for k in range(1, 6)])
         th_tail = np.array([th_max[k:].sum() for k in range(1, 6)])
 
         return {
             "n_rolls_window": n_win,
             "n_sequences": len(seqs),
+            "n_matches": G_matches,
+            "n_permutations": N_PERM,
+            "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
             "level_mix": dict(sorted(lv_weights.items())),
-            "mean_slots_per_window": round(float(obs_slots_mean.mean()), 2) if len(seqs) else 0.0,
+            "mean_slots_per_window": round(float(obs_slots_mean.mean()), 2),
             "per_active_card_prob": summarize(obs_card_hist, shuf_card_hist, th_card, ["0次", "1次", "2次", "3次", "4次", "≥5次"]),
             "max_card_exact_prob": summarize(obs_max_hist, shuf_max_hist, th_max, ["1次", "2次", "3次", "4次", "5次", "≥6次"]),
             "max_card_tail_prob": summarize(obs_tail, shuf_tail, th_tail, tail_labels),
@@ -285,10 +312,12 @@ def main():
             print(f"  [{wk}] seqs={w['n_sequences']} lv={w['level_mix']} slots={w['mean_slots_per_window']}")
             print("    Per active card P(x times in n rolls):")
             for row in w["per_active_card_prob"]:
-                print(f"      {row['x_label']:4s}: Obs={row['obs_pct']:6.3f}% | Shuf={row['shuf_pct']:6.3f}% | Theory={row['theory_pct']:6.3f}% | diff={row['diff_obs_vs_shuf_pp']:+.3f}pp (p={row['p_obs_vs_shuf']:.3f})")
+                ps = f"{row['p_obs_vs_shuf']:.4f}" if row["p_obs_vs_shuf"] is not None else "None"
+                print(f"      {row['x_label']:4s}: Obs={row['obs_pct']:6.3f}% | Shuf={row['shuf_pct']:6.3f}% | Theory={row['theory_pct']:6.3f}% | diff={row['diff_obs_vs_shuf_pp']:+.3f}pp (p_mc={ps})")
             print("    Window MAX card exact P(max == x):")
             for row in w["max_card_exact_prob"]:
-                print(f"      {row['x_label']:4s}: Obs={row['obs_pct']:6.2f}% | Shuf={row['shuf_pct']:6.2f}% | Theory={row['theory_pct']:6.2f}% | diff={row['diff_obs_vs_shuf_pp']:+.2f}pp (p={row['p_obs_vs_shuf']:.3f})")
+                ps = f"{row['p_obs_vs_shuf']:.4f}" if row["p_obs_vs_shuf"] is not None else "None"
+                print(f"      {row['x_label']:4s}: Obs={row['obs_pct']:6.2f}% | Shuf={row['shuf_pct']:6.2f}% | Theory={row['theory_pct']:6.2f}% | diff={row['diff_obs_vs_shuf_pp']:+.2f}pp (p_mc={ps})")
 
 
 if __name__ == "__main__":

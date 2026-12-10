@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11 01:51:39",
-  "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2); dual-era canonicalized; L1-L4 all slots, L5-L6 Slots 0..3; theoretical K_t from random 5+5 Ban reference (not per-match Ban solved); joint match-block bootstrap across all cells",
+  "generated_at": "2026-12-11 02:21:45",
+  "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2), opportunity-weighted ratio-of-sums per cell; dual-era canonicalized; L1-L4 all slots, L5-L6 Slots 0..3; theoretical reference pred_excl1_pp uses v3.1.1 random 5+5 Ban average K_t under equal-weight, independent-per-round uniform exclusion (not per-match Ban solved); joint match-block bootstrap (B=500) across all cells simultaneously",
   "K_t_theory_active_ops": {
     "T1": 12.37,
     "T2": 15.38,
@@ -17,6 +17,7 @@
     "T5": 0.481,
     "T6": 0.553
   },
+  "h4_t6_reward_supplement_note": "Descriptive comparison of deduped H4 triple-merge rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in the reference model; constrains only models sharing a blacklist across shop & rewards).",
   "h4_t6_reward_supplement": {
     "all": {
       "n_matches": 775,
@@ -30,11 +31,12 @@
         -1.791,
         0.765
       ],
-      "p_two_sided": 0.4817,
+      "p_two_sided": 0.4816887050563843,
       "implied_active_ops_K": 13.1,
       "predicted_excl1_op_pp": 1.907,
-      "p_reject_excl1_op": 0.00018,
-      "rejected_excl1_at_005": true
+      "p_reject_excl1_op": 0.00018454781330745626,
+      "rejected_excl1_at_005": true,
+      "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)"
     },
     "post_1202": {
       "n_matches": 278,
@@ -48,11 +50,12 @@
         -2.413,
         1.526
       ],
-      "p_two_sided": 0.6449,
+      "p_two_sided": 0.6448886554401676,
       "implied_active_ops_K": 13.0,
       "predicted_excl1_op_pp": 1.914,
-      "p_reject_excl1_op": 0.00927,
-      "rejected_excl1_at_005": true
+      "p_reject_excl1_op": 0.009265245848792698,
+      "rejected_excl1_at_005": true,
+      "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)"
     }
   },
   "all": {
@@ -74,13 +77,15 @@
             -1.73,
             1.402
           ],
-          "p_two_sided": 0.7959,
+          "p_two_sided": 0.7959265939952231,
           "K_t_theory": 12.37,
           "pred_excl1_pp": 0.711,
-          "p_reject_excl1": 0.13518,
+          "p_reject_excl1": 0.13517885629839022,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 8.09
+          "pool_copy_share_pct": 8.09,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T2": null,
         "T3": null,
@@ -102,13 +107,15 @@
             -0.846,
             0.833
           ],
-          "p_two_sided": 0.9011,
+          "p_two_sided": 0.9011266824245266,
           "K_t_theory": 12.37,
           "pred_excl1_pp": 0.711,
-          "p_reject_excl1": 0.04473,
+          "p_reject_excl1": 0.04472823387949719,
           "rejected_005": true,
           "rejected_001": false,
-          "pool_copy_share_pct": 3.3
+          "pool_copy_share_pct": 3.3,
+          "p_reject_excl1_holm": 0.7603799759514522,
+          "rejected_holm_005": false
         },
         "T2": {
           "status": "ok",
@@ -123,13 +130,15 @@
             -0.303,
             0.55
           ],
-          "p_two_sided": 0.5887,
+          "p_two_sided": 0.588669175480454,
           "K_t_theory": 15.38,
           "pred_excl1_pp": 0.452,
-          "p_reject_excl1": 0.07486,
+          "p_reject_excl1": 0.0748628989719078,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 3.85
+          "pool_copy_share_pct": 3.85,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T3": null,
         "T4": null,
@@ -150,13 +159,15 @@
             -1.995,
             2.176
           ],
-          "p_two_sided": 0.9516,
+          "p_two_sided": 0.9516339534835373,
           "K_t_theory": 12.37,
           "pred_excl1_pp": 0.711,
-          "p_reject_excl1": 0.26862,
+          "p_reject_excl1": 0.2686189255081356,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.88
+          "pool_copy_share_pct": 1.88,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T2": {
           "status": "ok",
@@ -171,13 +182,15 @@
             -0.915,
             0.612
           ],
-          "p_two_sided": 0.7012,
+          "p_two_sided": 0.7012335247214357,
           "K_t_theory": 15.38,
           "pred_excl1_pp": 0.452,
-          "p_reject_excl1": 0.06485,
+          "p_reject_excl1": 0.06485027184086928,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 2.19
+          "pool_copy_share_pct": 2.19,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T3": {
           "status": "ok",
@@ -192,13 +205,15 @@
             -0.74,
             0.67
           ],
-          "p_two_sided": 0.8875,
+          "p_two_sided": 0.887538495878099,
           "K_t_theory": 15.35,
           "pred_excl1_pp": 0.454,
-          "p_reject_excl1": 0.0847,
+          "p_reject_excl1": 0.08470376320457879,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 2.81
+          "pool_copy_share_pct": 2.81,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T4": null,
         "T5": null,
@@ -218,13 +233,15 @@
             -0.723,
             1.319
           ],
-          "p_two_sided": 0.468,
+          "p_two_sided": 0.4679796728871207,
           "K_t_theory": 12.37,
           "pred_excl1_pp": 0.711,
-          "p_reject_excl1": 0.24285,
+          "p_reject_excl1": 0.24285393637712938,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.35
+          "pool_copy_share_pct": 1.35,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T2": {
           "status": "ok",
@@ -239,13 +256,15 @@
             -0.383,
             0.739
           ],
-          "p_two_sided": 0.5303,
+          "p_two_sided": 0.5303293283404534,
           "K_t_theory": 15.38,
           "pred_excl1_pp": 0.452,
-          "p_reject_excl1": 0.17793,
+          "p_reject_excl1": 0.17793045901685572,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.57
+          "pool_copy_share_pct": 1.57,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T3": {
           "status": "ok",
@@ -260,13 +279,15 @@
             -0.146,
             0.675
           ],
-          "p_two_sided": 0.2378,
+          "p_two_sided": 0.23776489340845186,
           "K_t_theory": 15.35,
           "pred_excl1_pp": 0.454,
-          "p_reject_excl1": 0.185,
+          "p_reject_excl1": 0.1850002620271617,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 2.02
+          "pool_copy_share_pct": 2.02,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T4": {
           "status": "ok",
@@ -281,13 +302,15 @@
             -0.354,
             0.423
           ],
-          "p_two_sided": 0.9164,
+          "p_two_sided": 0.9164348441436742,
           "K_t_theory": 15.72,
           "pred_excl1_pp": 0.432,
-          "p_reject_excl1": 0.02659,
+          "p_reject_excl1": 0.026585703276500457,
           "rejected_005": true,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.79
+          "pool_copy_share_pct": 1.79,
+          "p_reject_excl1_holm": 0.4785426589770082,
+          "rejected_holm_005": false
         },
         "T5": null,
         "T6": null
@@ -306,13 +329,15 @@
             -1.017,
             0.894
           ],
-          "p_two_sided": 0.9386,
+          "p_two_sided": 0.93861892420531,
           "K_t_theory": 12.37,
           "pred_excl1_pp": 0.711,
-          "p_reject_excl1": 0.06455,
+          "p_reject_excl1": 0.06454702353449172,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.19
+          "pool_copy_share_pct": 1.19,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T2": {
           "status": "ok",
@@ -327,13 +352,15 @@
             -0.985,
             0.115
           ],
-          "p_two_sided": 0.1781,
+          "p_two_sided": 0.17812973072321392,
           "K_t_theory": 15.38,
           "pred_excl1_pp": 0.452,
-          "p_reject_excl1": 0.00197,
+          "p_reject_excl1": 0.0019728417945464516,
           "rejected_005": true,
           "rejected_001": true,
-          "pool_copy_share_pct": 1.38
+          "pool_copy_share_pct": 1.38,
+          "p_reject_excl1_holm": 0.04142967768547548,
+          "rejected_holm_005": true
         },
         "T3": {
           "status": "ok",
@@ -348,13 +375,15 @@
             -0.699,
             0.267
           ],
-          "p_two_sided": 0.4045,
+          "p_two_sided": 0.40445649586030563,
           "K_t_theory": 15.35,
           "pred_excl1_pp": 0.454,
-          "p_reject_excl1": 0.00452,
+          "p_reject_excl1": 0.004519409620897109,
           "rejected_005": true,
           "rejected_001": true,
-          "pool_copy_share_pct": 1.78
+          "pool_copy_share_pct": 1.78,
+          "p_reject_excl1_holm": 0.09038819241794219,
+          "rejected_holm_005": false
         },
         "T4": {
           "status": "ok",
@@ -369,13 +398,15 @@
             -0.621,
             0.259
           ],
-          "p_two_sided": 0.4628,
+          "p_two_sided": 0.46284649868457484,
           "K_t_theory": 15.72,
           "pred_excl1_pp": 0.432,
-          "p_reject_excl1": 0.00496,
+          "p_reject_excl1": 0.004959460500121408,
           "rejected_005": true,
           "rejected_001": true,
-          "pool_copy_share_pct": 1.58
+          "pool_copy_share_pct": 1.58,
+          "p_reject_excl1_holm": 0.09422974950230675,
+          "rejected_holm_005": false
         },
         "T5": {
           "status": "ok",
@@ -390,13 +421,15 @@
             -0.91,
             1.126
           ],
-          "p_two_sided": 0.79,
+          "p_two_sided": 0.7900216961112094,
           "K_t_theory": 14.93,
           "pred_excl1_pp": 0.481,
-          "p_reject_excl1": 0.26329,
+          "p_reject_excl1": 0.263290411600284,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 0.79
+          "pool_copy_share_pct": 0.79,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T6": null
       },
@@ -414,13 +447,15 @@
             -2.143,
             2.84
           ],
-          "p_two_sided": 0.847,
+          "p_two_sided": 0.8469716974719558,
           "K_t_theory": 12.37,
           "pred_excl1_pp": 0.711,
-          "p_reject_excl1": 0.36557,
+          "p_reject_excl1": 0.36556668884063365,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.11
+          "pool_copy_share_pct": 1.11,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T2": {
           "status": "ok",
@@ -435,13 +470,15 @@
             -0.448,
             1.864
           ],
-          "p_two_sided": 0.3657,
+          "p_two_sided": 0.3656718025665213,
           "K_t_theory": 15.38,
           "pred_excl1_pp": 0.452,
-          "p_reject_excl1": 0.57061,
+          "p_reject_excl1": 0.5706051661070569,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.3
+          "pool_copy_share_pct": 1.3,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T3": {
           "status": "ok",
@@ -456,13 +493,15 @@
             -0.734,
             0.759
           ],
-          "p_two_sided": 0.8866,
+          "p_two_sided": 0.8866133792454549,
           "K_t_theory": 15.35,
           "pred_excl1_pp": 0.454,
-          "p_reject_excl1": 0.09473,
+          "p_reject_excl1": 0.09472748731876324,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.67
+          "pool_copy_share_pct": 1.67,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T4": {
           "status": "ok",
@@ -477,13 +516,15 @@
             -1.212,
             0.582
           ],
-          "p_two_sided": 0.6759,
+          "p_two_sided": 0.6758602904079777,
           "K_t_theory": 15.72,
           "pred_excl1_pp": 0.432,
-          "p_reject_excl1": 0.09456,
+          "p_reject_excl1": 0.09455960294955096,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.48
+          "pool_copy_share_pct": 1.48,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T5": {
           "status": "ok",
@@ -498,13 +539,15 @@
             -0.429,
             3.826
           ],
-          "p_two_sided": 0.1078,
+          "p_two_sided": 0.10775065732916789,
           "K_t_theory": 14.93,
           "pred_excl1_pp": 0.481,
-          "p_reject_excl1": 0.87865,
+          "p_reject_excl1": 0.8786457855911347,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 0.74
+          "pool_copy_share_pct": 0.74,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T6": {
           "status": "ok",
@@ -519,13 +562,15 @@
             -1.106,
             11.175
           ],
-          "p_two_sided": 0.1086,
+          "p_two_sided": 0.10858773022743147,
           "K_t_theory": 13.95,
           "pred_excl1_pp": 0.553,
-          "p_reject_excl1": 0.92385,
+          "p_reject_excl1": 0.9238456319672319,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 0.46
+          "pool_copy_share_pct": 0.46,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         }
       }
     },
@@ -534,43 +579,49 @@
         "diff_pp": -0.218,
         "se_pp": 0.843,
         "pred_excl1_pp": 0.711,
-        "p_reject_excl1": 0.135227,
-        "n_tiers": 1
+        "p_reject_excl1": 0.13522722584844077,
+        "n_tiers": 1,
+        "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L2": {
         "diff_pp": 0.087,
         "se_pp": 0.204,
         "pred_excl1_pp": 0.505,
-        "p_reject_excl1": 0.020056,
-        "n_tiers": 2
+        "p_reject_excl1": 0.020056146328283477,
+        "n_tiers": 2,
+        "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L3": {
         "diff_pp": -0.088,
         "se_pp": 0.262,
         "pred_excl1_pp": 0.469,
-        "p_reject_excl1": 0.01678,
-        "n_tiers": 3
+        "p_reject_excl1": 0.016779613910859668,
+        "n_tiers": 3,
+        "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L4": {
         "diff_pp": 0.161,
         "se_pp": 0.13,
         "pred_excl1_pp": 0.463,
-        "p_reject_excl1": 0.010306,
-        "n_tiers": 4
+        "p_reject_excl1": 0.010306322981919067,
+        "n_tiers": 4,
+        "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L5": {
         "diff_pp": -0.202,
         "se_pp": 0.138,
         "pred_excl1_pp": 0.468,
-        "p_reject_excl1": 1e-06,
-        "n_tiers": 5
+        "p_reject_excl1": 5.879138902025954e-07,
+        "n_tiers": 5,
+        "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L6": {
         "diff_pp": 0.156,
         "se_pp": 0.258,
         "pred_excl1_pp": 0.459,
-        "p_reject_excl1": 0.120036,
-        "n_tiers": 6
+        "p_reject_excl1": 0.12003564322769172,
+        "n_tiers": 6,
+        "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       }
     },
     "by_tier_iv_pooled": {
@@ -582,8 +633,9 @@
           0.55
         ],
         "pred_excl1_pp": 0.711,
-        "p_reject_excl1": 0.004631,
-        "n_levels": 6
+        "p_reject_excl1": 0.004630570544674685,
+        "n_levels": 6,
+        "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T2": {
         "diff_pp": 0.008,
@@ -593,8 +645,9 @@
           0.282
         ],
         "pred_excl1_pp": 0.452,
-        "p_reject_excl1": 0.000737,
-        "n_levels": 5
+        "p_reject_excl1": 0.0007374033408725376,
+        "n_levels": 5,
+        "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T3": {
         "diff_pp": 0.028,
@@ -604,8 +657,9 @@
           0.304
         ],
         "pred_excl1_pp": 0.454,
-        "p_reject_excl1": 0.001265,
-        "n_levels": 4
+        "p_reject_excl1": 0.0012649735952681442,
+        "n_levels": 4,
+        "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T4": {
         "diff_pp": -0.079,
@@ -615,8 +669,9 @@
           0.214
         ],
         "pred_excl1_pp": 0.432,
-        "p_reject_excl1": 0.000317,
-        "n_levels": 3
+        "p_reject_excl1": 0.0003165550249643108,
+        "n_levels": 3,
+        "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T5": {
         "diff_pp": 0.454,
@@ -626,8 +681,9 @@
           1.394
         ],
         "pred_excl1_pp": 0.481,
-        "p_reject_excl1": 0.477282,
-        "n_levels": 2
+        "p_reject_excl1": 0.4772823557516982,
+        "n_levels": 2,
+        "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T6": {
         "diff_pp": 5.128,
@@ -637,8 +693,9 @@
           11.392
         ],
         "pred_excl1_pp": 0.553,
-        "p_reject_excl1": 0.923853,
-        "n_levels": 1
+        "p_reject_excl1": 0.9238532008827383,
+        "n_levels": 1,
+        "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       }
     },
     "joint_match_block_bootstrap": {
@@ -661,7 +718,13 @@
     "global_excl1_p_reject": 3.9263792939903967e-10,
     "n_cells_tested": 21,
     "n_cells_rejected_005": 5,
-    "n_cells_sig_pos_005": 0
+    "n_cells_rejected_holm_005": 1,
+    "holm_rejected_cells": [
+      "L5T2"
+    ],
+    "n_cells_sig_pos_005": 0,
+    "sig_pos_definition": "two-sided p < 0.05 AND diff_pp > 0 (uncorrected)",
+    "cell_rejection_definition": "one-sided p_reject_excl1 < 0.05 (uncorrected nominal; Holm-adjusted count in n_cells_rejected_holm_005)"
   },
   "post_1202": {
     "label": "POST_1202",
@@ -682,13 +745,15 @@
             -4.535,
             0.492
           ],
-          "p_two_sided": 0.1644,
+          "p_two_sided": 0.16440667004007803,
           "K_t_theory": 12.37,
           "pred_excl1_pp": 0.711,
-          "p_reject_excl1": 0.02692,
+          "p_reject_excl1": 0.026920732266465453,
           "rejected_005": true,
           "rejected_001": false,
-          "pool_copy_share_pct": 8.09
+          "pool_copy_share_pct": 8.09,
+          "p_reject_excl1_holm": 0.538414645329309,
+          "rejected_holm_005": false
         },
         "T2": null,
         "T3": null,
@@ -710,13 +775,15 @@
             -2.555,
             1.932
           ],
-          "p_two_sided": 0.7816,
+          "p_two_sided": 0.781567258568396,
           "K_t_theory": 12.37,
           "pred_excl1_pp": 0.711,
-          "p_reject_excl1": 0.18438,
+          "p_reject_excl1": 0.18438119241545986,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 3.3
+          "pool_copy_share_pct": 3.3,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T2": {
           "status": "ok",
@@ -731,13 +798,15 @@
             -0.737,
             1.654
           ],
-          "p_two_sided": 0.368,
+          "p_two_sided": 0.3679955504022546,
           "K_t_theory": 15.38,
           "pred_excl1_pp": 0.452,
-          "p_reject_excl1": 0.57374,
+          "p_reject_excl1": 0.5737353655720394,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 3.85
+          "pool_copy_share_pct": 3.85,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T3": null,
         "T4": null,
@@ -758,13 +827,15 @@
             -4.054,
             1.769
           ],
-          "p_two_sided": 0.5887,
+          "p_two_sided": 0.5887215196650621,
           "K_t_theory": 12.37,
           "pred_excl1_pp": 0.711,
-          "p_reject_excl1": 0.1591,
+          "p_reject_excl1": 0.15909888202151845,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.88
+          "pool_copy_share_pct": 1.88,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T2": {
           "status": "ok",
@@ -779,13 +850,15 @@
             -2.094,
             0.525
           ],
-          "p_two_sided": 0.2226,
+          "p_two_sided": 0.22255439299651225,
           "K_t_theory": 15.38,
           "pred_excl1_pp": 0.452,
-          "p_reject_excl1": 0.02909,
+          "p_reject_excl1": 0.029090060707620765,
           "rejected_005": true,
           "rejected_001": false,
-          "pool_copy_share_pct": 2.19
+          "pool_copy_share_pct": 2.19,
+          "p_reject_excl1_holm": 0.5527111534447945,
+          "rejected_holm_005": false
         },
         "T3": {
           "status": "ok",
@@ -800,13 +873,15 @@
             -1.29,
             1.211
           ],
-          "p_two_sided": 0.9842,
+          "p_two_sided": 0.9841533150094334,
           "K_t_theory": 15.35,
           "pred_excl1_pp": 0.454,
-          "p_reject_excl1": 0.23329,
+          "p_reject_excl1": 0.23329056335103776,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 2.81
+          "pool_copy_share_pct": 2.81,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T4": null,
         "T5": null,
@@ -826,13 +901,15 @@
             -0.453,
             2.505
           ],
-          "p_two_sided": 0.1502,
+          "p_two_sided": 0.15015548918545085,
           "K_t_theory": 12.37,
           "pred_excl1_pp": 0.711,
-          "p_reject_excl1": 0.67847,
+          "p_reject_excl1": 0.6784708362928521,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.35
+          "pool_copy_share_pct": 1.35,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T2": {
           "status": "ok",
@@ -847,13 +924,15 @@
             -0.643,
             1.159
           ],
-          "p_two_sided": 0.4848,
+          "p_two_sided": 0.48477928415914007,
           "K_t_theory": 15.38,
           "pred_excl1_pp": 0.452,
-          "p_reject_excl1": 0.39303,
+          "p_reject_excl1": 0.39303072283093937,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.57
+          "pool_copy_share_pct": 1.57,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T3": {
           "status": "ok",
@@ -868,13 +947,15 @@
             -0.23,
             1.375
           ],
-          "p_two_sided": 0.1615,
+          "p_two_sided": 0.16145633018765693,
           "K_t_theory": 15.35,
           "pred_excl1_pp": 0.454,
-          "p_reject_excl1": 0.61457,
+          "p_reject_excl1": 0.6145740927057419,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 2.02
+          "pool_copy_share_pct": 2.02,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T4": {
           "status": "ok",
@@ -889,13 +970,15 @@
             -0.751,
             0.454
           ],
-          "p_two_sided": 0.6161,
+          "p_two_sided": 0.6161199278357072,
           "K_t_theory": 15.72,
           "pred_excl1_pp": 0.432,
-          "p_reject_excl1": 0.03363,
+          "p_reject_excl1": 0.033628097176512876,
           "rejected_005": true,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.79
+          "pool_copy_share_pct": 1.79,
+          "p_reject_excl1_holm": 0.6053057491772318,
+          "rejected_holm_005": false
         },
         "T5": null,
         "T6": null
@@ -914,13 +997,15 @@
             -1.496,
             0.788
           ],
-          "p_two_sided": 0.7576,
+          "p_two_sided": 0.7575690813125582,
           "K_t_theory": 12.37,
           "pred_excl1_pp": 0.711,
-          "p_reject_excl1": 0.06365,
+          "p_reject_excl1": 0.06365348339905016,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.19
+          "pool_copy_share_pct": 1.19,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T2": {
           "status": "ok",
@@ -935,13 +1020,15 @@
             -0.761,
             0.631
           ],
-          "p_two_sided": 0.8466,
+          "p_two_sided": 0.8466167777367286,
           "K_t_theory": 15.38,
           "pred_excl1_pp": 0.452,
-          "p_reject_excl1": 0.07792,
+          "p_reject_excl1": 0.07791983648457161,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.38
+          "pool_copy_share_pct": 1.38,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T3": {
           "status": "ok",
@@ -956,13 +1043,15 @@
             -1.133,
             0.372
           ],
-          "p_two_sided": 0.3458,
+          "p_two_sided": 0.34579550527028624,
           "K_t_theory": 15.35,
           "pred_excl1_pp": 0.454,
-          "p_reject_excl1": 0.01811,
+          "p_reject_excl1": 0.0181054140182583,
           "rejected_005": true,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.78
+          "pool_copy_share_pct": 1.78,
+          "p_reject_excl1_holm": 0.38021369438342434,
+          "rejected_holm_005": false
         },
         "T4": {
           "status": "ok",
@@ -977,13 +1066,15 @@
             -0.881,
             0.767
           ],
-          "p_two_sided": 0.828,
+          "p_two_sided": 0.8279521697125235,
           "K_t_theory": 15.72,
           "pred_excl1_pp": 0.432,
-          "p_reject_excl1": 0.10645,
+          "p_reject_excl1": 0.10644670890781327,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.58
+          "pool_copy_share_pct": 1.58,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T5": {
           "status": "ok",
@@ -998,13 +1089,15 @@
             -0.849,
             2.117
           ],
-          "p_two_sided": 0.4942,
+          "p_two_sided": 0.4941515352380519,
           "K_t_theory": 14.93,
           "pred_excl1_pp": 0.481,
-          "p_reject_excl1": 0.53208,
+          "p_reject_excl1": 0.5320771313297004,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 0.79
+          "pool_copy_share_pct": 0.79,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T6": null
       },
@@ -1022,13 +1115,15 @@
             -1.961,
             4.627
           ],
-          "p_two_sided": 0.4761,
+          "p_two_sided": 0.4760750323163554,
           "K_t_theory": 12.37,
           "pred_excl1_pp": 0.711,
-          "p_reject_excl1": 0.62472,
+          "p_reject_excl1": 0.6247238053391103,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.11
+          "pool_copy_share_pct": 1.11,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T2": {
           "status": "ok",
@@ -1043,13 +1138,15 @@
             -1.133,
             1.674
           ],
-          "p_two_sided": 0.9177,
+          "p_two_sided": 0.9177319696922439,
           "K_t_theory": 15.38,
           "pred_excl1_pp": 0.452,
-          "p_reject_excl1": 0.30709,
+          "p_reject_excl1": 0.30708900282258966,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.3
+          "pool_copy_share_pct": 1.3,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T3": {
           "status": "ok",
@@ -1064,13 +1161,15 @@
             -1.085,
             1.047
           ],
-          "p_two_sided": 0.6986,
+          "p_two_sided": 0.6986216022364927,
           "K_t_theory": 15.35,
           "pred_excl1_pp": 0.454,
-          "p_reject_excl1": 0.10235,
+          "p_reject_excl1": 0.10234931757716753,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.67
+          "pool_copy_share_pct": 1.67,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T4": {
           "status": "ok",
@@ -1085,13 +1184,15 @@
             -2.482,
             0.465
           ],
-          "p_two_sided": 0.2903,
+          "p_two_sided": 0.2903245530032811,
           "K_t_theory": 15.72,
           "pred_excl1_pp": 0.432,
-          "p_reject_excl1": 0.04897,
+          "p_reject_excl1": 0.048966333965464244,
           "rejected_005": true,
           "rejected_001": false,
-          "pool_copy_share_pct": 1.48
+          "pool_copy_share_pct": 1.48,
+          "p_reject_excl1_holm": 0.8324276774128921,
+          "rejected_holm_005": false
         },
         "T5": {
           "status": "ok",
@@ -1106,13 +1207,15 @@
             -1.666,
             5.312
           ],
-          "p_two_sided": 0.2848,
+          "p_two_sided": 0.28479207465809975,
           "K_t_theory": 14.93,
           "pred_excl1_pp": 0.481,
-          "p_reject_excl1": 0.78472,
+          "p_reject_excl1": 0.7847226735657589,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 0.74
+          "pool_copy_share_pct": 0.74,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         },
         "T6": {
           "status": "ok",
@@ -1127,13 +1230,15 @@
             0.347,
             15.99
           ],
-          "p_two_sided": 0.0677,
+          "p_two_sided": 0.06773410050806153,
           "K_t_theory": 13.95,
           "pred_excl1_pp": 0.553,
-          "p_reject_excl1": 0.95481,
+          "p_reject_excl1": 0.9548106548544708,
           "rejected_005": false,
           "rejected_001": false,
-          "pool_copy_share_pct": 0.46
+          "pool_copy_share_pct": 0.46,
+          "p_reject_excl1_holm": 1.0,
+          "rejected_holm_005": false
         }
       }
     },
@@ -1142,43 +1247,49 @@
         "diff_pp": -1.839,
         "se_pp": 1.323,
         "pred_excl1_pp": 0.711,
-        "p_reject_excl1": 0.026963,
-        "n_tiers": 1
+        "p_reject_excl1": 0.026962556181757438,
+        "n_tiers": 1,
+        "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L2": {
         "diff_pp": 0.362,
         "se_pp": 0.554,
         "pred_excl1_pp": 0.513,
-        "p_reject_excl1": 0.392831,
-        "n_tiers": 2
+        "p_reject_excl1": 0.3928313481151705,
+        "n_tiers": 2,
+        "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L3": {
         "diff_pp": -0.434,
         "se_pp": 0.444,
         "pred_excl1_pp": 0.474,
-        "p_reject_excl1": 0.020414,
-        "n_tiers": 3
+        "p_reject_excl1": 0.020413676860315935,
+        "n_tiers": 3,
+        "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L4": {
         "diff_pp": 0.244,
         "se_pp": 0.214,
         "pred_excl1_pp": 0.466,
-        "p_reject_excl1": 0.149062,
-        "n_tiers": 4
+        "p_reject_excl1": 0.14906158677083226,
+        "n_tiers": 4,
+        "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L5": {
         "diff_pp": -0.13,
         "se_pp": 0.204,
         "pred_excl1_pp": 0.481,
-        "p_reject_excl1": 0.001395,
-        "n_tiers": 5
+        "p_reject_excl1": 0.0013953955380439638,
+        "n_tiers": 5,
+        "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L6": {
         "diff_pp": -0.075,
         "se_pp": 0.349,
         "pred_excl1_pp": 0.46,
-        "p_reject_excl1": 0.062741,
-        "n_tiers": 6
+        "p_reject_excl1": 0.06274083110071291,
+        "n_tiers": 6,
+        "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       }
     },
     "by_tier_iv_pooled": {
@@ -1190,8 +1301,9 @@
           0.777
         ],
         "pred_excl1_pp": 0.711,
-        "p_reject_excl1": 0.037045,
-        "n_levels": 6
+        "p_reject_excl1": 0.037044529212755674,
+        "n_levels": 6,
+        "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T2": {
         "diff_pp": 0.039,
@@ -1201,8 +1313,9 @@
           0.495
         ],
         "pred_excl1_pp": 0.452,
-        "p_reject_excl1": 0.037889,
-        "n_levels": 5
+        "p_reject_excl1": 0.03788919295704198,
+        "n_levels": 5,
+        "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T3": {
         "diff_pp": 0.012,
@@ -1212,8 +1325,9 @@
           0.467
         ],
         "pred_excl1_pp": 0.454,
-        "p_reject_excl1": 0.028379,
-        "n_levels": 4
+        "p_reject_excl1": 0.02837880744137361,
+        "n_levels": 4,
+        "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T4": {
         "diff_pp": -0.207,
@@ -1223,8 +1337,9 @@
           0.268
         ],
         "pred_excl1_pp": 0.432,
-        "p_reject_excl1": 0.004184,
-        "n_levels": 3
+        "p_reject_excl1": 0.004183723777638434,
+        "n_levels": 3,
+        "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T5": {
         "diff_pp": 0.774,
@@ -1234,8 +1349,9 @@
           2.19
         ],
         "pred_excl1_pp": 0.481,
-        "p_reject_excl1": 0.65763,
-        "n_levels": 2
+        "p_reject_excl1": 0.6576298914963826,
+        "n_levels": 2,
+        "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T6": {
         "diff_pp": 7.58,
@@ -1245,8 +1361,9 @@
           15.712
         ],
         "pred_excl1_pp": 0.553,
-        "p_reject_excl1": 0.954835,
-        "n_levels": 1
+        "p_reject_excl1": 0.9548351520119192,
+        "n_levels": 1,
+        "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       }
     },
     "joint_match_block_bootstrap": {
@@ -1269,6 +1386,10 @@
     "global_excl1_p_reject": 0.00023972761811389098,
     "n_cells_tested": 21,
     "n_cells_rejected_005": 5,
-    "n_cells_sig_pos_005": 0
+    "n_cells_rejected_holm_005": 0,
+    "holm_rejected_cells": [],
+    "n_cells_sig_pos_005": 0,
+    "sig_pos_definition": "two-sided p < 0.05 AND diff_pp > 0 (uncorrected)",
+    "cell_rejection_definition": "one-sided p_reject_excl1 < 0.05 (uncorrected nominal; Holm-adjusted count in n_cells_rejected_holm_005)"
   }
 }

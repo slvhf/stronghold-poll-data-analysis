@@ -1,10 +1,13 @@
 {
-  "generated_at": "2026-12-11 01:52:29",
+  "generated_at": "2026-12-11 02:26:24",
   "all": {
     "label": "ALL",
     "n10_L4_L6_5slot_unfiltered": {
       "n_rolls_window": 10,
       "n_sequences": 464,
+      "n_matches": 405,
+      "n_permutations": 100,
+      "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
       "level_mix": {
         "4": 138,
         "5": 255,
@@ -18,8 +21,9 @@
           "shuf_pct": 50.984,
           "theory_pct": 49.651,
           "diff_obs_vs_shuf_pp": 0.515,
-          "se_pp": 0.084,
-          "p_obs_vs_shuf": 0.0
+          "se_pp": 0.0887,
+          "p_obs_vs_shuf": 1.286916771840762e-08,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "1次",
@@ -27,8 +31,9 @@
           "shuf_pct": 32.212,
           "theory_pct": 34.025,
           "diff_obs_vs_shuf_pp": -0.738,
-          "se_pp": 0.131,
-          "p_obs_vs_shuf": 0.0
+          "se_pp": 0.1377,
+          "p_obs_vs_shuf": 1.4250032967953132e-07,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -36,8 +41,9 @@
           "shuf_pct": 12.46,
           "theory_pct": 12.447,
           "diff_obs_vs_shuf_pp": -0.001,
-          "se_pp": 0.073,
-          "p_obs_vs_shuf": 0.99
+          "se_pp": 0.0721,
+          "p_obs_vs_shuf": 0.9898819340537319,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -45,8 +51,9 @@
           "shuf_pct": 3.401,
           "theory_pct": 3.16,
           "diff_obs_vs_shuf_pp": 0.174,
-          "se_pp": 0.044,
-          "p_obs_vs_shuf": 0.0001
+          "se_pp": 0.0443,
+          "p_obs_vs_shuf": 0.00010701373218555135,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -54,8 +61,9 @@
           "shuf_pct": 0.771,
           "theory_pct": 0.609,
           "diff_obs_vs_shuf_pp": 0.036,
-          "se_pp": 0.021,
-          "p_obs_vs_shuf": 0.0906
+          "se_pp": 0.0222,
+          "p_obs_vs_shuf": 0.10176186198048162,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -63,8 +71,9 @@
           "shuf_pct": 0.17,
           "theory_pct": 0.108,
           "diff_obs_vs_shuf_pp": 0.013,
-          "se_pp": 0.011,
-          "p_obs_vs_shuf": 0.2366
+          "se_pp": 0.0114,
+          "p_obs_vs_shuf": 0.23921916455254816,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_exact_prob": [
@@ -75,7 +84,8 @@
           "theory_pct": 0.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 1.0
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -83,8 +93,9 @@
           "shuf_pct": 2.881,
           "theory_pct": 4.258,
           "diff_obs_vs_shuf_pp": -0.378,
-          "se_pp": 0.274,
-          "p_obs_vs_shuf": 0.1681
+          "se_pp": 0.2737,
+          "p_obs_vs_shuf": 0.16780915042717864,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -92,8 +103,9 @@
           "shuf_pct": 48.069,
           "theory_pct": 55.865,
           "diff_obs_vs_shuf_pp": -1.818,
-          "se_pp": 1.051,
-          "p_obs_vs_shuf": 0.0845
+          "se_pp": 1.0843,
+          "p_obs_vs_shuf": 0.0944618158110574,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -101,8 +113,9 @@
           "shuf_pct": 37.989,
           "theory_pct": 32.785,
           "diff_obs_vs_shuf_pp": 1.307,
-          "se_pp": 0.995,
-          "p_obs_vs_shuf": 0.1896
+          "se_pp": 1.0238,
+          "p_obs_vs_shuf": 0.20260108163995627,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "5次",
@@ -110,8 +123,9 @@
           "shuf_pct": 9.282,
           "theory_pct": 6.145,
           "diff_obs_vs_shuf_pp": 0.396,
-          "se_pp": 0.646,
-          "p_obs_vs_shuf": 0.5404
+          "se_pp": 0.6367,
+          "p_obs_vs_shuf": 0.5343286832420535,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -119,8 +133,9 @@
           "shuf_pct": 1.778,
           "theory_pct": 0.947,
           "diff_obs_vs_shuf_pp": 0.493,
-          "se_pp": 0.32,
-          "p_obs_vs_shuf": 0.1245
+          "se_pp": 0.3247,
+          "p_obs_vs_shuf": 0.12966973493646272,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_tail_prob": [
@@ -131,7 +146,8 @@
           "theory_pct": 100.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 0.814
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥3次",
@@ -139,8 +155,9 @@
           "shuf_pct": 97.119,
           "theory_pct": 95.742,
           "diff_obs_vs_shuf_pp": 0.378,
-          "se_pp": 0.274,
-          "p_obs_vs_shuf": 0.1681
+          "se_pp": 0.2737,
+          "p_obs_vs_shuf": 0.16780915042717923,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥4次",
@@ -148,8 +165,9 @@
           "shuf_pct": 49.05,
           "theory_pct": 39.877,
           "diff_obs_vs_shuf_pp": 2.196,
-          "se_pp": 1.055,
-          "p_obs_vs_shuf": 0.038
+          "se_pp": 1.0845,
+          "p_obs_vs_shuf": 0.04355562506410104,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -157,8 +175,9 @@
           "shuf_pct": 11.06,
           "theory_pct": 7.092,
           "diff_obs_vs_shuf_pp": 0.889,
-          "se_pp": 0.717,
-          "p_obs_vs_shuf": 0.2154
+          "se_pp": 0.7248,
+          "p_obs_vs_shuf": 0.22067840419033233,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -166,14 +185,18 @@
           "shuf_pct": 1.778,
           "theory_pct": 0.947,
           "diff_obs_vs_shuf_pp": 0.493,
-          "se_pp": 0.32,
-          "p_obs_vs_shuf": 0.1245
+          "se_pp": 0.3247,
+          "p_obs_vs_shuf": 0.12966973493646272,
+          "se_method": "match_clustered_t"
         }
       ]
     },
     "n10_L4_L6_5slot_filtered": {
       "n_rolls_window": 10,
       "n_sequences": 452,
+      "n_matches": 396,
+      "n_permutations": 100,
+      "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
       "level_mix": {
         "4": 131,
         "5": 251,
@@ -187,8 +210,9 @@
           "shuf_pct": 50.735,
           "theory_pct": 49.729,
           "diff_obs_vs_shuf_pp": 0.25,
-          "se_pp": 0.079,
-          "p_obs_vs_shuf": 0.0016
+          "se_pp": 0.0813,
+          "p_obs_vs_shuf": 0.002200275416072778,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "1次",
@@ -196,8 +220,9 @@
           "shuf_pct": 32.625,
           "theory_pct": 33.999,
           "diff_obs_vs_shuf_pp": -0.392,
-          "se_pp": 0.125,
-          "p_obs_vs_shuf": 0.0018
+          "se_pp": 0.1277,
+          "p_obs_vs_shuf": 0.002281652503205553,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -205,8 +230,9 @@
           "shuf_pct": 12.426,
           "theory_pct": 12.413,
           "diff_obs_vs_shuf_pp": 0.05,
-          "se_pp": 0.074,
-          "p_obs_vs_shuf": 0.5051
+          "se_pp": 0.0732,
+          "p_obs_vs_shuf": 0.49853812570218214,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -214,8 +240,9 @@
           "shuf_pct": 3.348,
           "theory_pct": 3.146,
           "diff_obs_vs_shuf_pp": 0.078,
-          "se_pp": 0.043,
-          "p_obs_vs_shuf": 0.0715
+          "se_pp": 0.0446,
+          "p_obs_vs_shuf": 0.07979327947484618,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -223,8 +250,9 @@
           "shuf_pct": 0.72,
           "theory_pct": 0.605,
           "diff_obs_vs_shuf_pp": 0.013,
-          "se_pp": 0.021,
-          "p_obs_vs_shuf": 0.5548
+          "se_pp": 0.0219,
+          "p_obs_vs_shuf": 0.564831480620213,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -233,7 +261,8 @@
           "theory_pct": 0.107,
           "diff_obs_vs_shuf_pp": 0.001,
           "se_pp": 0.01,
-          "p_obs_vs_shuf": 0.9048
+          "p_obs_vs_shuf": 0.9053366259005293,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_exact_prob": [
@@ -244,7 +273,8 @@
           "theory_pct": 0.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 1.0
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -252,8 +282,9 @@
           "shuf_pct": 3.009,
           "theory_pct": 4.29,
           "diff_obs_vs_shuf_pp": -0.146,
-          "se_pp": 0.292,
-          "p_obs_vs_shuf": 0.6165
+          "se_pp": 0.2897,
+          "p_obs_vs_shuf": 0.613487703510962,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -261,8 +292,9 @@
           "shuf_pct": 50.323,
           "theory_pct": 55.941,
           "diff_obs_vs_shuf_pp": -0.248,
-          "se_pp": 1.079,
-          "p_obs_vs_shuf": 0.8183
+          "se_pp": 1.1009,
+          "p_obs_vs_shuf": 0.8218606395254303,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -270,8 +302,9 @@
           "shuf_pct": 37.08,
           "theory_pct": 32.712,
           "diff_obs_vs_shuf_pp": 0.188,
-          "se_pp": 1.007,
-          "p_obs_vs_shuf": 0.8521
+          "se_pp": 1.0274,
+          "p_obs_vs_shuf": 0.8550219292125996,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "5次",
@@ -279,8 +312,9 @@
           "shuf_pct": 8.075,
           "theory_pct": 6.117,
           "diff_obs_vs_shuf_pp": 0.235,
-          "se_pp": 0.605,
-          "p_obs_vs_shuf": 0.6974
+          "se_pp": 0.6026,
+          "p_obs_vs_shuf": 0.696421842799292,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -288,8 +322,9 @@
           "shuf_pct": 1.513,
           "theory_pct": 0.94,
           "diff_obs_vs_shuf_pp": -0.029,
-          "se_pp": 0.258,
-          "p_obs_vs_shuf": 0.9117
+          "se_pp": 0.2591,
+          "p_obs_vs_shuf": 0.9120962209337675,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_tail_prob": [
@@ -300,7 +335,8 @@
           "theory_pct": 100.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 0.123
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥3次",
@@ -308,8 +344,9 @@
           "shuf_pct": 96.991,
           "theory_pct": 95.71,
           "diff_obs_vs_shuf_pp": 0.146,
-          "se_pp": 0.292,
-          "p_obs_vs_shuf": 0.6165
+          "se_pp": 0.2897,
+          "p_obs_vs_shuf": 0.6134877035109623,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥4次",
@@ -317,8 +354,9 @@
           "shuf_pct": 46.668,
           "theory_pct": 39.769,
           "diff_obs_vs_shuf_pp": 0.394,
-          "se_pp": 1.084,
-          "p_obs_vs_shuf": 0.716
+          "se_pp": 1.0966,
+          "p_obs_vs_shuf": 0.7192334399998344,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -326,8 +364,9 @@
           "shuf_pct": 9.588,
           "theory_pct": 7.057,
           "diff_obs_vs_shuf_pp": 0.207,
-          "se_pp": 0.659,
-          "p_obs_vs_shuf": 0.7541
+          "se_pp": 0.6629,
+          "p_obs_vs_shuf": 0.7553818307213592,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -335,14 +374,18 @@
           "shuf_pct": 1.513,
           "theory_pct": 0.94,
           "diff_obs_vs_shuf_pp": -0.029,
-          "se_pp": 0.258,
-          "p_obs_vs_shuf": 0.9117
+          "se_pp": 0.2591,
+          "p_obs_vs_shuf": 0.9120962209337675,
+          "se_method": "match_clustered_t"
         }
       ]
     },
     "n20_L4_L6_5slot_unfiltered": {
       "n_rolls_window": 20,
       "n_sequences": 141,
+      "n_matches": 134,
+      "n_permutations": 100,
+      "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
       "level_mix": {
         "4": 43,
         "5": 82,
@@ -356,8 +399,9 @@
           "shuf_pct": 27.224,
           "theory_pct": 25.352,
           "diff_obs_vs_shuf_pp": 0.637,
-          "se_pp": 0.227,
-          "p_obs_vs_shuf": 0.0058
+          "se_pp": 0.2451,
+          "p_obs_vs_shuf": 0.01045614614597683,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "1次",
@@ -365,8 +409,9 @@
           "shuf_pct": 31.794,
           "theory_pct": 32.992,
           "diff_obs_vs_shuf_pp": -0.549,
-          "se_pp": 0.317,
-          "p_obs_vs_shuf": 0.0856
+          "se_pp": 0.3338,
+          "p_obs_vs_shuf": 0.1022778680945034,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -374,8 +419,9 @@
           "shuf_pct": 21.982,
           "theory_pct": 23.345,
           "diff_obs_vs_shuf_pp": -0.416,
-          "se_pp": 0.215,
-          "p_obs_vs_shuf": 0.0551
+          "se_pp": 0.2157,
+          "p_obs_vs_shuf": 0.05611773366981533,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -383,8 +429,9 @@
           "shuf_pct": 11.532,
           "theory_pct": 11.7,
           "diff_obs_vs_shuf_pp": 0.227,
-          "se_pp": 0.159,
-          "p_obs_vs_shuf": 0.1563
+          "se_pp": 0.1587,
+          "p_obs_vs_shuf": 0.1547767482440516,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -392,8 +439,9 @@
           "shuf_pct": 5.011,
           "theory_pct": 4.622,
           "diff_obs_vs_shuf_pp": -0.088,
-          "se_pp": 0.106,
-          "p_obs_vs_shuf": 0.4085
+          "se_pp": 0.1107,
+          "p_obs_vs_shuf": 0.42712375759126386,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -401,8 +449,9 @@
           "shuf_pct": 2.465,
           "theory_pct": 1.989,
           "diff_obs_vs_shuf_pp": 0.182,
-          "se_pp": 0.075,
-          "p_obs_vs_shuf": 0.0158
+          "se_pp": 0.0736,
+          "p_obs_vs_shuf": 0.014414064476295502,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_exact_prob": [
@@ -413,7 +462,8 @@
           "theory_pct": 0.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 1.0
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -422,7 +472,8 @@
           "theory_pct": 0.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 1.0
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -430,8 +481,9 @@
           "shuf_pct": 0.333,
           "theory_pct": 0.447,
           "diff_obs_vs_shuf_pp": 0.488,
-          "se_pp": 0.379,
-          "p_obs_vs_shuf": 0.2005
+          "se_pp": 0.3762,
+          "p_obs_vs_shuf": 0.19705927659752373,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -439,8 +491,9 @@
           "shuf_pct": 16.695,
           "theory_pct": 23.777,
           "diff_obs_vs_shuf_pp": -0.571,
-          "se_pp": 1.388,
-          "p_obs_vs_shuf": 0.6814
+          "se_pp": 1.3849,
+          "p_obs_vs_shuf": 0.6807856218191969,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "5次",
@@ -448,8 +501,9 @@
           "shuf_pct": 44.61,
           "theory_pct": 46.449,
           "diff_obs_vs_shuf_pp": -3.486,
-          "se_pp": 1.942,
-          "p_obs_vs_shuf": 0.0748
+          "se_pp": 1.9415,
+          "p_obs_vs_shuf": 0.07483396674186919,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -457,8 +511,9 @@
           "shuf_pct": 38.362,
           "theory_pct": 29.327,
           "diff_obs_vs_shuf_pp": 3.569,
-          "se_pp": 1.89,
-          "p_obs_vs_shuf": 0.061
+          "se_pp": 1.9565,
+          "p_obs_vs_shuf": 0.07034131011131123,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_tail_prob": [
@@ -469,7 +524,8 @@
           "theory_pct": 100.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 1.0
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥3次",
@@ -478,7 +534,8 @@
           "theory_pct": 100.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 1.0
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥4次",
@@ -486,8 +543,9 @@
           "shuf_pct": 99.667,
           "theory_pct": 99.553,
           "diff_obs_vs_shuf_pp": -0.488,
-          "se_pp": 0.379,
-          "p_obs_vs_shuf": 0.2005
+          "se_pp": 0.3762,
+          "p_obs_vs_shuf": 0.1970592765975237,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -495,8 +553,9 @@
           "shuf_pct": 82.972,
           "theory_pct": 75.777,
           "diff_obs_vs_shuf_pp": 0.083,
-          "se_pp": 1.356,
-          "p_obs_vs_shuf": 0.9511
+          "se_pp": 1.3364,
+          "p_obs_vs_shuf": 0.9503887387642863,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -504,13 +563,17 @@
           "shuf_pct": 38.362,
           "theory_pct": 29.327,
           "diff_obs_vs_shuf_pp": 3.569,
-          "se_pp": 1.89,
-          "p_obs_vs_shuf": 0.061
+          "se_pp": 1.9565,
+          "p_obs_vs_shuf": 0.07034131011131123,
+          "se_method": "match_clustered_t"
         }
       ]
     },
     "n10_single_true_round_L4_L6": {
       "n_sequences": 29,
+      "n_matches": 26,
+      "n_permutations": 150,
+      "window_definition": "time-adjacent 10 qualified 5-slot pages within a single reconstructed round (>=14 qualified pages; filtered pages skipped)",
       "level_mix": {
         "4": 2,
         "5": 14,
@@ -523,7 +586,9 @@
           "shuf_pct": 54.926,
           "theory_pct": 53.431,
           "diff_obs_vs_shuf_pp": -0.055,
-          "p_obs_vs_shuf": 0.8254
+          "se_pp": 0.2493,
+          "p_obs_vs_shuf": 0.8266896003853681,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "1次",
@@ -531,7 +596,9 @@
           "shuf_pct": 30.375,
           "theory_pct": 32.505,
           "diff_obs_vs_shuf_pp": -0.104,
-          "p_obs_vs_shuf": 0.7962
+          "se_pp": 0.3834,
+          "p_obs_vs_shuf": 0.78754085868901,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -539,7 +606,9 @@
           "shuf_pct": 11.103,
           "theory_pct": 10.9,
           "diff_obs_vs_shuf_pp": 0.205,
-          "p_obs_vs_shuf": 0.4829
+          "se_pp": 0.2566,
+          "p_obs_vs_shuf": 0.4312461318117121,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -547,7 +616,9 @@
           "shuf_pct": 2.798,
           "theory_pct": 2.615,
           "diff_obs_vs_shuf_pp": 0.043,
-          "p_obs_vs_shuf": 0.821
+          "se_pp": 0.1866,
+          "p_obs_vs_shuf": 0.817643672118206,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -555,7 +626,9 @@
           "shuf_pct": 0.635,
           "theory_pct": 0.473,
           "diff_obs_vs_shuf_pp": -0.03,
-          "p_obs_vs_shuf": 0.7208
+          "se_pp": 0.0746,
+          "p_obs_vs_shuf": 0.6952170773518991,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -563,7 +636,9 @@
           "shuf_pct": 0.162,
           "theory_pct": 0.075,
           "diff_obs_vs_shuf_pp": -0.06,
-          "p_obs_vs_shuf": 0.2266
+          "se_pp": 0.048,
+          "p_obs_vs_shuf": 0.22561433870773923,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_exact_prob": [
@@ -573,7 +648,9 @@
           "shuf_pct": 0.0,
           "theory_pct": 0.0,
           "diff_obs_vs_shuf_pp": 0.0,
-          "p_obs_vs_shuf": 1.0
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -581,7 +658,9 @@
           "shuf_pct": 4.23,
           "theory_pct": 5.588,
           "diff_obs_vs_shuf_pp": 0.429,
-          "p_obs_vs_shuf": 0.8576
+          "se_pp": 2.3235,
+          "p_obs_vs_shuf": 0.8548737047171353,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -589,7 +668,9 @@
           "shuf_pct": 52.414,
           "theory_pct": 59.11,
           "diff_obs_vs_shuf_pp": 2.232,
-          "p_obs_vs_shuf": 0.6563
+          "se_pp": 4.6724,
+          "p_obs_vs_shuf": 0.6370756671807611,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -597,7 +678,9 @@
           "shuf_pct": 33.517,
           "theory_pct": 29.79,
           "diff_obs_vs_shuf_pp": 0.086,
-          "p_obs_vs_shuf": 0.9841
+          "se_pp": 3.8543,
+          "p_obs_vs_shuf": 0.9822734985986501,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "5次",
@@ -605,7 +688,9 @@
           "shuf_pct": 8.092,
           "theory_pct": 4.92,
           "diff_obs_vs_shuf_pp": -1.842,
-          "p_obs_vs_shuf": 0.4013
+          "se_pp": 2.0818,
+          "p_obs_vs_shuf": 0.3846284393425615,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -613,7 +698,9 @@
           "shuf_pct": 1.747,
           "theory_pct": 0.592,
           "diff_obs_vs_shuf_pp": -0.905,
-          "p_obs_vs_shuf": 0.3934
+          "se_pp": 1.0532,
+          "p_obs_vs_shuf": 0.39824981877853405,
+          "se_method": "match_clustered_t"
         }
       ]
     }
@@ -623,6 +710,9 @@
     "n10_L4_L6_5slot_unfiltered": {
       "n_rolls_window": 10,
       "n_sequences": 155,
+      "n_matches": 124,
+      "n_permutations": 100,
+      "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
       "level_mix": {
         "4": 49,
         "5": 78,
@@ -636,8 +726,9 @@
           "shuf_pct": 50.218,
           "theory_pct": 49.66,
           "diff_obs_vs_shuf_pp": 1.007,
-          "se_pp": 0.141,
-          "p_obs_vs_shuf": 0.0
+          "se_pp": 0.1557,
+          "p_obs_vs_shuf": 2.1192715833741668e-09,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "1次",
@@ -645,8 +736,9 @@
           "shuf_pct": 33.329,
           "theory_pct": 33.993,
           "diff_obs_vs_shuf_pp": -1.454,
-          "se_pp": 0.216,
-          "p_obs_vs_shuf": 0.0
+          "se_pp": 0.2322,
+          "p_obs_vs_shuf": 5.816842710759003e-09,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -654,8 +746,9 @@
           "shuf_pct": 12.366,
           "theory_pct": 12.455,
           "diff_obs_vs_shuf_pp": 0.043,
-          "se_pp": 0.114,
-          "p_obs_vs_shuf": 0.7058
+          "se_pp": 0.1054,
+          "p_obs_vs_shuf": 0.6824022229174864,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -663,8 +756,9 @@
           "shuf_pct": 3.251,
           "theory_pct": 3.171,
           "diff_obs_vs_shuf_pp": 0.288,
-          "se_pp": 0.073,
-          "p_obs_vs_shuf": 0.0001
+          "se_pp": 0.0724,
+          "p_obs_vs_shuf": 0.00011590970500362773,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -672,8 +766,9 @@
           "shuf_pct": 0.685,
           "theory_pct": 0.612,
           "diff_obs_vs_shuf_pp": 0.085,
-          "se_pp": 0.035,
-          "p_obs_vs_shuf": 0.0154
+          "se_pp": 0.0379,
+          "p_obs_vs_shuf": 0.027316691018997086,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -681,8 +776,9 @@
           "shuf_pct": 0.151,
           "theory_pct": 0.109,
           "diff_obs_vs_shuf_pp": 0.03,
-          "se_pp": 0.018,
-          "p_obs_vs_shuf": 0.0964
+          "se_pp": 0.0187,
+          "p_obs_vs_shuf": 0.10796201770377013,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_exact_prob": [
@@ -693,7 +789,8 @@
           "theory_pct": 0.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 1.0
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -701,8 +798,9 @@
           "shuf_pct": 3.6,
           "theory_pct": 4.261,
           "diff_obs_vs_shuf_pp": -0.822,
-          "se_pp": 0.435,
-          "p_obs_vs_shuf": 0.0606
+          "se_pp": 0.4525,
+          "p_obs_vs_shuf": 0.07174058525535318,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -710,8 +808,9 @@
           "shuf_pct": 50.91,
           "theory_pct": 55.763,
           "diff_obs_vs_shuf_pp": -2.932,
-          "se_pp": 1.741,
-          "p_obs_vs_shuf": 0.0941
+          "se_pp": 1.8057,
+          "p_obs_vs_shuf": 0.10698142686024366,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -719,8 +818,9 @@
           "shuf_pct": 35.561,
           "theory_pct": 32.819,
           "diff_obs_vs_shuf_pp": 1.558,
-          "se_pp": 1.625,
-          "p_obs_vs_shuf": 0.3393
+          "se_pp": 1.7236,
+          "p_obs_vs_shuf": 0.36788143669718953,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "5次",
@@ -728,8 +828,9 @@
           "shuf_pct": 8.181,
           "theory_pct": 6.194,
           "diff_obs_vs_shuf_pp": 1.894,
-          "se_pp": 1.079,
-          "p_obs_vs_shuf": 0.0812
+          "se_pp": 1.0879,
+          "p_obs_vs_shuf": 0.08423354767312481,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -737,8 +838,9 @@
           "shuf_pct": 1.748,
           "theory_pct": 0.962,
           "diff_obs_vs_shuf_pp": 0.303,
-          "se_pp": 0.467,
-          "p_obs_vs_shuf": 0.5178
+          "se_pp": 0.479,
+          "p_obs_vs_shuf": 0.5288161330452688,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_tail_prob": [
@@ -749,7 +851,8 @@
           "theory_pct": 100.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 0.3674
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥3次",
@@ -757,8 +860,9 @@
           "shuf_pct": 96.4,
           "theory_pct": 95.739,
           "diff_obs_vs_shuf_pp": 0.822,
-          "se_pp": 0.435,
-          "p_obs_vs_shuf": 0.0606
+          "se_pp": 0.4525,
+          "p_obs_vs_shuf": 0.07174058525535314,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥4次",
@@ -766,8 +870,9 @@
           "shuf_pct": 45.49,
           "theory_pct": 39.976,
           "diff_obs_vs_shuf_pp": 3.754,
-          "se_pp": 1.73,
-          "p_obs_vs_shuf": 0.0316
+          "se_pp": 1.8008,
+          "p_obs_vs_shuf": 0.03917585871941535,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -775,8 +880,9 @@
           "shuf_pct": 9.929,
           "theory_pct": 7.157,
           "diff_obs_vs_shuf_pp": 2.196,
-          "se_pp": 1.219,
-          "p_obs_vs_shuf": 0.0736
+          "se_pp": 1.2587,
+          "p_obs_vs_shuf": 0.08351760932130281,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -784,14 +890,18 @@
           "shuf_pct": 1.748,
           "theory_pct": 0.962,
           "diff_obs_vs_shuf_pp": 0.303,
-          "se_pp": 0.467,
-          "p_obs_vs_shuf": 0.5178
+          "se_pp": 0.479,
+          "p_obs_vs_shuf": 0.5288161330452688,
+          "se_method": "match_clustered_t"
         }
       ]
     },
     "n10_L4_L6_5slot_filtered": {
       "n_rolls_window": 10,
       "n_sequences": 154,
+      "n_matches": 124,
+      "n_permutations": 100,
+      "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
       "level_mix": {
         "4": 48,
         "5": 78,
@@ -805,8 +915,9 @@
           "shuf_pct": 49.992,
           "theory_pct": 49.706,
           "diff_obs_vs_shuf_pp": 0.785,
-          "se_pp": 0.127,
-          "p_obs_vs_shuf": 0.0
+          "se_pp": 0.1387,
+          "p_obs_vs_shuf": 1.0063039381912586e-07,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "1次",
@@ -814,8 +925,9 @@
           "shuf_pct": 33.685,
           "theory_pct": 33.977,
           "diff_obs_vs_shuf_pp": -1.167,
-          "se_pp": 0.197,
-          "p_obs_vs_shuf": 0.0
+          "se_pp": 0.2098,
+          "p_obs_vs_shuf": 1.566110114801251e-07,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -823,8 +935,9 @@
           "shuf_pct": 12.356,
           "theory_pct": 12.435,
           "diff_obs_vs_shuf_pp": 0.084,
-          "se_pp": 0.112,
-          "p_obs_vs_shuf": 0.4517
+          "se_pp": 0.1032,
+          "p_obs_vs_shuf": 0.4143757330507565,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -832,8 +945,9 @@
           "shuf_pct": 3.178,
           "theory_pct": 3.163,
           "diff_obs_vs_shuf_pp": 0.221,
-          "se_pp": 0.072,
-          "p_obs_vs_shuf": 0.0026
+          "se_pp": 0.0764,
+          "p_obs_vs_shuf": 0.004485489660940194,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -841,8 +955,9 @@
           "shuf_pct": 0.653,
           "theory_pct": 0.61,
           "diff_obs_vs_shuf_pp": 0.058,
-          "se_pp": 0.033,
-          "p_obs_vs_shuf": 0.077
+          "se_pp": 0.0345,
+          "p_obs_vs_shuf": 0.09353386096085482,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -850,8 +965,9 @@
           "shuf_pct": 0.135,
           "theory_pct": 0.109,
           "diff_obs_vs_shuf_pp": 0.018,
-          "se_pp": 0.017,
-          "p_obs_vs_shuf": 0.2778
+          "se_pp": 0.0171,
+          "p_obs_vs_shuf": 0.28259694733712176,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_exact_prob": [
@@ -862,7 +978,8 @@
           "theory_pct": 0.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 1.0
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -870,8 +987,9 @@
           "shuf_pct": 3.864,
           "theory_pct": 4.28,
           "diff_obs_vs_shuf_pp": -0.788,
-          "se_pp": 0.522,
-          "p_obs_vs_shuf": 0.1333
+          "se_pp": 0.5282,
+          "p_obs_vs_shuf": 0.1383681365555621,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -879,8 +997,9 @@
           "shuf_pct": 52.24,
           "theory_pct": 55.808,
           "diff_obs_vs_shuf_pp": -1.623,
-          "se_pp": 1.732,
-          "p_obs_vs_shuf": 0.3502
+          "se_pp": 1.7758,
+          "p_obs_vs_shuf": 0.3624191496703397,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -888,8 +1007,9 @@
           "shuf_pct": 34.883,
           "theory_pct": 32.776,
           "diff_obs_vs_shuf_pp": 1.061,
-          "se_pp": 1.576,
-          "p_obs_vs_shuf": 0.5017
+          "se_pp": 1.6457,
+          "p_obs_vs_shuf": 0.5202091758449113,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "5次",
@@ -897,8 +1017,9 @@
           "shuf_pct": 7.526,
           "theory_pct": 6.178,
           "diff_obs_vs_shuf_pp": 1.178,
-          "se_pp": 0.987,
-          "p_obs_vs_shuf": 0.2346
+          "se_pp": 0.972,
+          "p_obs_vs_shuf": 0.22776521596892474,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -906,8 +1027,9 @@
           "shuf_pct": 1.487,
           "theory_pct": 0.958,
           "diff_obs_vs_shuf_pp": 0.172,
-          "se_pp": 0.463,
-          "p_obs_vs_shuf": 0.7109
+          "se_pp": 0.4642,
+          "p_obs_vs_shuf": 0.7120410496586903,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_tail_prob": [
@@ -918,7 +1040,8 @@
           "theory_pct": 100.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 0.467
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥3次",
@@ -926,8 +1049,9 @@
           "shuf_pct": 96.136,
           "theory_pct": 95.72,
           "diff_obs_vs_shuf_pp": 0.788,
-          "se_pp": 0.522,
-          "p_obs_vs_shuf": 0.1333
+          "se_pp": 0.5282,
+          "p_obs_vs_shuf": 0.13836813655556202,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥4次",
@@ -935,8 +1059,9 @@
           "shuf_pct": 43.896,
           "theory_pct": 39.912,
           "diff_obs_vs_shuf_pp": 2.411,
-          "se_pp": 1.671,
-          "p_obs_vs_shuf": 0.1511
+          "se_pp": 1.6942,
+          "p_obs_vs_shuf": 0.15719343923030785,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -944,8 +1069,9 @@
           "shuf_pct": 9.013,
           "theory_pct": 7.136,
           "diff_obs_vs_shuf_pp": 1.35,
-          "se_pp": 1.151,
-          "p_obs_vs_shuf": 0.2426
+          "se_pp": 1.1509,
+          "p_obs_vs_shuf": 0.24308252895357274,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -953,14 +1079,18 @@
           "shuf_pct": 1.487,
           "theory_pct": 0.958,
           "diff_obs_vs_shuf_pp": 0.172,
-          "se_pp": 0.463,
-          "p_obs_vs_shuf": 0.7109
+          "se_pp": 0.4642,
+          "p_obs_vs_shuf": 0.7120410496586903,
+          "se_method": "match_clustered_t"
         }
       ]
     },
     "n20_L4_L6_5slot_unfiltered": {
       "n_rolls_window": 20,
       "n_sequences": 55,
+      "n_matches": 51,
+      "n_permutations": 100,
+      "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
       "level_mix": {
         "4": 17,
         "5": 30,
@@ -974,8 +1104,9 @@
           "shuf_pct": 25.573,
           "theory_pct": 25.564,
           "diff_obs_vs_shuf_pp": 0.929,
-          "se_pp": 0.397,
-          "p_obs_vs_shuf": 0.0231
+          "se_pp": 0.4648,
+          "p_obs_vs_shuf": 0.05101668795299863,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "1次",
@@ -983,8 +1114,9 @@
           "shuf_pct": 33.71,
           "theory_pct": 32.971,
           "diff_obs_vs_shuf_pp": -1.17,
-          "se_pp": 0.532,
-          "p_obs_vs_shuf": 0.0323
+          "se_pp": 0.5989,
+          "p_obs_vs_shuf": 0.05633589249589818,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -992,8 +1124,9 @@
           "shuf_pct": 22.575,
           "theory_pct": 23.253,
           "diff_obs_vs_shuf_pp": -0.185,
-          "se_pp": 0.366,
-          "p_obs_vs_shuf": 0.615
+          "se_pp": 0.3735,
+          "p_obs_vs_shuf": 0.6223358959342824,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -1001,8 +1134,9 @@
           "shuf_pct": 11.363,
           "theory_pct": 11.639,
           "diff_obs_vs_shuf_pp": 0.191,
-          "se_pp": 0.271,
-          "p_obs_vs_shuf": 0.4834
+          "se_pp": 0.2727,
+          "p_obs_vs_shuf": 0.4865591965234767,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -1010,8 +1144,9 @@
           "shuf_pct": 4.597,
           "theory_pct": 4.595,
           "diff_obs_vs_shuf_pp": 0.204,
-          "se_pp": 0.152,
-          "p_obs_vs_shuf": 0.1858
+          "se_pp": 0.1586,
+          "p_obs_vs_shuf": 0.20494067217995743,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -1019,8 +1154,9 @@
           "shuf_pct": 2.197,
           "theory_pct": 1.978,
           "diff_obs_vs_shuf_pp": 0.016,
-          "se_pp": 0.106,
-          "p_obs_vs_shuf": 0.8783
+          "se_pp": 0.1103,
+          "p_obs_vs_shuf": 0.883271173313722,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_exact_prob": [
@@ -1031,7 +1167,8 @@
           "theory_pct": 0.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 1.0
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -1040,7 +1177,8 @@
           "theory_pct": 0.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 1.0
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -1048,8 +1186,9 @@
           "shuf_pct": 0.636,
           "theory_pct": 0.482,
           "diff_obs_vs_shuf_pp": 0.635,
-          "se_pp": 0.714,
-          "p_obs_vs_shuf": 0.3778
+          "se_pp": 0.7118,
+          "p_obs_vs_shuf": 0.3765639495393852,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -1057,8 +1196,9 @@
           "shuf_pct": 19.527,
           "theory_pct": 23.968,
           "diff_obs_vs_shuf_pp": 3.442,
-          "se_pp": 2.166,
-          "p_obs_vs_shuf": 0.1178
+          "se_pp": 2.0926,
+          "p_obs_vs_shuf": 0.10624622876016017,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "5次",
@@ -1066,8 +1206,9 @@
           "shuf_pct": 42.964,
           "theory_pct": 46.364,
           "diff_obs_vs_shuf_pp": -4.251,
-          "se_pp": 2.713,
-          "p_obs_vs_shuf": 0.1229
+          "se_pp": 2.5761,
+          "p_obs_vs_shuf": 0.10515515746432638,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -1075,8 +1216,9 @@
           "shuf_pct": 36.873,
           "theory_pct": 29.186,
           "diff_obs_vs_shuf_pp": 0.174,
-          "se_pp": 2.763,
-          "p_obs_vs_shuf": 0.95
+          "se_pp": 2.7544,
+          "p_obs_vs_shuf": 0.9498786451233111,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_tail_prob": [
@@ -1087,7 +1229,8 @@
           "theory_pct": 100.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 0.2606
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥3次",
@@ -1096,7 +1239,8 @@
           "theory_pct": 100.0,
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
-          "p_obs_vs_shuf": 0.2606
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥4次",
@@ -1104,8 +1248,9 @@
           "shuf_pct": 99.364,
           "theory_pct": 99.518,
           "diff_obs_vs_shuf_pp": -0.635,
-          "se_pp": 0.714,
-          "p_obs_vs_shuf": 0.3778
+          "se_pp": 0.7118,
+          "p_obs_vs_shuf": 0.37656394953938577,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -1113,8 +1258,9 @@
           "shuf_pct": 79.836,
           "theory_pct": 75.55,
           "diff_obs_vs_shuf_pp": -4.077,
-          "se_pp": 2.042,
-          "p_obs_vs_shuf": 0.0509
+          "se_pp": 1.969,
+          "p_obs_vs_shuf": 0.04356080537602025,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -1122,13 +1268,17 @@
           "shuf_pct": 36.873,
           "theory_pct": 29.186,
           "diff_obs_vs_shuf_pp": 0.174,
-          "se_pp": 2.763,
-          "p_obs_vs_shuf": 0.95
+          "se_pp": 2.7544,
+          "p_obs_vs_shuf": 0.9498786451233111,
+          "se_method": "match_clustered_t"
         }
       ]
     },
     "n10_single_true_round_L4_L6": {
       "n_sequences": 18,
+      "n_matches": 15,
+      "n_permutations": 150,
+      "window_definition": "time-adjacent 10 qualified 5-slot pages within a single reconstructed round (>=14 qualified pages; filtered pages skipped)",
       "level_mix": {
         "4": 1,
         "5": 8,
@@ -1141,7 +1291,9 @@
           "shuf_pct": 55.249,
           "theory_pct": 53.879,
           "diff_obs_vs_shuf_pp": 0.055,
-          "p_obs_vs_shuf": 0.853
+          "se_pp": 0.2909,
+          "p_obs_vs_shuf": 0.8537282720954056,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "1次",
@@ -1149,7 +1301,9 @@
           "shuf_pct": 30.142,
           "theory_pct": 32.31,
           "diff_obs_vs_shuf_pp": -0.206,
-          "p_obs_vs_shuf": 0.6967
+          "se_pp": 0.4706,
+          "p_obs_vs_shuf": 0.6679380956062617,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -1157,7 +1311,9 @@
           "shuf_pct": 11.156,
           "theory_pct": 10.726,
           "diff_obs_vs_shuf_pp": 0.311,
-          "p_obs_vs_shuf": 0.4126
+          "se_pp": 0.2965,
+          "p_obs_vs_shuf": 0.31198959273664895,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -1165,7 +1321,9 @@
           "shuf_pct": 2.819,
           "theory_pct": 2.553,
           "diff_obs_vs_shuf_pp": -0.213,
-          "p_obs_vs_shuf": 0.2821
+          "se_pp": 0.197,
+          "p_obs_vs_shuf": 0.2986338804103182,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -1173,7 +1331,9 @@
           "shuf_pct": 0.527,
           "theory_pct": 0.459,
           "diff_obs_vs_shuf_pp": 0.048,
-          "p_obs_vs_shuf": 0.6309
+          "se_pp": 0.0871,
+          "p_obs_vs_shuf": 0.589103811206822,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥5次",
@@ -1181,7 +1341,9 @@
           "shuf_pct": 0.107,
           "theory_pct": 0.072,
           "diff_obs_vs_shuf_pp": 0.005,
-          "p_obs_vs_shuf": 0.9076
+          "se_pp": 0.0399,
+          "p_obs_vs_shuf": 0.9010719632257742,
+          "se_method": "match_clustered_t"
         }
       ],
       "max_card_exact_prob": [
@@ -1191,7 +1353,9 @@
           "shuf_pct": 0.0,
           "theory_pct": 0.0,
           "diff_obs_vs_shuf_pp": 0.0,
-          "p_obs_vs_shuf": 1.0
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": null,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "2次",
@@ -1199,7 +1363,9 @@
           "shuf_pct": 2.926,
           "theory_pct": 5.793,
           "diff_obs_vs_shuf_pp": -0.28,
-          "p_obs_vs_shuf": 0.8744
+          "se_pp": 1.6285,
+          "p_obs_vs_shuf": 0.865747329952414,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "3次",
@@ -1207,7 +1373,9 @@
           "shuf_pct": 58.296,
           "theory_pct": 59.407,
           "diff_obs_vs_shuf_pp": 0.801,
-          "p_obs_vs_shuf": 0.8843
+          "se_pp": 5.0035,
+          "p_obs_vs_shuf": 0.8750946371592371,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "4次",
@@ -1215,7 +1383,9 @@
           "shuf_pct": 31.0,
           "theory_pct": 29.401,
           "diff_obs_vs_shuf_pp": -0.776,
-          "p_obs_vs_shuf": 0.8913
+          "se_pp": 4.9519,
+          "p_obs_vs_shuf": 0.8776594214834168,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "5次",
@@ -1223,7 +1393,9 @@
           "shuf_pct": 7.37,
           "theory_pct": 4.829,
           "diff_obs_vs_shuf_pp": -0.108,
-          "p_obs_vs_shuf": 0.9699
+          "se_pp": 2.5906,
+          "p_obs_vs_shuf": 0.9671945984213708,
+          "se_method": "match_clustered_t"
         },
         {
           "x_label": "≥6次",
@@ -1231,7 +1403,9 @@
           "shuf_pct": 0.407,
           "theory_pct": 0.57,
           "diff_obs_vs_shuf_pp": 0.364,
-          "p_obs_vs_shuf": 0.4727
+          "se_pp": 0.486,
+          "p_obs_vs_shuf": 0.46607087107087,
+          "se_method": "match_clustered_t"
         }
       ]
     }

@@ -44,15 +44,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hypothesis_tests_video as htv  # noqa: E402
 
 # Visually audited non-ordinary >=4-same 5-slot clean pages from raw Bilibili video frame checks.
-# Keyed by (base_bvid, raw_round, shop_level) so match-split suffix (#m02/#m03) & true_round_seq
-# remapping can NEVER miss an audited frame.
-AUDITED_NON_ORDINARY_BASE_KEYS: dict[tuple[str, int, int], str] = {
-    ("BV1DgkdzwEy4_p05", 2, 4): "CV empty-slot '[NO INFO]' misclassified as W x5",
-    ("BV1DgkdzwEy4_p05", 8, 4): "CV empty-slot '[NO INFO]' misclassified as W x5",
-    ("BV13XWL6xEuf_p05", 14, 5): "Verified 人事部记录 special refresh (Miss.Christine x4)",
-    ("BV1mEsy6NE5U", 15, 5): "Verified 人事部记录 special refresh (夜莺 x4)",
-    ("BV1pFsE6pE1u", 14, 6): "Verified 人事部记录 special refresh (历阵锐枪芬/凯瑟琳 x4)",
-    ("BV1dxk4ztEjv", 9, 4): "Verified single-bond 助力 special refresh (淬羽赫默 x5)",
+# Keyed by exact (video_id, raw_round, shop_level, top_op_name, max_count) so only the 6 verified pages match.
+AUDITED_NON_ORDINARY_PAGES: dict[tuple[str, int, int, str, int], str] = {
+    ("BV1DgkdzwEy4_p05#m02", 2, 4, "W", 5): "CV empty-slot '[NO INFO]' misclassified as W x5",
+    ("BV1DgkdzwEy4_p05#m02", 8, 4, "W", 5): "CV empty-slot '[NO INFO]' misclassified as W x5",
+    ("BV13XWL6xEuf_p05", 14, 5, "Miss.Christine", 4): "Verified 人事部记录 special refresh (Miss.Christine x4)",
+    ("BV1mEsy6NE5U", 15, 5, "夜莺", 4): "Verified 人事部记录 special refresh (夜莺 x4)",
+    ("BV1pFsE6pE1u", 14, 6, "历阵锐枪芬", 4): "Verified 人事部记录 special refresh (历阵锐枪芬/凯瑟琳 x4)",
+    ("BV1dxk4ztEjv", 9, 4, "淬羽赫默", 5): "Verified single-bond 助力 special refresh (淬羽赫默 x5)",
 }
 
 
@@ -60,16 +59,21 @@ def base_vid(vid: str) -> str:
     return vid.split("#")[0]
 
 
-def round_floats(obj: Any, nd: int = 5) -> Any:
+def _is_pval_key(key: str) -> bool:
+    lk = key.lower()
+    return lk == "p" or lk.startswith("p_") or lk.endswith("_p") or "_p_" in lk or "pvalue" in lk or "tost" in lk
+
+
+def round_floats(obj: Any, nd: int = 5, preserve_full: bool = False) -> Any:
     if isinstance(obj, dict):
-        return {k: round_floats(v, nd) for k, v in obj.items()}
+        return {k: round_floats(v, nd, preserve_full=(preserve_full or _is_pval_key(str(k)))) for k, v in obj.items()}
     if isinstance(obj, list):
-        return [round_floats(v, nd) for v in obj]
+        return [round_floats(v, nd, preserve_full=preserve_full) for v in obj]
     if isinstance(obj, (float, np.floating)):
         v = float(obj)
         if math.isnan(v) or math.isinf(v):
             return None
-        return round(v, nd)
+        return v if preserve_full else round(v, nd)
     if isinstance(obj, (np.integer,)):
         return int(obj)
     return obj
@@ -462,7 +466,7 @@ def compute_near20_for_ctx(ctx: dict[str, Any]) -> dict[str, Any]:
                 "shuf": round(float(sh_c[:, k - 1].mean()), 3),
                 "diff": round(md, 4),
                 "se": round(se, 4),
-                "p": round(p, 4),
+                "p": p,
             })
         return {
             "filter_same_pos_ge2": filter_sp,
@@ -630,15 +634,16 @@ def compute_era_v5_block(
                 "diff_pp": round(diff, 3),
                 "se_used_pp": round(se, 3),
                 "ci95_pp": [round(float(x), 3) for x in res["ci95_pp"]],
-                "p_two_sided": round(float(res["p_two_sided"]), 4),
+                "p_two_sided": float(res["p_two_sided"]),
                 "implied_active_ops_K": round(k_eff, 1),
                 "official_mean_active_ops_K": round(k_theo, 1),
                 "predicted_excl1_op_pp": round(pred_excl1, 3),
-                "p_reject_excl1_op": round(p_rej1, 5),
+                "p_reject_excl1_op": p_rej1,
                 "rejected_excl1_at_005": bool(p_rej1 < 0.05),
                 "predicted_excl2_op_pp": round(pred_excl2, 3),
-                "p_reject_excl2_op": round(p_rej2, 5),
+                "p_reject_excl2_op": p_rej2,
                 "upper95_max_excluded_ops_in_tier": round(k_u95, 2),
+                "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
                 "power_to_detect_excl1_alpha05": round(power_1, 3),
                 "underpowered_low_N2": bool(N2_v < 250),
             }
@@ -660,6 +665,7 @@ def compute_era_v5_block(
             "se_pp": round(comb_se, 3),
             "z_vs_excl1": round(comb_z, 3),
             "p_reject_excl1_every_tier": comb_p,
+            "method_note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier match overlap covariance and estimation uncertainty in r_pool)",
             "n_tiers_individually_rejecting_excl1_at_005": sum(
                 1 for tv in tier_out.values() if isinstance(tv, dict) and tv.get("rejected_excl1_at_005")
             ),
@@ -669,7 +675,7 @@ def compute_era_v5_block(
     per_tier_cb, meta_cb = run_tier_excl1(use_zm_strict=False)
     per_tier_zm, meta_zm = run_tier_excl1(use_zm_strict=True)
 
-    # High-power H4 triple-merge reward excl-1 test (especially T5 & T6, on 378fb93 clean rewards!)
+    # High-power H4 triple-merge reward excl-1 descriptive comparison (uncalibrated for within-round exact-frozenset dedup!)
     h4_s_vs_d = bundle["hypotheses"]["h4_triple_merge_rewards"]["same_vs_diff_round"]
     h4_excl1: dict[str, Any] = {}
     for tr_s in ("3", "4", "5", "6"):
@@ -694,11 +700,12 @@ def compute_era_v5_block(
             "diff_pp": round(diff, 3),
             "se_used_pp": round(se, 3),
             "ci95_pp": [round(float(x), 3) for x in st["ci95_pp"]],
-            "p_two_sided": round(float(st["p_two_sided"]), 4),
+            "p_two_sided": float(st["p_two_sided"]),
             "implied_active_ops_K": round(k_imp, 1),
             "predicted_excl1_op_pp": round(pred1, 3),
-            "p_reject_excl1_op": round(p_rej1, 5),
+            "p_reject_excl1_op": p_rej1,
             "rejected_excl1_at_005": bool(p_rej1 < 0.05),
+            "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)",
         }
 
     # Whole-pool H3 same_vs_next_round excluded-k bounds (on 378fb93!)
@@ -757,13 +764,14 @@ def compute_era_v5_block(
         rn_raw = int(rrnd_raw[i])
         trn = int(rtrnd[i])
         lv = int(rlv[i])
-        bkey = (base_vid(vid), rn_raw, lv)
-        if mx >= 4 and bkey in AUDITED_NON_ORDINARY_BASE_KEYS:
-            top_id, top_n = cnts.most_common(1)[0]
+        top_id, top_n = cnts.most_common(1)[0]
+        top_name = vis_ops[top_id]["name"]
+        exact_key = (vid, rn_raw, lv, top_name, int(top_n))
+        if mx >= 4 and exact_key in AUDITED_NON_ORDINARY_PAGES:
             excluded_list.append({
                 "video_id": vid, "raw_round": rn_raw, "true_round_seq": trn, "shop_level": lv,
-                "op_name": vis_ops[top_id]["name"], "count": int(top_n),
-                "audit_reason": AUDITED_NON_ORDINARY_BASE_KEYS[bkey],
+                "op_name": top_name, "count": int(top_n),
+                "audit_reason": AUDITED_NON_ORDINARY_PAGES[exact_key],
             })
             continue
         hist_ver[mx] += 1
@@ -831,55 +839,80 @@ def compute_era_v5_block(
             "ratio": round(w_hits / max(1e-9, cs_exp), 4),
             "diff_pp": round(float(wvc["diff_pp"]), 4),
             "ci95_pp": [round(float(x), 4) for x in wvc["ci95_pp"]],
-            "p_two_sided": round(float(wvc["p_two_sided"]), 5),
+            "p_two_sided": float(wvc["p_two_sided"]),
+            "ci_vs_p_note": "ci95_pp is percentile match-block bootstrap 95% CI; p_two_sided is Wald two-sided p using max(SE_cluster, SE_boot)",
         },
     }
 
     # ------------------------------------------------------------------
-    # C. 5-slot marginal uniformity (Zero-Miracle L5_T5 & L6_T6) + Slot-4 sensitivity
+    # C. 5-slot marginal uniformity (Zero-Miracle L5_T5 & L6_T6) + Slot-4 page-paired match-clustered check
     # ------------------------------------------------------------------
     slot_unif: dict[str, Any] = {}
     for target_lv, target_tier in [(5, 5), (6, 6)]:
         hits_s = np.zeros(5, dtype=np.int64)
         tot_s = np.zeros(5, dtype=np.int64)
+        page_diffs_by_match: dict[str, list[float]] = collections.defaultdict(list)
+        all_page_diffs: list[float] = []
         for i in range(len(ctx["r"])):
             if not rzm[i] or rspec[i] or rmut[i] or rfrz[i] or int(rlv[i]) != target_lv:
                 continue
             if len(rcards[i]) != 5:
                 continue
+            h_page = [0, 0, 0, 0, 0]
             for s, _, tr in rcards[i]:
                 tot_s[s] += 1
                 if tr == target_tier:
                     hits_s[s] += 1
+                    h_page[s] = 1
+            d_pg = (h_page[4] - sum(h_page[:4]) / 4.0) * 100.0
+            page_diffs_by_match[str(rvids[i])].append(d_pg)
+            all_page_diffs.append(d_pg)
         tbl5 = np.vstack([hits_s, tot_s - hits_s])
         chi2_5, p_5, _, _ = stats.chi2_contingency(tbl5) if tot_s.min() > 0 else (0.0, 1.0, 4, None)
         tbl4 = np.vstack([hits_s[:4], tot_s[:4] - hits_s[:4]])
         chi2_4, p_4, _, _ = stats.chi2_contingency(tbl4) if tot_s[:4].min() > 0 else (0.0, 1.0, 3, None)
-        # Direct Slot-4 vs Slots-0..3 comparison (checks unlabeled-Miracle residual on Slot 4!)
+        # Nominal unpaired two-sided Fisher exact test (ignores within-page pairing & within-match clustering)
         s4_h, s4_n = int(hits_s[4]), int(tot_s[4])
         s03_h, s03_n = int(hits_s[:4].sum()), int(tot_s[:4].sum())
         _, p_s4_vs_03 = stats.fisher_exact([[s4_h, s4_n - s4_h], [s03_h, s03_n - s03_h]]) if (s4_n > 0 and s03_n > 0) else (1.0, 1.0)
+        # Page-paired, match-clustered cluster-robust SE & two-sided t-test on (slot4 - mean(slots0..3))
+        n_pg = len(all_page_diffs)
+        G_m = len(page_diffs_by_match)
+        mean_diff_pp = float(np.mean(all_page_diffs)) if n_pg > 0 else 0.0
+        if G_m >= 2 and n_pg > 0:
+            c_res = np.array([sum(x - mean_diff_pp for x in vals) for vals in page_diffs_by_match.values()], dtype=np.float64)
+            se_mc = math.sqrt(float(np.sum(c_res ** 2)) / (n_pg ** 2) * (G_m / (G_m - 1)))
+            p_mc = float(2.0 * stats.t.sf(abs(mean_diff_pp / se_mc), df=G_m - 1)) if se_mc > 1e-12 else None
+        else:
+            se_mc = None
+            p_mc = None
         rates = [round(float(hits_s[s] / max(1, tot_s[s]) * 100.0), 2) for s in range(5)]
         slot_unif[f"L{target_lv}_T{target_tier}"] = {
             "n_rolls_5slot": int(tot_s[0]),
+            "n_matches": G_m,
             "total_slots": int(tot_s.sum()),
             "hits_per_slot": [int(x) for x in hits_s],
             "rates_pct": rates,
             "max_min_spread_pp": round(max(rates) - min(rates), 2),
             "chi2": round(float(chi2_5), 3),
             "df": 4,
-            "p_value": round(float(p_5), 4),
+            "p_value": float(p_5),
+            "chi2_note": "unpaired cell-level contingency chi-square (ignores within-page pairing and within-match clustering)",
             "slots_0_to_3_excl_miracle_slot": {
                 "rates_pct": rates[:4],
                 "chi2": round(float(chi2_4), 3),
                 "df": 3,
-                "p_value": round(float(p_4), 4),
+                "p_value": float(p_4),
             },
             "slot4_vs_slots0_3_miracle_leak_check": {
                 "slot4_pct": round(s4_h / max(1, s4_n) * 100.0, 2),
                 "slots0_3_mean_pct": round(s03_h / max(1, s03_n) * 100.0, 2),
-                "diff_pp": round((s4_h / max(1, s4_n) - s03_h / max(1, s03_n)) * 100.0, 2),
-                "p_fisher": round(float(p_s4_vs_03), 4),
+                "diff_pp": round(mean_diff_pp, 2),
+                "n_matches": G_m,
+                "se_page_paired_match_clustered_pp": round(se_mc, 3) if se_mc is not None else None,
+                "p_page_paired_match_clustered": p_mc,
+                "p_fisher": float(p_s4_vs_03),
+                "p_fisher_note": "nominal two-sided unpaired unclustered Fisher exact p; see p_page_paired_match_clustered for page-paired match-clustered inference",
             },
         }
 
@@ -928,8 +961,9 @@ def run_378fb93_residual_diagnostics(ctx: dict[str, Any], gd: dict[str, Any], th
     rng_p = np.random.default_rng(20261261)
 
     def eval_disp(drop_same_pos: bool, max_tot_span: float | None):
-        obs_l, nul_l = [], []
-        adj_o, adj_n, far_o, far_n = [], [], [], []
+        obs_l, nul_l, blk_vids = [], [], []
+        adj_o, adj_n, adj_vids = [], [], []
+        far_o, far_n, far_vids = [], [], []
         for vid, idxs in ctx["by_vid"].items():
             by_lr = collections.defaultdict(lambda: collections.defaultdict(list))
             by_lr_ts = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -992,6 +1026,7 @@ def run_378fb93_residual_diagnostics(ctx: dict[str, Any], gd: dict[str, Any], th
                     nv.append(float(np.sum((pm - exp_m) ** 2 / exp_m) / df))
                 obs_l.append(ov)
                 nul_l.append(float(np.mean(nv)))
+                blk_vids.append(str(vid))
 
                 if not drop_same_pos and max_tot_span == 2400.0:
                     for a in range(len(rkeys)):
@@ -1033,35 +1068,64 @@ def run_378fb93_residual_diagnostics(ctx: dict[str, Any], gd: dict[str, Any], th
                             if dr == 1:
                                 adj_o.append(ov2)
                                 adj_n.append(float(np.mean(nv2)))
+                                adj_vids.append(str(vid))
                             else:
                                 far_o.append(ov2)
                                 far_n.append(float(np.mean(nv2)))
+                                far_vids.append(str(vid))
+
+        def _match_cluster_t(o_arr, n_arr, v_arr):
+            d = np.array(o_arr, dtype=np.float64) - np.array(n_arr, dtype=np.float64)
+            by_v = collections.defaultdict(list)
+            for vi, di in zip(v_arr, d):
+                by_v[vi].append(float(di))
+            G = len(by_v)
+            md = float(d.mean())
+            if G >= 2:
+                c_res = np.array([sum(x - md for x in vals) for vals in by_v.values()], dtype=np.float64)
+                se_mc = math.sqrt(float(np.sum(c_res ** 2)) / (len(d) ** 2) * (G / (G - 1)))
+                p_mc = float(2.0 * stats.t.sf(abs(md / se_mc), df=G - 1)) if se_mc > 1e-12 else None
+            else:
+                se_mc = None
+                p_mc = None
+            return G, se_mc, p_mc
 
         if len(obs_l) < 3:
             return {"n_blocks": len(obs_l)}
         oa, na = np.array(obs_l), np.array(nul_l)
+        G_blk, se_blk, p_blk_mc = _match_cluster_t(obs_l, nul_l, blk_vids)
         out = {
             "n_blocks": len(obs_l),
+            "n_matches": G_blk,
             "obs_mean": float(oa.mean()),
             "null_mean": float(na.mean()),
             "diff_mean": float((oa - na).mean()),
             "p_paired": float(stats.ttest_rel(oa, na)[1]),
+            "p_match_clustered": p_blk_mc,
         }
         if len(adj_o) >= 3:
+            G_a, se_a, p_a_mc = _match_cluster_t(adj_o, adj_n, adj_vids)
             out["adjacent_dr1_pairs"] = {
                 "n_pairs": len(adj_o),
+                "n_matches": G_a,
                 "obs_mean": float(np.mean(adj_o)),
                 "null_mean": float(np.mean(adj_n)),
                 "diff_mean": float(np.mean(adj_o) - np.mean(adj_n)),
                 "p_paired": float(stats.ttest_rel(adj_o, adj_n)[1]),
+                "p_match_clustered": p_a_mc,
+                "note": "p_paired is nominal unclustered round-pair t-test; p_match_clustered clusters by match",
             }
         if len(far_o) >= 3:
+            G_f, se_f, p_f_mc = _match_cluster_t(far_o, far_n, far_vids)
             out["far_dr_ge3_pairs"] = {
                 "n_pairs": len(far_o),
+                "n_matches": G_f,
                 "obs_mean": float(np.mean(far_o)),
                 "null_mean": float(np.mean(far_n)),
                 "diff_mean": float(np.mean(far_o) - np.mean(far_n)),
                 "p_paired": float(stats.ttest_rel(far_o, far_n)[1]),
+                "p_match_clustered": p_f_mc,
+                "note": "p_paired is nominal unclustered round-pair t-test; p_match_clustered clusters by match",
             }
         return out
 
@@ -1427,7 +1491,7 @@ def main() -> None:
     try:
         commit_sha = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], text=True).strip()
     except Exception:
-        commit_sha = "378fb93"
+        commit_sha = "unknown"
     print(f"[1/5] Scanning canonical results (HEAD={commit_sha}) ...", flush=True)
     inventory = scan_canonical_results()
 

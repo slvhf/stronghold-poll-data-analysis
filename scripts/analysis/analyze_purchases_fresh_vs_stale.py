@@ -136,7 +136,7 @@ def main() -> None:
     caps_4p = {1: 24, 2: 28, 3: 36, 4: 32, 5: 16, 6: 10}
     states = ["k0", "k1_all", "k2_all", "k3_all", "k1_fresh", "k1_stale", "k2_fresh", "k2_stale", "k3_fresh", "k3_stale"]
     strata = {
-        tr: collections.defaultdict(lambda: {st: collections.defaultdict(lambda: [0.0, 0.0]) for st in states})
+        tr: collections.defaultdict(lambda: {st: collections.defaultdict(lambda: [0.0, 0.0, 0.0]) for st in states})
         for tr in range(1, 7)
     }
 
@@ -197,18 +197,22 @@ def main() -> None:
                         cell[1] += n_sl
                     else:
                         kb = min(3, k)
+                        k_eff = min(k, caps_4p[tr])
                         cell_all = cell_map[f"k{kb}_all"][vid]
                         cell_all[0] += h
                         cell_all[1] += n_sl
+                        cell_all[2] += k_eff * n_sl
                         dr = cur_r - last_buy_rnd[oid]
                         if dr <= 1:
                             cell_f = cell_map[f"k{kb}_fresh"][vid]
                             cell_f[0] += h
                             cell_f[1] += n_sl
+                            cell_f[2] += k_eff * n_sl
                         elif dr >= 4:
                             cell_s = cell_map[f"k{kb}_stale"][vid]
                             cell_s[0] += h
                             cell_s[1] += n_sl
+                            cell_s[2] += k_eff * n_sl
 
     def eval_mh(tr_list: list[int], st_t: str, st_c: str = "k0", theo_k: int | None = None, seed: int = 42) -> dict | None:
         valid = []
@@ -226,20 +230,24 @@ def main() -> None:
         vlist = sorted(all_v)
         v2i = {v: i for i, v in enumerate(vlist)}
         G = len(vlist)
-        num_rr = den_rr = theo_num = theo_den = tot_h1 = tot_n1 = 0.0
+        num_rr = den_rr = theo_num = theo_den = tot_h1 = tot_n1 = tot_k_n1 = 0.0
         packed = []
         for tr, m1, m0 in valid:
             h1 = sum(v[0] for v in m1.values())
             n1 = sum(v[1] for v in m1.values())
+            ks1 = sum(v[2] for v in m1.values())
             h0 = sum(v[0] for v in m0.values())
             n0 = sum(v[1] for v in m0.values())
             num_rr += h1 * n0 / (n1 + n0)
             den_rr += h0 * n1 / (n1 + n0)
             if theo_k is not None:
-                theo_num += (1.0 - theo_k / caps_4p[tr]) * (h0 * n1 / (n1 + n0))
+                # Exposure-weighted actual k_eff in this stratum (handles k>=3 exact mix instead of fixed k=3!)
+                k_bar = (ks1 / n1) if n1 > 0 else float(theo_k)
+                theo_num += max(0.0, 1.0 - k_bar / caps_4p[tr]) * (h0 * n1 / (n1 + n0))
                 theo_den += h0 * n1 / (n1 + n0)
             tot_h1 += h1
             tot_n1 += n1
+            tot_k_n1 += ks1
             packed.append((
                 np.array([v2i[k] for k in m1], dtype=np.int32),
                 np.array([v[0] for v in m1.values()], dtype=np.float64),
@@ -248,8 +256,26 @@ def main() -> None:
                 np.array([v[0] for v in m0.values()], dtype=np.float64),
                 np.array([v[1] for v in m0.values()], dtype=np.float64),
             ))
-        rr = num_rr / max(1e-12, den_rr)
-        theo_rr = (theo_num / max(1e-12, theo_den)) if theo_k is not None else 1.0
+        mean_actual_k = round(tot_k_n1 / tot_n1, 3) if tot_n1 > 0 else None
+        if den_rr <= 0.0:
+            return {
+                "n_matches": G,
+                "n_strata": len(valid),
+                "hits": int(tot_h1),
+                "slot_opps": int(tot_n1),
+                "mean_actual_k": mean_actual_k,
+                "rr": None,
+                "pct_change": None,
+                "ci95_pct_change": None,
+                "se_pct": None,
+                "theory_copyweighted_pct_change": None,
+                "p_vs_theory": None,
+                "p_vs_zero_depletion": None,
+                "degenerate_zero_hits": bool(tot_h1 == 0),
+                "inference_status": "zero_denominator_not_inferable",
+            }
+        rr = num_rr / den_rr
+        theo_rr = (theo_num / theo_den) if (theo_k is not None and theo_den > 0.0) else 1.0
         rng = np.random.default_rng(seed)
         brr = []
         for _ in range(300):
@@ -267,13 +293,20 @@ def main() -> None:
                 brr.append(bn / bd)
         brr_arr = np.array(brr)
         se = float(np.std(brr_arr, ddof=1)) if len(brr_arr) > 1 else 0.0
-        degenerate = (tot_h1 == 0) or (se < 1e-12) or (len(brr_arr) < 20)
-        if degenerate:
+        status = "ok"
+        if tot_h1 == 0:
+            status = "zero_hits_not_inferable"
+        elif len(brr_arr) < 20:
+            status = "insufficient_bootstrap_not_inferable"
+        elif not math.isfinite(se) or se < 1e-12:
+            status = "degenerate_se_not_inferable"
+        if status != "ok":
             return {
                 "n_matches": G,
                 "n_strata": len(valid),
                 "hits": int(tot_h1),
                 "slot_opps": int(tot_n1),
+                "mean_actual_k": mean_actual_k,
                 "rr": round(rr, 4),
                 "pct_change": round((rr - 1.0) * 100.0, 2),
                 "ci95_pct_change": None,
@@ -281,8 +314,8 @@ def main() -> None:
                 "theory_copyweighted_pct_change": round((theo_rr - 1.0) * 100.0, 2),
                 "p_vs_theory": None,
                 "p_vs_zero_depletion": None,
-                "degenerate_zero_hits": True,
-                "inference_status": "underpowered_zero_hits_not_inferable",
+                "degenerate_zero_hits": bool(tot_h1 == 0),
+                "inference_status": status,
             }
         ci = [float(np.percentile(brr_arr, 2.5)), float(np.percentile(brr_arr, 97.5))]
         return {
@@ -290,20 +323,27 @@ def main() -> None:
             "n_strata": len(valid),
             "hits": int(tot_h1),
             "slot_opps": int(tot_n1),
+            "mean_actual_k": mean_actual_k,
             "rr": round(rr, 4),
             "pct_change": round((rr - 1.0) * 100.0, 2),
             "ci95_pct_change": [round((ci[0] - 1.0) * 100.0, 2), round((ci[1] - 1.0) * 100.0, 2)],
             "se_pct": round(se * 100.0, 2),
             "theory_copyweighted_pct_change": round((theo_rr - 1.0) * 100.0, 2),
-            "p_vs_theory": round(float(2.0 * stats.norm.sf(abs((rr - theo_rr) / se))), 4),
-            "p_vs_zero_depletion": round(float(2.0 * stats.norm.sf(abs((rr - 1.0) / se))), 4),
+            "p_vs_theory": float(2.0 * stats.norm.sf(abs((rr - theo_rr) / se))),
+            "p_vs_zero_depletion": float(2.0 * stats.norm.sf(abs((rr - 1.0) / se))),
             "degenerate_zero_hits": False,
+            "inference_status": "ok",
         }
 
     out = {
         "n_purchases_aligned": int(len(p)),
         "n_matches_with_purchases": int(p["match_id"].nunique()),
         "n_ban_solved_matches": int(len(ban_map)),
+        "comparison_note": (
+            "Each recency stratum (all, fresh dr<=1, stale dr>=4) is compared separately against k=0 "
+            "(unbought baseline within the same (op, shop_level, round_bucket) stratum; NOT a direct fresh-vs-stale hypothesis test). "
+            "Theoretical depletion reference uses exposure-weighted actual k_eff (capped at 4P pool copy cap) including exact k>=3 mix."
+        ),
         "groups": {},
     }
     for glbl, tlist in [("T1_T4", [1, 2, 3, 4]), ("T3_T4", [3, 4]), ("T5_T6", [5, 6])]:

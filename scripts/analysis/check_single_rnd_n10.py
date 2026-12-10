@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-Verify n=10 consecutive refreshes P(x times) STRICTLY WITHIN A SINGLE TRUE ROUND
-(using 378fb93's assign_true_round_seq) so there are ZERO cross-round pool drifts
-and ZERO round-boundary frozen-slot leaks!
+Verify n=10 time-adjacent qualified 5-slot refreshes P(x times) WITHIN A SINGLE RECONSTRUCTED TRUE ROUND
+(strictly requiring `htv.assign_true_round_seq`; note: non-qualified/filtered pages are skipped before sliding
+the 10-page window, and groups require >=14 qualified 5-slot pages).
+Inference is clustered at the match (`video_id`) level (N_PERM = 150 permutations).
 """
 import collections
 import json
@@ -27,8 +28,10 @@ def run_single_true_round_n10(label: str, rolls: pd.DataFrame, gd_311: dict, gd_
     id2n_31 = {c: op["name"] for c, op in vis_31.items()}
     valid_names = set(id2n_311.values()) | set(id2n_31.values())
 
-    r = htv.assign_true_round_seq(rolls, pd.DataFrame())[0] if hasattr(htv, "assign_true_round_seq") else rolls.copy()
-    tr_col = "true_round_seq" if "true_round_seq" in r.columns else "round"
+    if not hasattr(htv, "assign_true_round_seq"):
+        raise RuntimeError("htv.assign_true_round_seq is required; refusing fallback to raw OCR round")
+    r = htv.assign_true_round_seq(rolls, pd.DataFrame())[0]
+    tr_col = "true_round_seq"
     r = r.sort_values(["video_id", "refresh_seq_in_match"]).reset_index(drop=True)
 
     slot_ops = [r[f"slot{i}_op_id"].to_numpy() for i in range(5)]
@@ -131,30 +134,70 @@ def run_single_true_round_n10(label: str, rolls: pd.DataFrame, gd_311: dict, gd_
             shuf_c[si, 0] += max(0.0, K_lv - len(cnt))
         shuf_m[si] /= 150; shuf_c[si] /= (150 * K_lv)
 
-    tot_s = max(1, len(seqs))
+    if not seqs:
+        return {
+            "n_sequences": 0,
+            "n_matches": 0,
+            "n_permutations": 150,
+            "window_definition": "time-adjacent 10 qualified 5-slot pages within a single reconstructed round (>=14 qualified pages; filtered pages skipped)",
+            "level_mix": {},
+            "per_active_card_prob": [],
+            "max_card_exact_prob": [],
+        }
+
+    tot_s = len(seqs)
     th_c = sum(th_c_lv[lv] * lv_w[lv] for lv in lv_w) / tot_s
     th_m = sum(th_m_lv[lv] * lv_w[lv] for lv in lv_w) / tot_s
 
-    print(f"\n=== TRUE SINGLE-ROUND n=10 (L4-6, >=14 5-slot rolls): {label} (seqs={len(seqs)}, lv={dict(sorted(lv_w.items()))}) ===")
-    print("  Per-active-card P(x times in 10 rolls):")
-    rows_c = []
-    for j, lb in enumerate(["0次", "1次", "2次", "3次", "4次", "≥5次"]):
-        o = obs_c[:, j].mean() * 100; s = shuf_c[:, j].mean() * 100; t = th_c[j] * 100
-        d = (obs_c[:, j] - shuf_c[:, j]) * 100
-        se = d.std(ddof=1) / math.sqrt(max(1, len(d)))
-        p = float(2 * stats.t.sf(abs(d.mean() / max(se, 1e-9)), df=max(1, len(d) - 1)))
-        print(f"    {lb:4s}: Obs={o:6.3f}% | Shuf={s:6.3f}% | Theory={t:6.3f}% | diff={d.mean():+.3f}pp (p={p:.3f})")
-        rows_c.append({"x_label": lb, "obs_pct": round(float(o), 3), "shuf_pct": round(float(s), 3), "theory_pct": round(float(t), 3), "diff_obs_vs_shuf_pp": round(float(d.mean()), 3), "p_obs_vs_shuf": round(p, 4)})
-    print("  Window MAX card P(max == x in 10 rolls):")
-    rows_m = []
-    for j, lb in enumerate(["1次", "2次", "3次", "4次", "5次", "≥6次"]):
-        o = obs_m[:, j].mean() * 100; s = shuf_m[:, j].mean() * 100; t = th_m[j] * 100
-        d = (obs_m[:, j] - shuf_m[:, j]) * 100
-        se = d.std(ddof=1) / math.sqrt(max(1, len(d)))
-        p = float(2 * stats.t.sf(abs(d.mean() / max(se, 1e-9)), df=max(1, len(d) - 1)))
-        print(f"    {lb:4s}: Obs={o:6.2f}% | Shuf={s:6.2f}% | Theory={t:6.2f}% | diff={d.mean():+.2f}pp (p={p:.3f})")
-        rows_m.append({"x_label": lb, "obs_pct": round(float(o), 3), "shuf_pct": round(float(s), 3), "theory_pct": round(float(t), 3), "diff_obs_vs_shuf_pp": round(float(d.mean()), 3), "p_obs_vs_shuf": round(p, 4)})
-    return {"n_sequences": len(seqs), "level_mix": dict(sorted(lv_w.items())), "per_active_card_prob": rows_c, "max_card_exact_prob": rows_m}
+    match_to_idxs: dict[str, list[int]] = collections.defaultdict(list)
+    for si, (vid, _, _) in enumerate(seqs):
+        match_to_idxs[vid].append(si)
+    match_keys = sorted(match_to_idxs.keys())
+    G_matches = len(match_keys)
+
+    def build_rows(obs_a, shuf_a, th_a, labels, fmt_w: int = 3):
+        rows = []
+        for j, lb in enumerate(labels):
+            o = float(obs_a[:, j].mean() * 100.0)
+            s = float(shuf_a[:, j].mean() * 100.0)
+            t = float(th_a[j] * 100.0)
+            d_seq = (obs_a[:, j] - shuf_a[:, j]) * 100.0
+            diff = float(d_seq.mean())
+            if G_matches >= 2:
+                c_res = np.array([float(np.sum(d_seq[match_to_idxs[mk]] - diff)) for mk in match_keys], dtype=np.float64)
+                se_mc = math.sqrt(float(np.sum(c_res ** 2)) / (len(seqs) ** 2) * (G_matches / (G_matches - 1)))
+                p_mc = float(2.0 * stats.t.sf(abs(diff / se_mc), df=G_matches - 1)) if se_mc > 1e-12 else None
+            else:
+                se_mc = None
+                p_mc = None
+            p_str = f"{p_mc:.4f}" if p_mc is not None else "None"
+            print(f"    {lb:4s}: Obs={o:6.{fmt_w}f}% | Shuf={s:6.{fmt_w}f}% | Theory={t:6.{fmt_w}f}% | diff={diff:+.3f}pp (p_mc={p_str})")
+            rows.append({
+                "x_label": lb,
+                "obs_pct": round(o, 3),
+                "shuf_pct": round(s, 3),
+                "theory_pct": round(t, 3),
+                "diff_obs_vs_shuf_pp": round(diff, 3),
+                "se_pp": round(se_mc, 4) if se_mc is not None else None,
+                "p_obs_vs_shuf": p_mc,
+                "se_method": "match_clustered_t",
+            })
+        return rows
+
+    print(f"\n=== TRUE SINGLE-ROUND n=10 (L4-6, >=14 qualified 5-slot pages): {label} (seqs={len(seqs)}, matches={G_matches}, lv={dict(sorted(lv_w.items()))}) ===")
+    print("  Per-active-card P(x times in 10 pages):")
+    rows_c = build_rows(obs_c, shuf_c, th_c, ["0次", "1次", "2次", "3次", "4次", "≥5次"], fmt_w=3)
+    print("  Window MAX card P(max == x in 10 pages):")
+    rows_m = build_rows(obs_m, shuf_m, th_m, ["1次", "2次", "3次", "4次", "5次", "≥6次"], fmt_w=2)
+    return {
+        "n_sequences": len(seqs),
+        "n_matches": G_matches,
+        "n_permutations": 150,
+        "window_definition": "time-adjacent 10 qualified 5-slot pages within a single reconstructed round (>=14 qualified pages; filtered pages skipped)",
+        "level_mix": dict(sorted(lv_w.items())),
+        "per_active_card_prob": rows_c,
+        "max_card_exact_prob": rows_m,
+    }
 
 
 def main():
