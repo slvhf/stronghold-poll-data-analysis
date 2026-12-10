@@ -127,7 +127,7 @@ def compute_curve(
         G = len(unique_m)
         se = math.sqrt(float(np.sum(c_sums ** 2)) / (max(1, len(seqs)) ** 2) * (G / max(1, G - 1)))
         z = mean_diff / se if se > 1e-12 else 0.0
-        p = float(math.erfc(abs(z) / math.sqrt(2.0)))
+        p = None if filter_same_pos else (float(math.erfc(abs(z) / math.sqrt(2.0))) if se > 1e-12 else None)
         points.append({
             "k": k,
             "obs": round(mean_obs, 3),
@@ -137,7 +137,7 @@ def compute_curve(
             "p": p,
         })
 
-    return {
+    out_d = {
         "filter_same_pos_ge2": filter_same_pos,
         "n_sequences": len(seqs),
         "n_matches": len(unique_m),
@@ -145,6 +145,12 @@ def compute_curve(
         "n_permutations": n_perm,
         "points": points,
     }
+    if filter_same_pos:
+        out_d["descriptive_only_note"] = (
+            "Order-dependent same_pos<2 filter applied to observed sequence before shuffling without re-filtering "
+            "permuted orders; differences are descriptive sensitivity diagnostics only (p omitted)."
+        )
+    return out_d
 
 
 def main() -> None:
@@ -179,10 +185,12 @@ def main() -> None:
 
     print(f"[PRIMARY unbiased (no same_pos filter)] seqs={primary['n_sequences']}, matches={primary['n_matches']}")
     for pt in [primary["points"][0], primary["points"][4], primary["points"][9], primary["points"][19]]:
-        print(f"  k={pt['k']:2d}: obs={pt['obs']:6.3f} vs shuf={pt['shuf']:6.3f} | diff={pt['diff']:+.4f} (SE={pt['se']:.4f}, p={pt['p']:.3f})")
-    print(f"[SENSITIVITY same_pos<2] seqs={sens['n_sequences']}, matches={sens['n_matches']}")
+        ps = f"{pt['p']:.3f}" if pt["p"] is not None else "None"
+        print(f"  k={pt['k']:2d}: obs={pt['obs']:6.3f} vs shuf={pt['shuf']:6.3f} | diff={pt['diff']:+.4f} (SE={pt['se']:.4f}, p={ps})")
+    print(f"[SENSITIVITY same_pos<2 (descriptive only)] seqs={sens['n_sequences']}, matches={sens['n_matches']}")
     for pt in [sens["points"][0], sens["points"][4], sens["points"][9], sens["points"][19]]:
-        print(f"  k={pt['k']:2d}: obs={pt['obs']:6.3f} vs shuf={pt['shuf']:6.3f} | diff={pt['diff']:+.4f} (SE={pt['se']:.4f}, p={pt['p']:.3f})")
+        ps = f"{pt['p']:.3f}" if pt["p"] is not None else "None(desc)"
+        print(f"  k={pt['k']:2d}: obs={pt['obs']:6.3f} vs shuf={pt['shuf']:6.3f} | diff={pt['diff']:+.4f} (SE={pt['se']:.4f}, p={ps})")
 
     out = {
         "era": args.era,

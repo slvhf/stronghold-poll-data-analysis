@@ -362,7 +362,11 @@ def main() -> None:
     args.out_path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"[SAVED] {args.out_path}")
     for glbl in ("T1_T4", "T5_T6"):
-        print(f"  [{glbl}] k1_fresh={out['groups'][glbl]['k1_fresh']['pct_change']:+.1f}% (p_theo={out['groups'][glbl]['k1_fresh']['p_vs_theory']}) | k2_fresh={out['groups'][glbl]['k2_fresh']['pct_change']:+.1f}% (p_theo={out['groups'][glbl]['k2_fresh']['p_vs_theory']}) | k3_fresh={out['groups'][glbl]['k3_fresh']['pct_change']:+.1f}% (p_theo={out['groups'][glbl]['k3_fresh']['p_vs_theory']}) | k3_stale={out['groups'][glbl]['k3_stale']['pct_change']:+.1f}%")
+        def _fmt_cell(c):
+            if not c or c.get("pct_change") is None:
+                return "N/A"
+            return f"{c['pct_change']:+.1f}% (p_theo={c['p_vs_theory']})"
+        print(f"  [{glbl}] k1_fresh={_fmt_cell(out['groups'][glbl]['k1_fresh'])} | k2_fresh={_fmt_cell(out['groups'][glbl]['k2_fresh'])} | k3_fresh={_fmt_cell(out['groups'][glbl]['k3_fresh'])} | k3_stale={_fmt_cell(out['groups'][glbl]['k3_stale'])}")
 
 
 if __name__ == "__main__":

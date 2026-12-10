@@ -245,7 +245,7 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
                     # Cluster residual sum of weights = sum_{i in g} (d_i - mean_d)
                     c_res = np.array([float(np.sum(d_seq[match_to_idxs[mk]] - diff)) for mk in match_keys], dtype=np.float64)
                     se_mc = math.sqrt(float(np.sum(c_res ** 2)) / (len(seqs) ** 2) * (G_matches / (G_matches - 1)))
-                    p_mc = float(2.0 * stats.t.sf(abs(diff / se_mc), df=G_matches - 1)) if se_mc > 1e-12 else None
+                    p_mc = None if filter_sp2 else (float(2.0 * stats.t.sf(abs(diff / se_mc), df=G_matches - 1)) if se_mc > 1e-12 else None)
                 else:
                     se_mc = None
                     p_mc = None
@@ -257,7 +257,7 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
                     "diff_obs_vs_shuf_pp": round(diff, 3),
                     "se_pp": round(se_mc, 4) if se_mc is not None else None,
                     "p_obs_vs_shuf": p_mc,
-                    "se_method": "match_clustered_t",
+                    "se_method": "descriptive_only_post_order_filter" if filter_sp2 else "match_clustered_t",
                 })
             return rows
 
@@ -267,7 +267,7 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
         shuf_tail = np.column_stack([shuf_max_hist[:, k:].sum(axis=1) for k in range(1, 6)])
         th_tail = np.array([th_max[k:].sum() for k in range(1, 6)])
 
-        return {
+        res_obj = {
             "n_rolls_window": n_win,
             "n_sequences": len(seqs),
             "n_matches": G_matches,
@@ -281,6 +281,12 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
             "max_card_exact_prob": summarize(obs_max_hist, shuf_max_hist, th_max, ["1次", "2次", "3次", "4次", "5次", "≥6次"]),
             "max_card_tail_prob": summarize(obs_tail, shuf_tail, th_tail, tail_labels),
         }
+        if filter_sp2:
+            res_obj["descriptive_only_note"] = (
+                "Order-dependent same_pos<2 filter applied to observed sequence before shuffling without re-filtering "
+                "permuted orders; differences are descriptive sensitivity diagnostics only (p omitted)."
+            )
+        return res_obj
 
     return {
         "label": label,

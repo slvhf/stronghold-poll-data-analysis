@@ -49,14 +49,23 @@ def base_vid(vid: str) -> str:
     return vid.split("#")[0]
 
 
-def _is_pval_key(key: str) -> bool:
+def _is_full_precision_key(key: str) -> bool:
     lk = key.lower()
-    return lk == "p" or lk.startswith("p_") or lk.endswith("_p") or "_p_" in lk or "pvalue" in lk or "tost" in lk
+    return (
+        lk == "p"
+        or lk.startswith("p_")
+        or lk.endswith("_p")
+        or "_p_" in lk
+        or "pvalue" in lk
+        or "tost" in lk
+        or "theory_expected_n" in lk
+        or "theory_pct" in lk
+    )
 
 
 def round_floats(obj: Any, nd: int = 5, preserve_full: bool = False) -> Any:
     if isinstance(obj, dict):
-        return {k: round_floats(v, nd, preserve_full=(preserve_full or _is_pval_key(str(k)))) for k, v in obj.items()}
+        return {k: round_floats(v, nd, preserve_full=(preserve_full or _is_full_precision_key(str(k)))) for k, v in obj.items()}
     if isinstance(obj, list):
         return [round_floats(v, nd, preserve_full=preserve_full) for v in obj]
     if isinstance(obj, (float, np.floating)):
@@ -454,7 +463,7 @@ def compute_near20_for_ctx(ctx: dict[str, Any]) -> dict[str, Any]:
             md = float(dk.mean())
             cs = np.bincount(mi, weights=dk - md, minlength=G)
             se = math.sqrt(float(np.sum(cs ** 2)) / (len(seqs) ** 2) * (G / max(1, G - 1)))
-            p = float(math.erfc(abs(md / se) / math.sqrt(2.0))) if se > 1e-12 else None
+            p = None if filter_sp else (float(math.erfc(abs(md / se) / math.sqrt(2.0))) if se > 1e-12 else None)
             points.append({
                 "k": k,
                 "obs": round(float(obs_c[:, k - 1].mean()), 3),
@@ -463,7 +472,7 @@ def compute_near20_for_ctx(ctx: dict[str, Any]) -> dict[str, Any]:
                 "se": round(se, 4),
                 "p": p,
             })
-        return {
+        res_c = {
             "filter_same_pos_ge2": filter_sp,
             "n_sequences": len(seqs),
             "n_matches": G,
@@ -474,6 +483,12 @@ def compute_near20_for_ctx(ctx: dict[str, Any]) -> dict[str, Any]:
             "pct_sp_ge2": round(n_sp_ge2 / max(1, n_trans) * 100.0, 3),
             "points": points,
         }
+        if filter_sp:
+            res_c["descriptive_only_note"] = (
+                "Order-dependent same_pos<2 filter applied to observed sequence before shuffling without re-filtering "
+                "permuted orders; differences are descriptive sensitivity diagnostics only (p omitted)."
+            )
+        return res_c
 
     return {
         "primary_unbiased": run_curve(False, False, None, 20261210),
@@ -829,8 +844,8 @@ def compute_era_v5_block(
         "hist_raw": {str(k): int(hist_raw[k]) for k in range(1, 6)},
         "hist_verified": {str(k): int(hist_ver[k]) for k in range(1, 6)},
         "pct_verified": {str(k): round(hist_ver[k] / max(1, n_ver) * 100.0, 4) for k in range(1, 6)},
-        "untouched_4p_norep_theory_expected_n": {str(k): round(float(theo_exp[k - 1]), 5) for k in range(1, 6)},
-        "untouched_4p_norep_theory_pct": {str(k): round(float(theo_exp[k - 1] / max(1, n_ver) * 100.0), 6) for k in range(1, 6)},
+        "untouched_4p_norep_theory_expected_n": {str(k): float(theo_exp[k - 1]) for k in range(1, 6)},
+        "untouched_4p_norep_theory_pct": {str(k): float(theo_exp[k - 1] / max(1, n_ver) * 100.0) for k in range(1, 6)},
         "within_page_vs_samernd_crossslot": {
             "n_pages": int(n_pg_paired),
             "within_page_pair_pct": round(w_hits / max(1, w_opps) * 100.0, 4),
@@ -1485,7 +1500,7 @@ def build_p_audit_summary(
                 "root_cause": "Among 6 levels + 18 (level x lag) exploratory sub-cells, ALL L6 (+0.234 pp, nominal p=0.020) drops to +0.048 pp (p=0.725) on Slots 0..3 and is -0.051 pp (p=0.80) in Post-12.2.",
             },
             "near20_curve": {
-                "root_cause": "Filtering same-slot repeats and shortening sequence span (<=1200s, excluding the 6 audited non-ordinary rolls) gives k=20 diffs of ALL +0.047 (p=0.545) / Post -0.035 (p=0.775) with no detected difference; note that filtering alters the sample and separate contributions of locked shops vs cross-round drift are not partitioned.",
+                "root_cause": "Filtering same-slot repeats and shortening sequence span (<=1200s, excluding the 6 audited non-ordinary rolls) gives descriptive k=20 diffs of ALL +0.047 / Post -0.035 (p omitted because order-dependent same_pos<2 filtering is not re-applied after shuffling; separate contributions of locked shops vs cross-round drift are not partitioned).",
             },
         },
     }
@@ -1575,7 +1590,8 @@ def main() -> None:
         for k_n in ("primary_unbiased", "sensitivity_same_pos_filtered", "clean_single_match_span_le1200s_sp_lt2", "single_round_ge20d_unfiltered"):
             if n20[k_n]["n_sequences"] > 0:
                 p2 = n20[k_n]["points"][1]; p10 = n20[k_n]["points"][9]; p20 = n20[k_n]["points"][19]
-                print(f"  near20 {k_n:38s} (seqs={n20[k_n]['n_sequences']:3d}): k2={p2['diff']:+.3f}(p={p2['p']:.3f}) k10={p10['diff']:+.3f}(p={p10['p']:.3f}) k20={p20['diff']:+.3f}(p={p20['p']:.3f})")
+                f_p = lambda x: f"{x['p']:.3f}" if x["p"] is not None else "desc"
+                print(f"  near20 {k_n:38s} (seqs={n20[k_n]['n_sequences']:3d}): k2={p2['diff']:+.3f}(p={f_p(p2)}) k10={p10['diff']:+.3f}(p={f_p(p10)}) k20={p20['diff']:+.3f}(p={f_p(p20)})")
 
 
 if __name__ == "__main__":

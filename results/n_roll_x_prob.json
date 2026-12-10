@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11 03:17:56",
+  "generated_at": "2026-12-11 03:32:42",
   "all": {
     "label": "ALL",
     "n10_L4_L6_5slot_unfiltered": {
@@ -215,8 +215,8 @@
           "theory_pct": 49.729,
           "diff_obs_vs_shuf_pp": 0.252,
           "se_pp": 0.0812,
-          "p_obs_vs_shuf": 0.0020273200068249685,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "1次",
@@ -225,8 +225,8 @@
           "theory_pct": 33.999,
           "diff_obs_vs_shuf_pp": -0.396,
           "se_pp": 0.1278,
-          "p_obs_vs_shuf": 0.0020617066454155964,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "2次",
@@ -235,8 +235,8 @@
           "theory_pct": 12.413,
           "diff_obs_vs_shuf_pp": 0.05,
           "se_pp": 0.0732,
-          "p_obs_vs_shuf": 0.491365168199804,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "3次",
@@ -245,8 +245,8 @@
           "theory_pct": 3.146,
           "diff_obs_vs_shuf_pp": 0.079,
           "se_pp": 0.0446,
-          "p_obs_vs_shuf": 0.0772918608732503,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "4次",
@@ -255,8 +255,8 @@
           "theory_pct": 0.605,
           "diff_obs_vs_shuf_pp": 0.014,
           "se_pp": 0.0219,
-          "p_obs_vs_shuf": 0.5245324309250194,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "≥5次",
@@ -265,8 +265,8 @@
           "theory_pct": 0.107,
           "diff_obs_vs_shuf_pp": 0.001,
           "se_pp": 0.01,
-          "p_obs_vs_shuf": 0.9203101766022556,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         }
       ],
       "max_card_exact_prob": [
@@ -278,7 +278,7 @@
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
           "p_obs_vs_shuf": null,
-          "se_method": "match_clustered_t"
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "2次",
@@ -287,8 +287,8 @@
           "theory_pct": 4.29,
           "diff_obs_vs_shuf_pp": -0.118,
           "se_pp": 0.2934,
-          "p_obs_vs_shuf": 0.6888769531940052,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "3次",
@@ -297,8 +297,8 @@
           "theory_pct": 55.941,
           "diff_obs_vs_shuf_pp": -0.286,
           "se_pp": 1.0981,
-          "p_obs_vs_shuf": 0.794424868924384,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "4次",
@@ -307,8 +307,8 @@
           "theory_pct": 32.712,
           "diff_obs_vs_shuf_pp": 0.211,
           "se_pp": 1.0283,
-          "p_obs_vs_shuf": 0.8372791025785526,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "5次",
@@ -317,8 +317,8 @@
           "theory_pct": 6.117,
           "diff_obs_vs_shuf_pp": 0.271,
           "se_pp": 0.601,
-          "p_obs_vs_shuf": 0.6519400782701629,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "≥6次",
@@ -327,8 +327,8 @@
           "theory_pct": 0.94,
           "diff_obs_vs_shuf_pp": -0.079,
           "se_pp": 0.256,
-          "p_obs_vs_shuf": 0.7584876396791482,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         }
       ],
       "max_card_tail_prob": [
@@ -340,7 +340,7 @@
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
           "p_obs_vs_shuf": null,
-          "se_method": "match_clustered_t"
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "≥3次",
@@ -349,8 +349,8 @@
           "theory_pct": 95.71,
           "diff_obs_vs_shuf_pp": 0.118,
           "se_pp": 0.2934,
-          "p_obs_vs_shuf": 0.6888769531940053,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "≥4次",
@@ -359,8 +359,8 @@
           "theory_pct": 39.769,
           "diff_obs_vs_shuf_pp": 0.404,
           "se_pp": 1.0937,
-          "p_obs_vs_shuf": 0.7121466033982603,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "≥5次",
@@ -369,8 +369,8 @@
           "theory_pct": 7.057,
           "diff_obs_vs_shuf_pp": 0.193,
           "se_pp": 0.6624,
-          "p_obs_vs_shuf": 0.7714785392881778,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "≥6次",
@@ -379,10 +379,11 @@
           "theory_pct": 0.94,
           "diff_obs_vs_shuf_pp": -0.079,
           "se_pp": 0.256,
-          "p_obs_vs_shuf": 0.7584876396791482,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         }
-      ]
+      ],
+      "descriptive_only_note": "Order-dependent same_pos<2 filter applied to observed sequence before shuffling without re-filtering permuted orders; differences are descriptive sensitivity diagnostics only (p omitted)."
     },
     "n20_L4_L6_5slot_unfiltered": {
       "n_rolls_window": 20,
@@ -928,8 +929,8 @@
           "theory_pct": 49.706,
           "diff_obs_vs_shuf_pp": 0.784,
           "se_pp": 0.1386,
-          "p_obs_vs_shuf": 1.0115719821849701e-07,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "1次",
@@ -938,8 +939,8 @@
           "theory_pct": 33.977,
           "diff_obs_vs_shuf_pp": -1.178,
           "se_pp": 0.211,
-          "p_obs_vs_shuf": 1.445524367151975e-07,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "2次",
@@ -948,8 +949,8 @@
           "theory_pct": 12.435,
           "diff_obs_vs_shuf_pp": 0.093,
           "se_pp": 0.1037,
-          "p_obs_vs_shuf": 0.37056757267303175,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "3次",
@@ -958,8 +959,8 @@
           "theory_pct": 3.163,
           "diff_obs_vs_shuf_pp": 0.226,
           "se_pp": 0.0762,
-          "p_obs_vs_shuf": 0.0036111267033931914,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "4次",
@@ -968,8 +969,8 @@
           "theory_pct": 0.61,
           "diff_obs_vs_shuf_pp": 0.058,
           "se_pp": 0.0344,
-          "p_obs_vs_shuf": 0.09642414697225955,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "≥5次",
@@ -978,8 +979,8 @@
           "theory_pct": 0.109,
           "diff_obs_vs_shuf_pp": 0.017,
           "se_pp": 0.0171,
-          "p_obs_vs_shuf": 0.33619712718695305,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         }
       ],
       "max_card_exact_prob": [
@@ -991,7 +992,7 @@
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
           "p_obs_vs_shuf": null,
-          "se_method": "match_clustered_t"
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "2次",
@@ -1000,8 +1001,8 @@
           "theory_pct": 4.28,
           "diff_obs_vs_shuf_pp": -0.788,
           "se_pp": 0.5282,
-          "p_obs_vs_shuf": 0.1383681365555621,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "3次",
@@ -1010,8 +1011,8 @@
           "theory_pct": 55.808,
           "diff_obs_vs_shuf_pp": -1.526,
           "se_pp": 1.7614,
-          "p_obs_vs_shuf": 0.3879914977201496,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "4次",
@@ -1020,8 +1021,8 @@
           "theory_pct": 32.776,
           "diff_obs_vs_shuf_pp": 1.076,
           "se_pp": 1.6484,
-          "p_obs_vs_shuf": 0.5149540477879505,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "5次",
@@ -1030,8 +1031,8 @@
           "theory_pct": 6.178,
           "diff_obs_vs_shuf_pp": 1.174,
           "se_pp": 0.9723,
-          "p_obs_vs_shuf": 0.22960709210827093,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "≥6次",
@@ -1040,8 +1041,8 @@
           "theory_pct": 0.958,
           "diff_obs_vs_shuf_pp": 0.064,
           "se_pp": 0.4516,
-          "p_obs_vs_shuf": 0.8883897286199511,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         }
       ],
       "max_card_tail_prob": [
@@ -1053,7 +1054,7 @@
           "diff_obs_vs_shuf_pp": 0.0,
           "se_pp": 0.0,
           "p_obs_vs_shuf": null,
-          "se_method": "match_clustered_t"
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "≥3次",
@@ -1062,8 +1063,8 @@
           "theory_pct": 95.72,
           "diff_obs_vs_shuf_pp": 0.788,
           "se_pp": 0.5282,
-          "p_obs_vs_shuf": 0.13836813655556202,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "≥4次",
@@ -1072,8 +1073,8 @@
           "theory_pct": 39.912,
           "diff_obs_vs_shuf_pp": 2.314,
           "se_pp": 1.6783,
-          "p_obs_vs_shuf": 0.1704919089944126,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "≥5次",
@@ -1082,8 +1083,8 @@
           "theory_pct": 7.136,
           "diff_obs_vs_shuf_pp": 1.237,
           "se_pp": 1.1521,
-          "p_obs_vs_shuf": 0.2849118792381815,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         },
         {
           "x_label": "≥6次",
@@ -1092,10 +1093,11 @@
           "theory_pct": 0.958,
           "diff_obs_vs_shuf_pp": 0.064,
           "se_pp": 0.4516,
-          "p_obs_vs_shuf": 0.8883897286199511,
-          "se_method": "match_clustered_t"
+          "p_obs_vs_shuf": null,
+          "se_method": "descriptive_only_post_order_filter"
         }
-      ]
+      ],
+      "descriptive_only_note": "Order-dependent same_pos<2 filter applied to observed sequence before shuffling without re-filtering permuted orders; differences are descriptive sensitivity diagnostics only (p omitted)."
     },
     "n20_L4_L6_5slot_unfiltered": {
       "n_rolls_window": 20,
