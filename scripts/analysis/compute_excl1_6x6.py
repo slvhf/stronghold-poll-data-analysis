@@ -339,8 +339,8 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
         "joint_match_block_bootstrap": joint_boot,
         "exploratory_stouffer_indep_z": round(float(z_stouffer), 3),
         "exploratory_stouffer_indep_p_reject": p_global_rej_indep,
-        "global_excl1_z": round(float(z_stouffer), 3),
-        "global_excl1_p_reject": p_global_rej_indep,
+        "global_excl1_z": joint_boot["joint_boot_z_reject_excl1"] if joint_boot else None,
+        "global_excl1_p_reject": joint_boot["joint_boot_p_reject_excl1"] if joint_boot else None,
         "n_cells_tested": len(all_ok),
         "n_cells_rejected_005": sum(1 for c in all_ok if c["rejected_005"]),
         "n_cells_sig_pos_005": sum(1 for c in all_ok if c["p_two_sided"] < 0.05 and c["diff_pp"] > 0),
@@ -376,7 +376,7 @@ def main():
 
     out = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2); dual-era canonicalized; L1-L4 all slots, L5-L6 Slots 0..3; joint match-block bootstrap across all cells",
+        "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2); dual-era canonicalized; L1-L4 all slots, L5-L6 Slots 0..3; theoretical K_t from random 5+5 Ban reference (not per-match Ban solved); joint match-block bootstrap across all cells",
         "K_t_theory_active_ops": {f"T{t}": round(v, 2) for t, v in kt_mean.items()},
         "pred_excl1_pp_by_tier": {f"T{t}": round(100.0 / (kt_mean[t] * (kt_mean[t] - 1.0)), 3) for t in range(1, 7)},
         "h4_t6_reward_supplement": h4_t6_supp,
@@ -389,7 +389,8 @@ def main():
 
     for ek in ["all", "post_1202"]:
         d = out[ek]
-        print(f"\n================ 6x6 Matrix: {d['label']} ({d['n_matches']} matches) | Global excl-1 Z={d['global_excl1_z']} p_rej={d['global_excl1_p_reject']:.2e} | sig_pos_005={d['n_cells_sig_pos_005']}/{d['n_cells_tested']} | rej_005={d['n_cells_rejected_005']}/{d['n_cells_tested']} ================")
+        jb = d.get("joint_match_block_bootstrap") or {}
+        print(f"\n================ 6x6 Matrix: {d['label']} ({d['n_matches']} matches) | Joint-Boot Z={jb.get('joint_boot_z_reject_excl1')} p_rej={jb.get('joint_boot_p_reject_excl1', 1.0):.2e} (exploratory indep Stouffer Z={d['exploratory_stouffer_indep_z']}) | sig_pos_005={d['n_cells_sig_pos_005']}/{d['n_cells_tested']} | rej_005={d['n_cells_rejected_005']}/{d['n_cells_tested']} ================")
         hdr = "      " + " | ".join(f"     T{t} (pred +{100/(kt_mean[t]*(kt_mean[t]-1)):.2f})    " for t in range(1, 7))
         print(hdr)
         for L in range(1, 7):

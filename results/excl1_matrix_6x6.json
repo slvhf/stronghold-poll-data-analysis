@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11 01:23:27",
-  "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2); dual-era canonicalized; L1-L4 all slots, L5-L6 Slots 0..3; joint match-block bootstrap across all cells",
+  "generated_at": "2026-12-11 01:51:39",
+  "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2); dual-era canonicalized; L1-L4 all slots, L5-L6 Slots 0..3; theoretical K_t from random 5+5 Ban reference (not per-match Ban solved); joint match-block bootstrap across all cells",
   "K_t_theory_active_ops": {
     "T1": 12.37,
     "T2": 15.38,
@@ -657,8 +657,8 @@
     },
     "exploratory_stouffer_indep_z": -5.971,
     "exploratory_stouffer_indep_p_reject": 1.175825045951864e-09,
-    "global_excl1_z": -5.971,
-    "global_excl1_p_reject": 1.175825045951864e-09,
+    "global_excl1_z": -6.148,
+    "global_excl1_p_reject": 3.9263792939903967e-10,
     "n_cells_tested": 21,
     "n_cells_rejected_005": 5,
     "n_cells_sig_pos_005": 0
@@ -1265,8 +1265,8 @@
     },
     "exploratory_stouffer_indep_z": -3.837,
     "exploratory_stouffer_indep_p_reject": 6.229979575650326e-05,
-    "global_excl1_z": -3.837,
-    "global_excl1_p_reject": 6.229979575650326e-05,
+    "global_excl1_z": -3.492,
+    "global_excl1_p_reject": 0.00023972761811389098,
     "n_cells_tested": 21,
     "n_cells_rejected_005": 5,
     "n_cells_sig_pos_005": 0

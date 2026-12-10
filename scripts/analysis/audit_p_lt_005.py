@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 """
 Comprehensive P-Value & Dual-Era Statistical Audit for the Arknights Stronghold Protocol
-(卫戍协议) Shop Study, running directly on top of canonical commit `378fb93` of
-`slvhf/stronghold-poll-data-analysis` (`video_prod/github_repo/`).
+(卫戍协议) Shop Study, running directly on top of the repository root (`scripts/analysis/`).
 
-Uses `378fb93`'s exact pipeline:
+Uses the canonical `378fb93+` pipeline:
   - `htv.build_dual_era_gamedata` + `htv.canonicalize_dual_era_tables` (unified operator names)
   - `htv.split_multimatch_vods` -> 1,074 ALL / 346 Post-12.2 matches
   - `htv.assign_true_round_seq` (Bug #8 stuck-round & impossible (round, lv) repair)
-  - `378fb93` H4 confirm-buy overlay ghost filter & Slot-4 Miracle sensitivity
+  - H4 confirm-buy overlay ghost filter & Slot-4 Miracle sensitivity
 
-Outputs `video_prod/data/v5_canonical_p_audit.json` with the exact top-level schema
-expected by `script_builder_v5.py`:
+Outputs `results/v5_canonical_p_audit.json` with the exact top-level schema:
   - `"all"` and `"post_1202"`, each containing:
       * `"per_tier_excl1_blacklist_test"` (T1..T6 exact schema + combined meta + H4 T6 excl-1 + whole-pool k bounds)
       * `"same_page_audit"` (verified 1..5-same excluding all 6 frame-audited non-ordinary pages + within-page vs cross-slot ratio)
@@ -1321,15 +1319,15 @@ def build_p_audit_summary(
 
     return {
         "canonical_commit": commit_sha,
+        "canonical_data_baseline": "378fb93",
         "multiple_testing_counts_378fb93": inv["multiple_testing_summary"],
         "headline_verdict": (
-            "In commit 378fb93, ALL formerly significant comment-challenge tests drop to p > 0.05 "
-            "(0/9 in ALL, 0/9 in Post-12.2), H4 same-vs-diff and H4 shop-cross-link both collapse to null "
-            "(p=0.982 / 0.299 ALL; p=0.755 / 0.465 Post-12.2), and every remaining raw p < 0.05 in the "
-            "63-test bundle traces cleanly to either (1) opposite-direction physical mechanics "
-            "(single-page without-replacement draw, unflagged lock/ghost cross-slot suppression), "
-            "(2) genuine multi-round shared-pool composition drift + unflagged frozen slots, or "
-            "(3) expected multiple-testing noise (~3.2 false positives expected per 63 tests at alpha=0.05)."
+            "On the 378fb93+ canonical pipeline, all formerly significant comment-challenge tests are p > 0.05 "
+            "(0/9 in ALL, 0/9 in Post-12.2), and H4 same-vs-diff and H4 shop-cross-link are non-significant "
+            "(p=0.982 / 0.299 ALL; p=0.755 / 0.465 Post-12.2). Remaining raw p < 0.05 items in the selected "
+            "exploratory bundle reflect opposite-direction/negative fluctuations, cross-round pool drift and "
+            "measurement sensitivity residuals, or nominal multiple-testing fluctuations, and do not support "
+            "fixed per-round personal card packs or short-term positive card waves."
         ),
         "resolved_in_378fb93": {
             "early_r1_r5_lag1": {
@@ -1376,7 +1374,7 @@ def build_p_audit_summary(
                     "post_slots0_3_diff_pp": prng_post_s03["diff_pp"],
                     "post_slots0_3_p": prng_post_s03["p_two_sided"],
                 },
-                "root_cause": "Positive (opposite to negative-reversal claim); driven by unflagged frozen-slot carryover + unlabeled Slot-4 Miracle + player stopping rule (last roll T5 rate higher by +0.71 to +1.28 pp). Excluding Slot-4 & dupes yields +0.054 pp (p=0.847) ALL / +0.692 pp (p=0.145) Post-12.2.",
+                "root_cause": "Positive (opposite to negative-reversal claim); excluding Slot-4 & duplicate-slot transitions yields non-significant differences in both eras (ALL +0.054 pp p=0.847; Post-12.2 +0.692 pp p=0.163).",
             },
             "h2_same_page_dup": {
                 "all_5slots_diff_pp": b_all["hypotheses"]["h2_same_page_pack"]["same_page_dup"]["diff_pp"],
@@ -1389,7 +1387,7 @@ def build_p_audit_summary(
                 "post_slots0_3_p": h2_post_s03["p_two_sided"],
                 "theory_fresh_norep_pp": rc_all["h2_same_page_without_replacement"]["ALL"]["level_weighted_theory_fresh_norep_shift_pp"],
                 "theory_depl25_norep_pp": rc_all["h2_same_page_without_replacement"]["ALL"]["level_weighted_theory_depl25_norep_shift_pp"],
-                "root_cause": "Negative (anti-pack); quantitatively matches exact official single-page without-replacement draw shift -(1-sum p^2)/(N-1) = -0.062 pp (fresh) to -0.082 pp (25% depleted), plus tiny Slot-4 unlabeled Miracle asymmetry (excl. Slot-4 -> -0.059 pp, p=0.144).",
+                "root_cause": "Negative (anti-pack); direction and magnitude are close to single-page without-replacement draw shift -(1-sum p^2)/(N-1), and excluding Slot-4 yields -0.059 pp (p=0.229) ALL / +0.106 pp (p=0.260) Post-12.2.",
             },
         },
         "remaining_residuals_in_378fb93": {
@@ -1403,22 +1401,22 @@ def build_p_audit_summary(
                 "post_378fb93": rc_post["h3_multi_round_dispersion_378fb93"]["default_378fb93_true_round"],
                 "post_clean_span_drop_frozen": rc_post["h3_multi_round_dispersion_378fb93"]["clean_span_le2400s_and_drop_frozen"],
                 "pure_random_4p_mc": rc_all["h3_multi_round_dispersion_378fb93"].get("pure_random_4p_mc_no_personal_pack"),
-                "root_cause": "Unflagged frozen slots inside rounds + unsplit >40min multi-match blocks + far-round pool drift. Dropping unflagged frozen slots & >40min blocks collapses ALL to non-significance, adjacent rounds (|dr|=1) are zero, and pure-random 4P MC + 2.5% unflagged frozen slots reproduces Chi2/df=1.07-1.08 with ZERO personal pack.",
+                "root_cause": "Sensitivity diagnostics dropping span >2,400s blocks and suspected frozen slots shrink excess dispersion to non-significance (51 ALL / 19 Post blocks); adjacent rounds (|dr|=1) show no detected excess whereas |dr|>=3 shows excess (no formal difference-of-p test performed).",
             },
             "h1_within_level_vs_within_round": {
                 "within_level_pooled_1_3_all": compact_stat(b_all["hypotheses"]["h1_card_wave"]["within_level"]["pooled_lag_1_3"]),
                 "within_round_pooled_1_3_all": compact_stat(b_all["hypotheses"]["h1_card_wave"]["within_round"]["pooled_lag_1_3"]),
                 "within_round_lag1_sp_diag_all": rc_all["h1_within_round_sp_lock_sensitivity"],
                 "within_round_lag1_sp_diag_post": rc_post["h1_within_round_sp_lock_sensitivity"],
-                "root_cause": "Within-level positive pooled lag (+0.048 pp, p=0.0044) is 100% slow between-round shared-pool drift (vanishes to +0.001 pp, p=0.941 within-round). Within-round Lag-1 (-0.053 pp, p=0.037) is negative (anti-wave, driven by unflagged sp>=3 locked/ghost pages) and Lag-3 (+0.106 pp ALL / +0.213 pp Post) is single-lag zero-sum/multiple-testing noise out of 10 lags.",
+                "root_cause": "Restricting to the same reconstructed round shrinks Lag 1-3 pooled diff to +0.001 pp (ALL, p=0.941) / +0.022 pp (Post, p=0.359); shared-pool drift is a candidate explanation. The 10 lags reuse overlapping pages and individual lags show nominal fluctuations while Lag 1-3 passes +-0.25 pp equivalence.",
             },
             "h3_strata_subcells": {
                 "all_l6": compact_stat(b_all["hypotheses"]["h3_per_round_pack"]["same_vs_next_round"]["per_stratum"]["6"]),
                 "post_l6": compact_stat(b_post["hypotheses"]["h3_per_round_pack"]["same_vs_next_round"]["per_stratum"]["6"]),
-                "root_cause": "Out of 6 levels + 18 (level x lag) sub-cells, ALL L6 (+0.234 pp p=0.020, driven by Pre-12.2 lag3 r2 dip to 1.03%) does NOT replicate in Post-12.2 (L6 = -0.051 pp, p=0.80), while Post-12.2's two raw sub-cell hits (lag1 L1 -3.47 pp, lag2 L5 -0.44 pp) are both NEGATIVE (anti-pack).",
+                "root_cause": "Among 6 levels + 18 (level x lag) exploratory sub-cells, ALL L6 (+0.234 pp, nominal p=0.020) drops to +0.048 pp (p=0.725) on Slots 0..3 and is -0.051 pp (p=0.80) in Post-12.2.",
             },
             "near20_curve": {
-                "root_cause": "Primary unbiased curve retains 3.13% (842/26,879) unflagged sp>=2 locked/ghost transitions causing instant k=2 drop (-0.110, p=0.0001). Filtering sp>=2 zeroes k=1..11; restricting sequence span <=1200s (removing multi-round/unsplit drift) zeroes k=12..20 too (ALL k20=+0.047 p=0.542; Post k20=-0.045 p=0.720), and single-round >=20D sequences are flat at all k (p>=0.135).",
+                "root_cause": "Filtering same-slot repeats and shortening sequence span (<=1200s) gives k=20 diffs of ALL +0.040 (p=0.606) / Post -0.035 (p=0.775) with no detected difference; note that filtering alters the sample and separate contributions of locked shops vs cross-round drift are not partitioned.",
             },
         },
     }
@@ -1426,8 +1424,11 @@ def build_p_audit_summary(
 
 def main() -> None:
     t0 = time.time()
-    commit_sha = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], text=True).strip()
-    print(f"[1/5] Scanning 378fb93 canonical results (HEAD={commit_sha}) ...", flush=True)
+    try:
+        commit_sha = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], text=True).strip()
+    except Exception:
+        commit_sha = "378fb93"
+    print(f"[1/5] Scanning canonical results (HEAD={commit_sha}) ...", flush=True)
     inventory = scan_canonical_results()
 
     print("[2/5] Loading dual-era gamedata & computing theoretical pool benchmarks ...", flush=True)
@@ -1458,7 +1459,8 @@ def main() -> None:
         "elapsed_sec": round(time.time() - t0, 2),
         "canonical_repo": "slvhf/stronghold-poll-data-analysis",
         "canonical_commit": commit_sha,
-        # Exact top-level schema expected by script_builder_v5.py:
+        "canonical_data_baseline": "378fb93",
+        # Exact top-level schema expected by downstream consumers:
         "all": era_all,
         "post_1202": era_post,
         "p_audit_summary": p_summary,

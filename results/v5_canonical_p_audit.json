@@ -1,8 +1,9 @@
 {
-  "generated_at": "2026-12-11 00:22:28",
-  "elapsed_sec": 13.54,
+  "generated_at": "2026-12-11 01:51:36",
+  "elapsed_sec": 12.38,
   "canonical_repo": "slvhf/stronghold-poll-data-analysis",
-  "canonical_commit": "378fb93",
+  "canonical_commit": "0cc90a6",
+  "canonical_data_baseline": "378fb93",
   "all": {
     "era": "all",
     "n_matches": 1074,
@@ -3101,7 +3102,8 @@
     }
   },
   "p_audit_summary": {
-    "canonical_commit": "378fb93",
+    "canonical_commit": "0cc90a6",
+    "canonical_data_baseline": "378fb93",
     "multiple_testing_counts_378fb93": {
       "all_core_n_tests": 72,
       "all_core_p_lt_005": 11,
@@ -3110,7 +3112,7 @@
       "post1202_core_p_lt_005": 7,
       "post1202_core_expected_at_005": 3.55
     },
-    "headline_verdict": "In commit 378fb93, ALL formerly significant comment-challenge tests drop to p > 0.05 (0/9 in ALL, 0/9 in Post-12.2), H4 same-vs-diff and H4 shop-cross-link both collapse to null (p=0.982 / 0.299 ALL; p=0.755 / 0.465 Post-12.2), and every remaining raw p < 0.05 in the 63-test bundle traces cleanly to either (1) opposite-direction physical mechanics (single-page without-replacement draw, unflagged lock/ghost cross-slot suppression), (2) genuine multi-round shared-pool composition drift + unflagged frozen slots, or (3) expected multiple-testing noise (~3.2 false positives expected per 63 tests at alpha=0.05).",
+    "headline_verdict": "On the 378fb93+ canonical pipeline, all formerly significant comment-challenge tests are p > 0.05 (0/9 in ALL, 0/9 in Post-12.2), and H4 same-vs-diff and H4 shop-cross-link are non-significant (p=0.982 / 0.299 ALL; p=0.755 / 0.465 Post-12.2). Remaining raw p < 0.05 items in the selected exploratory bundle reflect opposite-direction/negative fluctuations, cross-round pool drift and measurement sensitivity residuals, or nominal multiple-testing fluctuations, and do not support fixed per-round personal card packs or short-term positive card waves.",
     "resolved_in_378fb93": {
       "early_r1_r5_lag1": {
         "before_2496696": "ALL -0.165 pp (p=0.0051); Post-12.2 -0.231 pp (p=0.0129)",
@@ -3156,7 +3158,7 @@
           "post_slots0_3_diff_pp": 0.69158,
           "post_slots0_3_p": 0.16323
         },
-        "root_cause": "Positive (opposite to negative-reversal claim); driven by unflagged frozen-slot carryover + unlabeled Slot-4 Miracle + player stopping rule (last roll T5 rate higher by +0.71 to +1.28 pp). Excluding Slot-4 & dupes yields +0.054 pp (p=0.847) ALL / +0.692 pp (p=0.145) Post-12.2."
+        "root_cause": "Positive (opposite to negative-reversal claim); excluding Slot-4 & duplicate-slot transitions yields non-significant differences in both eras (ALL +0.054 pp p=0.847; Post-12.2 +0.692 pp p=0.163)."
       },
       "h2_same_page_dup": {
         "all_5slots_diff_pp": -0.09023,
@@ -3169,7 +3171,7 @@
         "post_slots0_3_p": 0.25957,
         "theory_fresh_norep_pp": -0.06178,
         "theory_depl25_norep_pp": -0.0824,
-        "root_cause": "Negative (anti-pack); quantitatively matches exact official single-page without-replacement draw shift -(1-sum p^2)/(N-1) = -0.062 pp (fresh) to -0.082 pp (25% depleted), plus tiny Slot-4 unlabeled Miracle asymmetry (excl. Slot-4 -> -0.059 pp, p=0.144)."
+        "root_cause": "Negative (anti-pack); direction and magnitude are close to single-page without-replacement draw shift -(1-sum p^2)/(N-1), and excluding Slot-4 yields -0.059 pp (p=0.229) ALL / +0.106 pp (p=0.260) Post-12.2."
       }
     },
     "remaining_residuals_in_378fb93": {
@@ -3244,7 +3246,7 @@
             "excess": 0.06099
           }
         },
-        "root_cause": "Unflagged frozen slots inside rounds + unsplit >40min multi-match blocks + far-round pool drift. Dropping unflagged frozen slots & >40min blocks collapses ALL to non-significance, adjacent rounds (|dr|=1) are zero, and pure-random 4P MC + 2.5% unflagged frozen slots reproduces Chi2/df=1.07-1.08 with ZERO personal pack."
+        "root_cause": "Sensitivity diagnostics dropping span >2,400s blocks and suspected frozen slots shrink excess dispersion to non-significance (51 ALL / 19 Post blocks); adjacent rounds (|dr|=1) show no detected excess whereas |dr|>=3 shows excess (no formal difference-of-p test performed)."
       },
       "h1_within_level_vs_within_round": {
         "within_level_pooled_1_3_all": {
@@ -3421,7 +3423,7 @@
             "bf01_pos_050": 0.14886
           }
         },
-        "root_cause": "Within-level positive pooled lag (+0.048 pp, p=0.0044) is 100% slow between-round shared-pool drift (vanishes to +0.001 pp, p=0.941 within-round). Within-round Lag-1 (-0.053 pp, p=0.037) is negative (anti-wave, driven by unflagged sp>=3 locked/ghost pages) and Lag-3 (+0.106 pp ALL / +0.213 pp Post) is single-lag zero-sum/multiple-testing noise out of 10 lags."
+        "root_cause": "Restricting to the same reconstructed round shrinks Lag 1-3 pooled diff to +0.001 pp (ALL, p=0.941) / +0.022 pp (Post, p=0.359); shared-pool drift is a candidate explanation. The 10 lags reuse overlapping pages and individual lags show nominal fluctuations while Lag 1-3 passes +-0.25 pp equivalence."
       },
       "h3_strata_subcells": {
         "all_l6": {
@@ -3460,10 +3462,10 @@
           "p_tost_050": 0.00862,
           "bf01_pos_050": 2.41749
         },
-        "root_cause": "Out of 6 levels + 18 (level x lag) sub-cells, ALL L6 (+0.234 pp p=0.020, driven by Pre-12.2 lag3 r2 dip to 1.03%) does NOT replicate in Post-12.2 (L6 = -0.051 pp, p=0.80), while Post-12.2's two raw sub-cell hits (lag1 L1 -3.47 pp, lag2 L5 -0.44 pp) are both NEGATIVE (anti-pack)."
+        "root_cause": "Among 6 levels + 18 (level x lag) exploratory sub-cells, ALL L6 (+0.234 pp, nominal p=0.020) drops to +0.048 pp (p=0.725) on Slots 0..3 and is -0.051 pp (p=0.80) in Post-12.2."
       },
       "near20_curve": {
-        "root_cause": "Primary unbiased curve retains 3.13% (842/26,879) unflagged sp>=2 locked/ghost transitions causing instant k=2 drop (-0.110, p=0.0001). Filtering sp>=2 zeroes k=1..11; restricting sequence span <=1200s (removing multi-round/unsplit drift) zeroes k=12..20 too (ALL k20=+0.047 p=0.542; Post k20=-0.045 p=0.720), and single-round >=20D sequences are flat at all k (p>=0.135)."
+        "root_cause": "Filtering same-slot repeats and shortening sequence span (<=1200s) gives k=20 diffs of ALL +0.040 (p=0.606) / Post -0.035 (p=0.775) with no detected difference; note that filtering alters the sample and separate contributions of locked shops vs cross-round drift are not partitioned."
       }
     }
   },

@@ -7,9 +7,8 @@ Methodology:
   1. Uses exact Mantel-Haenszel stratification by (op_id, shop_level, round_bucket) inside
      exact-Ban-solved matches (Slots 0..3 at L4-L6 to eliminate any Slot-4 Miracle leak),
      comparing each operator strictly against ITSELF at k = 0 in the same shop level & round stage.
-  2. Separates FRESH purchases (dr <= 1 round since last buy, almost zero chance of sell-back!)
-     from STALE purchases (dr >= 4 rounds since last buy, where T1-T3 transition cards are often
-     sold back into the shared pool) to explicitly wash out bench sell-back dilution.
+  2. Stratifies by recency since last buy (FRESH dr <= 1 round vs STALE dr >= 4 rounds)
+     to separate recent purchases from old ones (note: bench sell-back state is not directly observed).
   3. Reports BOTH p_vs_zero (positive control confirming shared-pool depletion exists) AND
      p_vs_theory (testing whether observed drop matches exact official copyWeighted 1 - k/cap).
 """
