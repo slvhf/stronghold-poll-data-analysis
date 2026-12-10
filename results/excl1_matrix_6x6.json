@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11 04:54:34",
+  "generated_at": "2026-12-11 05:22:50",
   "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2), opportunity-weighted ratio-of-sums per cell; dual-era canonicalized; L1-L4 all slots, L5-L6 Slots 0..3; theoretical reference pred_excl1_pp uses v3.1.1 random 5+5 Ban average K_t under equal-weight, independent-per-round uniform exclusion (not per-match Ban solved); joint match-block bootstrap (B=500) across all cells simultaneously",
   "K_t_theory_active_ops": {
     "T1": 12.37,
@@ -20,6 +20,7 @@
   "h4_t6_reward_supplement_note": "Descriptive comparison of deduped H4 triple-merge rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in the reference model; constrains only models sharing a blacklist across shop & rewards).",
   "h4_t6_reward_supplement": {
     "all": {
+      "inference_status": "descriptive_uncalibrated",
       "n_matches": 775,
       "N_same_rnd": 3600,
       "N_diff_rnd": 21828,
@@ -34,11 +35,12 @@
       "p_two_sided": 0.4816887050563843,
       "implied_active_ops_K": 13.1,
       "predicted_excl1_op_pp": 1.907,
-      "p_reject_excl1_op": 0.00018454781330745626,
-      "rejected_excl1_at_005": true,
-      "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)"
+      "p_reject_excl1_op_nominal_uncalibrated": 0.00018454781330745626,
+      "rejected_excl1_at_005": null,
+      "calibration_note": "descriptive_uncalibrated: deduped H4 rewards compared against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1; formal rejection flag omitted)"
     },
     "post_1202": {
+      "inference_status": "descriptive_uncalibrated",
       "n_matches": 278,
       "N_same_rnd": 1476,
       "N_diff_rnd": 8331,
@@ -53,9 +55,9 @@
       "p_two_sided": 0.6448886554401676,
       "implied_active_ops_K": 13.0,
       "predicted_excl1_op_pp": 1.914,
-      "p_reject_excl1_op": 0.009265245848792698,
-      "rejected_excl1_at_005": true,
-      "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)"
+      "p_reject_excl1_op_nominal_uncalibrated": 0.009265245848792698,
+      "rejected_excl1_at_005": null,
+      "calibration_note": "descriptive_uncalibrated: deduped H4 rewards compared against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1; formal rejection flag omitted)"
     }
   },
   "all": {
@@ -726,7 +728,7 @@
       "L5T2"
     ],
     "n_cells_sig_pos_005": 0,
-    "sig_pos_definition": "two-sided p < 0.05 AND diff_pp > 0 (uncorrected)",
+    "sig_pos_definition": "two-sided Wald p < 0.05 AND diff_pp > 0 (uncorrected; note ci95_pp uses match-block bootstrap percentiles while sig_pos count uses Wald p)",
     "cell_rejection_definition": "one-sided p_reject_excl1 < 0.05 (uncorrected nominal; Holm-adjusted count in n_cells_rejected_holm_005)"
   },
   "post_1202": {
@@ -1395,7 +1397,7 @@
     "n_cells_rejected_holm_005": 0,
     "holm_rejected_cells": [],
     "n_cells_sig_pos_005": 0,
-    "sig_pos_definition": "two-sided p < 0.05 AND diff_pp > 0 (uncorrected)",
+    "sig_pos_definition": "two-sided Wald p < 0.05 AND diff_pp > 0 (uncorrected; note ci95_pp uses match-block bootstrap percentiles while sig_pos count uses Wald p)",
     "cell_rejection_definition": "one-sided p_reject_excl1 < 0.05 (uncorrected nominal; Holm-adjusted count in n_cells_rejected_holm_005)"
   }
 }

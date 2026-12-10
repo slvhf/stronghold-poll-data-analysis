@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-11 05:11:36",
-  "elapsed_sec": 15.8,
+  "generated_at": "2026-12-11 05:22:46",
+  "elapsed_sec": 15.52,
   "canonical_repo": "slvhf/stronghold-poll-data-analysis",
-  "canonical_commit": "e35e589",
+  "canonical_commit": "27ae13f",
   "canonical_data_baseline": "378fb93",
   "all": {
     "era": "all",
@@ -380,6 +380,7 @@
     },
     "h4_reward_per_tier_excl1": {
       "T3": {
+        "inference_status": "descriptive_uncalibrated",
         "n_matches": 186,
         "N_same_rnd": 633,
         "N_diff_rnd": 3393,
@@ -394,11 +395,12 @@
         "p_two_sided": 0.6947489244987721,
         "implied_active_ops_K": 14.6,
         "predicted_excl1_op_pp": 1.51,
-        "p_reject_excl1_op": 0.25111513636864746,
-        "rejected_excl1_at_005": false,
-        "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)"
+        "p_reject_excl1_op_nominal_uncalibrated": 0.25111513636864746,
+        "rejected_excl1_at_005": null,
+        "calibration_note": "descriptive_uncalibrated: deduped H4 rewards compared against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1; formal rejection flag omitted)"
       },
       "T4": {
+        "inference_status": "descriptive_uncalibrated",
         "n_matches": 318,
         "N_same_rnd": 1104,
         "N_diff_rnd": 3330,
@@ -413,11 +415,12 @@
         "p_two_sided": 0.2639145286544762,
         "implied_active_ops_K": 18.0,
         "predicted_excl1_op_pp": 0.983,
-        "p_reject_excl1_op": 0.02700677571190067,
-        "rejected_excl1_at_005": true,
-        "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)"
+        "p_reject_excl1_op_nominal_uncalibrated": 0.02700677571190067,
+        "rejected_excl1_at_005": null,
+        "calibration_note": "descriptive_uncalibrated: deduped H4 rewards compared against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1; formal rejection flag omitted)"
       },
       "T5": {
+        "inference_status": "descriptive_uncalibrated",
         "n_matches": 626,
         "N_same_rnd": 2829,
         "N_diff_rnd": 11556,
@@ -432,11 +435,12 @@
         "p_two_sided": 0.1840062143805815,
         "implied_active_ops_K": 16.5,
         "predicted_excl1_op_pp": 1.174,
-        "p_reject_excl1_op": 0.4487664686934178,
-        "rejected_excl1_at_005": false,
-        "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)"
+        "p_reject_excl1_op_nominal_uncalibrated": 0.4487664686934178,
+        "rejected_excl1_at_005": null,
+        "calibration_note": "descriptive_uncalibrated: deduped H4 rewards compared against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1; formal rejection flag omitted)"
       },
       "T6": {
+        "inference_status": "descriptive_uncalibrated",
         "n_matches": 775,
         "N_same_rnd": 3600,
         "N_diff_rnd": 21828,
@@ -451,9 +455,9 @@
         "p_two_sided": 0.4816887050563843,
         "implied_active_ops_K": 13.1,
         "predicted_excl1_op_pp": 1.907,
-        "p_reject_excl1_op": 0.00018454781330745626,
-        "rejected_excl1_at_005": true,
-        "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)"
+        "p_reject_excl1_op_nominal_uncalibrated": 0.00018454781330745626,
+        "rejected_excl1_at_005": null,
+        "calibration_note": "descriptive_uncalibrated: deduped H4 rewards compared against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1; formal rejection flag omitted)"
       }
     },
     "whole_pool_excl_k_bounds": {
@@ -2009,6 +2013,7 @@
     },
     "h4_reward_per_tier_excl1": {
       "T3": {
+        "inference_status": "descriptive_uncalibrated",
         "n_matches": 47,
         "N_same_rnd": 105,
         "N_diff_rnd": 231,
@@ -2023,11 +2028,12 @@
         "p_two_sided": 0.545438636812577,
         "implied_active_ops_K": 14.0,
         "predicted_excl1_op_pp": 1.648,
-        "p_reject_excl1_op": 0.5497347977710239,
-        "rejected_excl1_at_005": false,
-        "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)"
+        "p_reject_excl1_op_nominal_uncalibrated": 0.5497347977710239,
+        "rejected_excl1_at_005": null,
+        "calibration_note": "descriptive_uncalibrated: deduped H4 rewards compared against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1; formal rejection flag omitted)"
       },
       "T4": {
+        "inference_status": "descriptive_uncalibrated",
         "n_matches": 100,
         "N_same_rnd": 279,
         "N_diff_rnd": 873,
@@ -2042,11 +2048,12 @@
         "p_two_sided": 0.9676312062550066,
         "implied_active_ops_K": 17.7,
         "predicted_excl1_op_pp": 1.012,
-        "p_reject_excl1_op": 0.3358234409047361,
-        "rejected_excl1_at_005": false,
-        "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)"
+        "p_reject_excl1_op_nominal_uncalibrated": 0.3358234409047361,
+        "rejected_excl1_at_005": null,
+        "calibration_note": "descriptive_uncalibrated: deduped H4 rewards compared against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1; formal rejection flag omitted)"
       },
       "T5": {
+        "inference_status": "descriptive_uncalibrated",
         "n_matches": 212,
         "N_same_rnd": 915,
         "N_diff_rnd": 3744,
@@ -2061,11 +2068,12 @@
         "p_two_sided": 0.8742657043591785,
         "implied_active_ops_K": 16.5,
         "predicted_excl1_op_pp": 1.176,
-        "p_reject_excl1_op": 0.1479568358625557,
-        "rejected_excl1_at_005": false,
-        "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)"
+        "p_reject_excl1_op_nominal_uncalibrated": 0.1479568358625557,
+        "rejected_excl1_at_005": null,
+        "calibration_note": "descriptive_uncalibrated: deduped H4 rewards compared against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1; formal rejection flag omitted)"
       },
       "T6": {
+        "inference_status": "descriptive_uncalibrated",
         "n_matches": 278,
         "N_same_rnd": 1476,
         "N_diff_rnd": 8331,
@@ -2080,9 +2088,9 @@
         "p_two_sided": 0.6448886554401676,
         "implied_active_ops_K": 13.0,
         "predicted_excl1_op_pp": 1.914,
-        "p_reject_excl1_op": 0.009265245848792698,
-        "rejected_excl1_at_005": true,
-        "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)"
+        "p_reject_excl1_op_nominal_uncalibrated": 0.009265245848792698,
+        "rejected_excl1_at_005": null,
+        "calibration_note": "descriptive_uncalibrated: deduped H4 rewards compared against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1; formal rejection flag omitted)"
       }
     },
     "whole_pool_excl_k_bounds": {
@@ -3225,7 +3233,7 @@
     }
   },
   "p_audit_summary": {
-    "canonical_commit": "e35e589",
+    "canonical_commit": "27ae13f",
     "canonical_data_baseline": "378fb93",
     "multiple_testing_counts_378fb93": {
       "all_core_n_tests": 72,
@@ -3255,7 +3263,7 @@
           "post_diff_pp": -2.4533493327583535,
           "post_p": 0.46487087102216973
         },
-        "root_cause": "Bug #8 frozen-round collisions: 90.7-95.4% of T3/T4/T5 'same-round' pairs were >300s apart (median 19-22 min!). Aligning rewards to true_round_seq eliminates the artifact completely (remaining ALL T3 -7.38 pp p=0.046 is negative on tiny N1=101, m=22)."
+        "root_cause": "Bug #8 frozen-round collisions: 90.7-95.4% of T3/T4/T5 'same-round' pairs were >300s apart (median 19-22 min!). Aligning rewards to true_round_seq shifts the pooled cross-link difference negative (-2.164 pp, p=0.299; remaining ALL T3 -7.38 pp p=0.046 is negative on tiny N1=101, m=22)."
       },
       "h4_same_vs_diff_round_t5": {
         "before_2496696": "ALL T5 +1.355 pp (p=0.0141); pooled +0.421 pp (p=0.228)",

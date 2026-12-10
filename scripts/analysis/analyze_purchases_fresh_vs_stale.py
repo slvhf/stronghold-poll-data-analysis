@@ -35,6 +35,7 @@ DEFAULT_OUT = REPO_ROOT / "results" / "purchases_fresh_vs_stale.json"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hypothesis_tests_video as htv
+from audited_exclusions import AUDITED_NON_ORDINARY_ROLL_IDS
 
 
 def stage_bucket_from_raw_round(raw_rn: int, shop_lv: int) -> int:
@@ -171,6 +172,8 @@ def main() -> None:
     rspec = r["is_special_refresh_suspected"].to_numpy(dtype=bool)
     rmut = r["is_single_slot_mutate"].to_numpy(dtype=bool) | r["is_item_only_mutate"].to_numpy(dtype=bool)
     rfrz = r["frozen_carryover"].to_numpy(dtype=bool)
+    rcrid = r["clean_roll_id"].astype(str).to_numpy() if "clean_roll_id" in r.columns else None
+    n_excl_audited_exposure = 0
 
     caps_4p = {1: 24, 2: 28, 3: 36, 4: 32, 5: 16, 6: 10}
     states = ["k0", "k1_all", "k2_all", "k3_all", "k1_fresh", "k1_stale", "k2_fresh", "k2_stale", "k3_fresh", "k3_stale"]
@@ -208,6 +211,9 @@ def main() -> None:
                 b_ptr += 1
 
             if not rzm[idx] or rfrz[idx] or rmut[idx] or rspec[idx]:
+                continue
+            if rcrid is not None and rcrid[idx] in AUDITED_NON_ORDINARY_ROLL_IDS:
+                n_excl_audited_exposure += 1
                 continue
             lv = int(rlv[idx])
             if lv < 1 or lv > 6:
@@ -405,6 +411,7 @@ def main() -> None:
         "n_ban_solved_matches": int(len(ban_map)),
         "stage_bucketing_qc": {
             "n_clean_rolls_entered": n_rolls_entered,
+            "n_excluded_audited_non_ordinary_exposure_rolls": n_excl_audited_exposure,
             "n_rolls_phys_valid_stage": n_rolls_phys_valid_stage,
             "n_rolls_unknown_stage_bucket": n_rolls_unknown_stage,
             "n_rolls_true_round_seq_gt_20": n_rolls_tr_gt_20,

@@ -724,8 +724,9 @@ def compute_era_v5_block(
         pred1 = r_pool / max(1.0, k_imp - 1.0)
         se = float(st["se_used_pp"])
         diff = float(st["diff_pp"])
-        p_rej1 = float(stats.norm.cdf((diff - pred1) / max(1e-9, se)))
+        p_rej1 = float(stats.norm.cdf((diff - pred1) / se)) if (math.isfinite(se) and se > 1e-12) else None
         h4_excl1[f"T{tr_s}"] = {
+            "inference_status": "descriptive_uncalibrated",
             "n_matches": int(st["n_matches"]),
             "N_same_rnd": N1_v,
             "N_diff_rnd": N2_v,
@@ -737,9 +738,9 @@ def compute_era_v5_block(
             "p_two_sided": float(st["p_two_sided"]),
             "implied_active_ops_K": round(k_imp, 1),
             "predicted_excl1_op_pp": round(pred1, 3),
-            "p_reject_excl1_op": p_rej1,
-            "rejected_excl1_at_005": bool(p_rej1 < 0.05),
-            "calibration_note": "descriptive comparison of deduped H4 rewards against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1)",
+            "p_reject_excl1_op_nominal_uncalibrated": p_rej1,
+            "rejected_excl1_at_005": None,
+            "calibration_note": "descriptive_uncalibrated: deduped H4 rewards compared against an uncalibrated r/(K-1) reference model (within-round exact-frozenset dedup is not simulated in pred1; formal rejection flag omitted)",
         }
 
     # Whole-pool H3 same_vs_next_round excluded-k bounds (on 378fb93!)
@@ -1482,7 +1483,7 @@ def build_p_audit_summary(
                     "post_diff_pp": b_post["hypotheses"]["h4_triple_merge_rewards"]["shop_cross_link"]["diff_pp"],
                     "post_p": b_post["hypotheses"]["h4_triple_merge_rewards"]["shop_cross_link"]["p_two_sided"],
                 },
-                "root_cause": "Bug #8 frozen-round collisions: 90.7-95.4% of T3/T4/T5 'same-round' pairs were >300s apart (median 19-22 min!). Aligning rewards to true_round_seq eliminates the artifact completely (remaining ALL T3 -7.38 pp p=0.046 is negative on tiny N1=101, m=22).",
+                "root_cause": "Bug #8 frozen-round collisions: 90.7-95.4% of T3/T4/T5 'same-round' pairs were >300s apart (median 19-22 min!). Aligning rewards to true_round_seq shifts the pooled cross-link difference negative (-2.164 pp, p=0.299; remaining ALL T3 -7.38 pp p=0.046 is negative on tiny N1=101, m=22).",
             },
             "h4_same_vs_diff_round_t5": {
                 "before_2496696": "ALL T5 +1.355 pp (p=0.0141); pooled +0.421 pp (p=0.228)",
@@ -1627,32 +1628,37 @@ def main() -> None:
         print(f"\n================ {ek.upper()} ({d['n_matches']} matches, {d['n_rolls']:,} rolls, {d['n_strict_dedup_rewards']:,} rewards) ================")
         print(f"  Same-page verified (N={sp['n_pages_verified']:,}, excl {sp['n_excluded_audited_special_or_cv']}): {sp['hist_verified']}")
         print(f"  Within-page vs same-rnd cross-slot: {wc['within_page_pair_pct']:.4f}% vs {wc['samernd_crossslot_pair_pct']:.4f}% | ratio={wc['ratio']} diff={wc['diff_pp']:+.4f}pp CI={wc['ci95_pp']} p={wc['p_two_sided']}")
+        def _fmt_f(val, fmt: str = ".4f"):
+            return format(val, fmt) if val is not None else "NA"
         def _fmt_su(u_blk):
             lk = u_blk["slot4_vs_slots0_3_miracle_leak_check"]
-            p_mc_s = f"{lk['p_page_paired_match_clustered']:.4f}" if lk.get("p_page_paired_match_clustered") is not None else "NA"
-            p_f_s = f"{lk['p_fisher']:.4f}" if lk.get("p_fisher") is not None else "NA"
             return (
                 f"{u_blk['rates_pct']} (p5_chi2_nom={u_blk['p_value']}, p4={u_blk['slots_0_to_3_excl_miracle_slot']['p_value']}, "
-                f"s4_vs_03={lk['diff_pp']:+.2f}pp p_page_paired_match_clustered={p_mc_s} p_fisher_nominal={p_f_s})"
+                f"s4_vs_03={_fmt_f(lk.get('diff_pp'), '+.2f')}pp p_page_paired_match_clustered={_fmt_f(lk.get('p_page_paired_match_clustered'))} p_fisher_nominal={_fmt_f(lk.get('p_fisher'))})"
             )
         print(f"  5-Slot Uniformity: L5_T5={_fmt_su(su['L5_T5'])} | L6_T6={_fmt_su(su['L6_T6'])}")
         print(f"  Whole-pool H3 (diff={wp['h3_same_vs_next_diff_pp']:+.3f}pp SE={wp['h3_same_vs_next_se_pp']:.3f} CI={wp['h3_same_vs_next_ci95_pp']}): upper95 k(Keff={wp['implied_copyweighted_keff']})={wp['upper95_max_excluded_ops_copyweighted_keff']}, k(K75)={wp['upper95_max_excluded_ops_nominal_K75']}")
-        print(f"  Per-tier excl-1 (378fb93 true_round_seq, clean_baseline, combined T1..T5 p={meta['p_reject_excl1_every_tier']:.3e}, rej={meta['n_tiers_individually_rejecting_excl1_at_005']}/6):")
+        print(f"  Per-tier excl-1 (378fb93 true_round_seq, clean_baseline, combined T1..T5 p={_fmt_f(meta.get('p_reject_excl1_every_tier'), '.3e')}, rej={meta['n_tiers_individually_rejecting_excl1_at_005']}/6):")
         for tk in ("T1", "T2", "T3", "T4", "T5", "T6"):
-            v = d["per_tier_excl1_blacklist_test"][tk]
-            print(f"    {tk}: N1={v['N_same_rnd']:5d} N2={v['N_next_rnd']:5d} | same={v['same_rnd_within_tier_pct']:5.2f}% next={v['next_rnd_within_tier_pct']:5.2f}% | diff={v['diff_pp']:+.3f}pp CI={v['ci95_pp']} | pred1=+{v['predicted_excl1_op_pp']:.3f}pp p_rej1={v['p_reject_excl1_op']:.5f} k_u95={v['upper95_max_excluded_ops_in_tier']}")
-        print("  H4 Reward excl-1 (378fb93 clean rewards):")
+            v = d["per_tier_excl1_blacklist_test"].get(tk, {})
+            if v.get("status") != "ok":
+                print(f"    {tk}: status={v.get('status', 'missing')} N1={v.get('N_same_rnd')} N2={v.get('N_next_rnd')}")
+            else:
+                print(f"    {tk}: N1={v['N_same_rnd']:5d} N2={v['N_next_rnd']:5d} | same={v['same_rnd_within_tier_pct']:5.2f}% next={v['next_rnd_within_tier_pct']:5.2f}% | diff={v['diff_pp']:+.3f}pp CI={v['ci95_pp']} | pred1=+{v['predicted_excl1_op_pp']:.3f}pp p_rej1={_fmt_f(v.get('p_reject_excl1_op'), '.5f')} k_u95={v['upper95_max_excluded_ops_in_tier']}")
+        print("  H4 Reward excl-1 (378fb93 clean rewards, descriptive_uncalibrated):")
         for tk, v in d["h4_reward_per_tier_excl1"].items():
-            print(f"    {tk}: N1={v['N_same_rnd']:5d} N2={v['N_diff_rnd']:5d} | diff={v['diff_pp']:+.3f}pp CI={v['ci95_pp']} | pred1=+{v['predicted_excl1_op_pp']:.3f}pp p_rej1={v['p_reject_excl1_op']:.5f}")
+            print(f"    {tk}: N1={v['N_same_rnd']:5d} N2={v['N_diff_rnd']:5d} | diff={v['diff_pp']:+.3f}pp CI={v['ci95_pp']} | pred1=+{v['predicted_excl1_op_pp']:.3f}pp p_nom_uncal={_fmt_f(v.get('p_reject_excl1_op_nominal_uncalibrated'), '.5f')} (desc_uncal)")
         rc = out["root_cause_diagnostics"][ek]
         hd = rc["h3_multi_round_dispersion_378fb93"]
-        print(f"  H3 Disp 378fb93: orig={hd['default_378fb93_true_round']['obs_mean']:.4f} vs {hd['default_378fb93_true_round']['null_mean']:.4f} (p_paired={hd['default_378fb93_true_round']['p_paired']:.4f}, p_mc={hd['default_378fb93_true_round']['p_match_clustered']:.4f}, n={hd['default_378fb93_true_round']['n_blocks']}) -> clean+drop_frz={hd['clean_span_le2400s_and_drop_frozen']['obs_mean']:.4f} vs {hd['clean_span_le2400s_and_drop_frozen']['null_mean']:.4f} (desc_only, n={hd['clean_span_le2400s_and_drop_frozen']['n_blocks']})")
+        d0 = hd["default_378fb93_true_round"]
+        df = hd["clean_span_le2400s_and_drop_frozen"]
+        print(f"  H3 Disp 378fb93: orig={_fmt_f(d0.get('obs_mean'))} vs {_fmt_f(d0.get('null_mean'))} (p_paired={_fmt_f(d0.get('p_paired'))}, p_mc={_fmt_f(d0.get('p_match_clustered'))}, n={d0.get('n_blocks', 0)}) -> clean+drop_frz={_fmt_f(df.get('obs_mean'))} vs {_fmt_f(df.get('null_mean'))} (desc_only, n={df.get('n_blocks', 0)})")
         if "adjacent_dr1_pairs" in hd["clean_single_match_span_le2400s"]:
             a1 = hd["clean_single_match_span_le2400s"]["adjacent_dr1_pairs"]
             f3 = hd["clean_single_match_span_le2400s"]["far_dr_ge3_pairs"]
-            print(f"    adj |dr|==1 (n={a1['n_pairs']}): {a1['obs_mean']:.4f} vs {a1['null_mean']:.4f} (p_mc={a1['p_match_clustered']:.4f}, p_paired={a1['p_paired']:.4f}) | far |dr|>=3 (n={f3['n_pairs']}): {f3['obs_mean']:.4f} vs {f3['null_mean']:.4f} (p_mc={f3['p_match_clustered']:.4f}, p_paired={f3['p_paired']:.4f})")
+            print(f"    adj |dr|==1 (n={a1.get('n_pairs', 0)}): {_fmt_f(a1.get('obs_mean'))} vs {_fmt_f(a1.get('null_mean'))} (p_mc={_fmt_f(a1.get('p_match_clustered'))}, p_paired={_fmt_f(a1.get('p_paired'))}) | far |dr|>=3 (n={f3.get('n_pairs', 0)}): {_fmt_f(f3.get('obs_mean'))} vs {_fmt_f(f3.get('null_mean'))} (p_mc={_fmt_f(f3.get('p_match_clustered'))}, p_paired={_fmt_f(f3.get('p_paired'))})")
         hs = rc["h1_within_round_sp_lock_sensitivity"]
-        print(f"  H1 sp<3 378fb93: Lag1 {hs['lag1_378fb93_orig']['diff_pp']:+.3f}(p={hs['lag1_378fb93_orig']['p_two_sided']:.4f}) -> {hs['lag1_378fb93_sp_lt3']['diff_pp']:+.3f}(desc) | Lag3 {hs['lag3_378fb93_orig']['diff_pp']:+.3f}(p={hs['lag3_378fb93_orig']['p_two_sided']:.4f}) -> {hs['lag3_378fb93_sp_lt3']['diff_pp']:+.3f}(desc)")
+        print(f"  H1 sp<3 378fb93: Lag1 {_fmt_f(hs['lag1_378fb93_orig'].get('diff_pp'), '+.3f')}(p={_fmt_f(hs['lag1_378fb93_orig'].get('p_two_sided'))}) -> {_fmt_f(hs['lag1_378fb93_sp_lt3'].get('diff_pp'), '+.3f')}(desc) | Lag3 {_fmt_f(hs['lag3_378fb93_orig'].get('diff_pp'), '+.3f')}(p={_fmt_f(hs['lag3_378fb93_orig'].get('p_two_sided'))}) -> {_fmt_f(hs['lag3_378fb93_sp_lt3'].get('diff_pp'), '+.3f')}(desc)")
         n20 = d["near20_curve"]
         for k_n in ("primary_unbiased", "sensitivity_same_pos_filtered", "clean_single_match_span_le1200s_sp_lt2", "single_round_ge20d_unfiltered"):
             if n20[k_n]["n_sequences"] > 0:

@@ -397,7 +397,7 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
         "n_cells_rejected_holm_005": sum(1 for c in all_ok if c.get("rejected_holm_005")),
         "holm_rejected_cells": [f"L{L}T{t}" for (L, t), c in zip(all_ok_keys, all_ok) if c.get("rejected_holm_005")],
         "n_cells_sig_pos_005": sum(1 for c in all_ok if c["p_two_sided"] < 0.05 and c["diff_pp"] > 0),
-        "sig_pos_definition": "two-sided p < 0.05 AND diff_pp > 0 (uncorrected)",
+        "sig_pos_definition": "two-sided Wald p < 0.05 AND diff_pp > 0 (uncorrected; note ci95_pp uses match-block bootstrap percentiles while sig_pos count uses Wald p)",
         "cell_rejection_definition": "one-sided p_reject_excl1 < 0.05 (uncorrected nominal; Holm-adjusted count in n_cells_rejected_holm_005)",
     }
 
