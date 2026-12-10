@@ -113,12 +113,9 @@
 │   ├── v5_canonical_p_audit.json                   # V5 全部 p<0.05 子项法医审计 JSON
 │   ├── v5_p_lt_005_report.md                       # V5 全部 p<0.05 子项法医审计中文报告
 │   ├── excl1_matrix_6x6.json                       # 6×6 屏蔽 1 名干员拒绝矩阵（含整局联合 Bootstrap 与 H4 T6 补充）
-│   ├── n_roll_x_prob.json                          # 10 刷出 x 次概率分布实测与理论（含单回合子表）
-│   └── astra_video_audit_report.md                 # 独立发布前统计审校报告
-└── docs/                                           # V5 视频逐字稿分镜与历史深度审计报告
-    ├── script_storyboard_v5.md                     # V5 16 幕口播逐字稿与分镜脚本
-    ├── astra_shop_law_report.md                    # 一期 160 局商店底层规律独立审计报告
-    └── astra_mega_cardwave_report.md               # 二期 731 局牌浪/牌包独立审计报告
+│   └── n_roll_x_prob.json                          # 10 刷出 x 次概率分布实测与理论（含单回合子表）
+└── docs/                                           # V5 视频逐字稿与分镜脚本
+    └── script_storyboard_v5.md                     # V5 16 幕口播逐字稿与分镜脚本
 ```
 
 ---
@@ -186,4 +183,4 @@ python scripts/analysis/compute_n_roll_x_prob.py
    - **修复 PC2 变量遮蔽 Bug**：早期脚本中 `p_t5_depl` 在 Section F 被单槽耗池概率覆盖为 `0.00286`，现已更名恢复真实卡方 `p` 值（全三期 `0.1546`，改版后 `0.5781`）。
    - **修复 6 本装备池错计 6 件 `shopExcluded` 装备**：将 6 本商店可刷出装备池总份数由 `808` 修正为官方精确的 **`59` 件 / `732` 张**。
    - **修复购买检验零命中退化推断与 6×6 矩阵跨格协方差**：在 `analyze_purchases_fresh_vs_stale.py` 中对零命中退化格（T5–T6 `k≥3 fresh` `0/208`）标为 `null / not inferable`，在 `compute_excl1_6x6.py` 中补齐双版本映射与整局联合 Bootstrap 检验，并将 `stratified_cluster_ratio_diff` 随机数种子改为跨进程确定性的 `zlib.crc32`。
-2. **已知研究边界**：纯录屏观测无法读取全队 4 人的实时手牌/备战席卖回与队友逐张实时买卖，因此不能完全排除高阶/小幅/特定手牌条件触发的弱规则；多回合连 D 离散度（ALL `Chi2/df = 1.0770 vs 1.0094, p=0.0021`；POST `1.0880 vs 1.0086, p=0.0216`）与 POST 六本六阶末槽定向对比（`8.51%` vs `5.76%`, `p=0.0355`）等残余现象与边界均保留于结果文件与 `results/astra_video_audit_report.md`、`results/v5_p_lt_005_report.md` 中供独立核查。
+2. **已知研究边界**：纯录屏观测无法读取全队 4 人的实时手牌/备战席卖回与队友逐张实时买卖，因此不能完全排除高阶/小幅/特定手牌条件触发的弱规则；多回合连 D 离散度（ALL `Chi2/df = 1.0770 vs 1.0094, p=0.0021`；POST `1.0880 vs 1.0086, p=0.0216`）与 POST 六本六阶末槽定向对比（`8.51%` vs `5.76%`, `p=0.0355`）等残余现象与边界均保留于结果文件与 `results/v5_p_lt_005_report.md` 中供独立核查。
