@@ -56,6 +56,7 @@ def main() -> None:
 
     rolls, draws, rewards = htv.canonicalize_dual_era_tables(rolls, draws, rewards, gd)
     rolls, draws, rewards, _ = htv.split_multimatch_vods(rolls, draws, rewards)
+    rolls, rewards, round_repair_info = htv.assign_true_round_seq(rolls, rewards)
     r = rolls.sort_values(["video_id", "refresh_seq_in_match"]).reset_index(drop=True)
 
     slot_ops = [r[f"slot{i}_op_id"].to_numpy() for i in range(5)]
@@ -64,7 +65,9 @@ def main() -> None:
     rk = r["k_slots"].to_numpy()
     rvids = r["video_id"].to_numpy()
     rseq = r["refresh_seq_in_match"].to_numpy()
-    rrnd = r["round"].to_numpy()
+    rrnd_raw = r["round"].to_numpy()
+    rrnd = r["true_round_seq"].to_numpy()
+    rplaus = r["round_ocr_plausible"].to_numpy(dtype=bool)
     rlv = r["shop_level"].to_numpy()
     rcb = r["is_clean_baseline_roll"].to_numpy(dtype=bool)
     rzm = r["is_zero_mira_strict_roll"].to_numpy(dtype=bool)
@@ -121,7 +124,7 @@ def main() -> None:
     for i, v in enumerate(rvids):
         by_vid[str(v)].append(i)
 
-    def eval_block_lag1(name: str, block_filter) -> dict:
+    def eval_block_lag1(name: str, block_filter, require_plausible_round: bool = False) -> dict:
         match_stats: dict[str, list[float]] = {}
         n_blocks = 0
         for vid, idxs in by_vid.items():
@@ -129,13 +132,16 @@ def main() -> None:
             for i in idxs:
                 if not rzm[i] or rspec[i] or rmut[i] or rfrz[i] or len(rcards[i]) < 3:
                     continue
+                if require_plausible_round and not rplaus[i]:
+                    continue
                 blocks[(int(rrnd[i]), int(rlv[i]))].append(i)
             m_obs = 0.0
             m_nul = 0.0
             m_w = 0.0
-            for (rnd, lv), b_idxs in blocks.items():
+            for (trnd, lv), b_idxs in blocks.items():
                 nb = len(b_idxs)
-                if nb < 3 or not block_filter(rnd, lv, nb):
+                raw_rnd = int(rrnd_raw[b_idxs[0]])
+                if nb < 3 or not block_filter(raw_rnd, lv, nb):
                     continue
                 n_blocks += 1
                 # Exact all-pairs cross-slot null inside this (vid, rnd, lv) block
@@ -202,110 +208,106 @@ def main() -> None:
             )
         return res
 
-    res_early = eval_block_lag1("Early R1-R5", lambda rnd, lv, nb: rnd <= 5)
-    res_mid = eval_block_lag1("Mid R6-R10", lambda rnd, lv, nb: 6 <= rnd <= 10)
-    res_late = eval_block_lag1("Late R11-R16", lambda rnd, lv, nb: rnd >= 11)
-    res_short = eval_block_lag1("Short rounds (3-5D)", lambda rnd, lv, nb: 3 <= nb <= 5)
-    res_long = eval_block_lag1("Long rounds (>=6D)", lambda rnd, lv, nb: nb >= 6)
+    res_early = eval_block_lag1("Early R1-R5", lambda rnd, lv, nb: rnd <= 5, require_plausible_round=True)
+    res_mid = eval_block_lag1("Mid R6-R10", lambda rnd, lv, nb: 6 <= rnd <= 10, require_plausible_round=True)
+    res_late = eval_block_lag1("Late R11-R16", lambda rnd, lv, nb: rnd >= 11, require_plausible_round=True)
+    res_short = eval_block_lag1("Short rounds (3-5D)", lambda rnd, lv, nb: 3 <= nb <= 5, require_plausible_round=False)
+    res_long = eval_block_lag1("Long rounds (>=6D)", lambda rnd, lv, nb: nb >= 6, require_plausible_round=False)
 
     # =========================================================================
     # 3. PRNG "big number -> small number next" Tier Autocorrelation Check
-    #    Uses EXACT within-match permutation null (100 random permutations of
-    #    each match's roll sequence) to eliminate BOTH cross-match Ban confounding
-    #    AND finite-sample Nickell/Hurwicz lag-1 autocorrelation bias!
+    #    Uses EXACT within-match permutation null to eliminate BOTH cross-match
+    #    Ban confounding AND finite-sample Nickell/Hurwicz lag-1 bias.
+    #    Reports BOTH all 5 slots AND slots 0..3 excluding Slot 4 (Miracle slot)
+    #    & unflagged same-slot exact op duplicates!
     # =========================================================================
     print("\n=== 3. PRNG Tier-Reversal Check (Exact Within-Match Permutation Null, ZM L5/L6) ===")
     tier_rev = {}
-    rng_prng = np.random.default_rng(20261299)
     for target_lv, target_tier in [(5, 5), (6, 6)]:
-        # Collect per-match contiguous within-round runs at target_lv
-        match_obs_diff = []
-        match_null_diff = []
-        match_weights = []
-        match_vids_t = []
-        # Also report raw pooled rate for transparency
-        tot_h_hi = tot_n_hi = tot_h_lo = tot_n_lo = 0.0
-
-        for v, idxs in by_vid.items():
-            # Split into contiguous same-round runs of consecutive sequence indices
-            runs: list[list[tuple[int, int]]] = []  # each roll: (hi_cnt, n_slots)
-            cur_run: list[tuple[int, int]] = []
-            prev_i = None
-            for i in idxs:
-                if not rzm[i] or rspec[i] or rmut[i] or rfrz[i] or int(rlv[i]) != target_lv or len(rcards[i]) < 4:
-                    if len(cur_run) >= 3:
-                        runs.append(cur_run)
-                    cur_run = []
-                    prev_i = None
-                    continue
-                hi_cnt = sum(1 for _, _, tr in rcards[i] if tr == target_tier)
-                n_sl = len(rcards[i])
-                if prev_i is not None and int(rrnd[prev_i]) == int(rrnd[i]) and (rseq[i] - rseq[prev_i] == 1):
-                    cur_run.append((hi_cnt, n_sl))
-                else:
-                    if len(cur_run) >= 3:
-                        runs.append(cur_run)
-                    cur_run = [(hi_cnt, n_sl)]
-                prev_i = i
-            if len(cur_run) >= 3:
-                runs.append(cur_run)
-            if not runs:
-                continue
-
-            # Compute observed & exact permutation-null lag-1 covariance of (prev_has_hi, cur_hi_rate)
-            # Stat per match: sum over runs of sum_{t=0..L-2} I[prev_has_hi] * cur_hi  (obs vs perm null)
-            obs_num = 0.0
-            obs_den = 0.0
-            for run in runs:
-                for t in range(len(run) - 1):
-                    prev_hi = 1 if run[t][0] >= 1 else 0
-                    if prev_hi:
-                        obs_num += run[t + 1][0]
-                        obs_den += run[t + 1][1]
-                        tot_h_hi += run[t + 1][0]
-                        tot_n_hi += run[t + 1][1]
+        def _eval_tier_rev(slots_allowed: set[int], excl_same_slot_dup: bool) -> dict:
+            match_stats_t: dict[str, list[float]] = {}
+            tot_h_hi = tot_n_hi = tot_h_lo = tot_n_lo = 0.0
+            for v, idxs in by_vid.items():
+                runs: list[list[list[tuple[int, str, int]]]] = []
+                cur_run: list[list[tuple[int, str, int]]] = []
+                prev_i = None
+                for i in idxs:
+                    if not rzm[i] or rspec[i] or rmut[i] or rfrz[i] or int(rlv[i]) != target_lv or len(rcards[i]) < 4:
+                        if len(cur_run) >= 3:
+                            runs.append(cur_run)
+                        cur_run = []
+                        prev_i = None
+                        continue
+                    c_filt = [(s, o, tr) for s, o, tr in rcards[i] if s in slots_allowed]
+                    if prev_i is not None and int(rrnd[prev_i]) == int(rrnd[i]) and (rseq[i] - rseq[prev_i] == 1):
+                        cur_run.append(c_filt)
                     else:
-                        tot_h_lo += run[t + 1][0]
-                        tot_n_lo += run[t + 1][1]
-            if obs_den <= 0:
-                continue
+                        if len(cur_run) >= 3:
+                            runs.append(cur_run)
+                        cur_run = [c_filt]
+                    prev_i = i
+                if len(cur_run) >= 3:
+                    runs.append(cur_run)
+                if not runs:
+                    continue
 
-            # Exact within-run permutation expectation of cur_hi_rate given prev_has_hi:
-            # For a run of length L, permuting order uniformly assigns each roll b != a with equal prob 1/(L-1)
-            # as the successor of roll a! That gives the EXACT analytical permutation null with zero MC noise!
-            null_num = 0.0
-            null_den = 0.0
-            for run in runs:
-                L = len(run)
-                sum_hi = sum(x[0] for x in run)
-                sum_n = sum(x[1] for x in run)
-                for a in range(L):
-                    if run[a][0] >= 1:
-                        # Expected successor rate among other (L-1) rolls, weighted by P(a is not last) = (L-1)/L
-                        # Actually exact conditional expectation for observed count of prev_hi transitions:
-                        # Sum over all ordered pairs (a != b) of I[a has hi] * (hi_b, n_b) / L
-                        null_num += (sum_hi - run[a][0]) / L
-                        null_den += (sum_n - run[a][1]) / L
-            if null_den <= 0:
-                continue
-            obs_rate = obs_num / obs_den
-            null_rate = null_num / null_den
-            match_vids_t.append(v)
-            match_obs_diff.append(obs_rate * obs_den)
-            match_null_diff.append(null_rate * obs_den)
-            match_weights.append(obs_den)
+                obs_num = obs_den = null_num = null_den = 0.0
+                for run in runs:
+                    L = len(run)
+                    smaps = [{s: (o, tr) for s, o, tr in clist} for clist in run]
+                    has_hi = [any(tr == target_tier for _, (_, tr) in sm.items()) for sm in smaps]
+                    for t in range(L - 1):
+                        prev_sm, cur_sm = smaps[t], smaps[t + 1]
+                        if has_hi[t]:
+                            for s, (o, tr) in cur_sm.items():
+                                if excl_same_slot_dup and prev_sm.get(s) == (o, tr):
+                                    continue
+                                obs_den += 1.0
+                                tot_n_hi += 1.0
+                                if tr == target_tier:
+                                    obs_num += 1.0
+                                    tot_h_hi += 1.0
+                        else:
+                            for s, (o, tr) in cur_sm.items():
+                                if excl_same_slot_dup and prev_sm.get(s) == (o, tr):
+                                    continue
+                                tot_n_lo += 1.0
+                                if tr == target_tier:
+                                    tot_h_lo += 1.0
+                    for a in range(L):
+                        if not has_hi[a]:
+                            continue
+                        prev_sm = smaps[a]
+                        for b in range(L):
+                            if a == b:
+                                continue
+                            for s, (o, tr) in smaps[b].items():
+                                if excl_same_slot_dup and prev_sm.get(s) == (o, tr):
+                                    continue
+                                null_den += 1.0 / L
+                                if tr == target_tier:
+                                    null_num += 1.0 / L
+                if obs_den > 0 and null_den > 0:
+                    match_stats_t[v] = [obs_num, (null_num / null_den) * obs_den, obs_den]
 
-        match_stats_t = {
-            v: [o, n, w] for v, o, n, w in zip(match_vids_t, match_obs_diff, match_null_diff, match_weights)
-        }
-        res = htv.cluster_mean_diff(match_stats_t, n_boot=1000, seed=20261295 + target_lv)
-        res["raw_pooled_after_hi_pct"] = round(tot_h_hi / max(1.0, tot_n_hi) * 100.0, 3)
-        res["raw_pooled_after_0_pct"] = round(tot_h_lo / max(1.0, tot_n_lo) * 100.0, 3)
-        tier_rev[f"L{target_lv}_T{target_tier}"] = res
-        if "diff_pp" in res:
+            res = htv.cluster_mean_diff(match_stats_t, n_boot=1000, seed=20261295 + target_lv)
+            res["raw_pooled_after_hi_pct"] = round(tot_h_hi / max(1.0, tot_n_hi) * 100.0, 3)
+            res["raw_pooled_after_0_pct"] = round(tot_h_lo / max(1.0, tot_n_lo) * 100.0, 3)
+            return res
+
+        res_all5 = _eval_tier_rev({0, 1, 2, 3, 4}, excl_same_slot_dup=False)
+        res_clean03 = _eval_tier_rev({0, 1, 2, 3}, excl_same_slot_dup=True)
+        res_all5["slots_0_to_3_excl_miracle_and_dup"] = res_clean03
+        tier_rev[f"L{target_lv}_T{target_tier}"] = res_all5
+        if "diff_pp" in res_all5:
             print(
-                f"  [L{target_lv} -> next T{target_tier} | prev>=1] obs={res['obs_pct']:.3f}% vs exact-perm-null={res['null_pct']:.3f}% "
-                f"| diff={res['diff_pp']:+.3f} pp 95%CI=[{res['ci95_pp'][0]:+.3f},{res['ci95_pp'][1]:+.3f}] p={res['p_two_sided']:.3f}"
+                f"  [L{target_lv} -> next T{target_tier} | all 5 slots] obs={res_all5['obs_pct']:.3f}% vs null={res_all5['null_pct']:.3f}% "
+                f"| diff={res_all5['diff_pp']:+.3f} pp p={res_all5['p_two_sided']:.3f}"
+            )
+        if "diff_pp" in res_clean03:
+            print(
+                f"  [L{target_lv} -> next T{target_tier} | s0..3 clean] obs={res_clean03['obs_pct']:.3f}% vs null={res_clean03['null_pct']:.3f}% "
+                f"| diff={res_clean03['diff_pp']:+.3f} pp p={res_clean03['p_two_sided']:.3f}"
             )
 
     # =========================================================================
@@ -359,6 +361,7 @@ def main() -> None:
 
     out = {
         "era": args.era,
+        "round_repair_info": round_repair_info,
         "same_page_multiplicity": {
             "n_pages_5slot": n_pages_5,
             "hist": {str(k): int(max_mult_hist[k]) for k in range(1, 6)},

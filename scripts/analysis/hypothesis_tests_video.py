@@ -806,6 +806,141 @@ def split_multimatch_vods(
     return r, d, rw, n_split_vods
 
 
+def assign_true_round_seq(
+    rolls: pd.DataFrame, rewards: pd.DataFrame
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
+    """
+    Reconstruct a clean per-match `true_round_seq` that fixes OCR stuck/truncated round labels
+    (e.g., 75+ videos where `round` stayed stuck at `1` across 10-40 minutes of L4/L5/L6 play,
+    collapsing multiple real rounds into one fake `(video_id, round)` block).
+
+    Rules per match (sorted by `refresh_seq_in_match`):
+      - Advance by `rnd[i] - rnd[i-1]` when OCR round increases cleanly (`1 <= dr <= 3`, `dt >= 25s`).
+      - Advance by `+1` when `event_type == 'round_start'` and `dt >= 30s` (even if OCR round stayed stuck).
+      - Advance by `+max(1, round(dt / 150s))` when `dt >= 210s` without a round change.
+      - Mark `round_ocr_plausible` = True iff `(round, shop_level)` is physically possible AND
+        the raw `(video_id, round)` block does not span > 300s.
+    Rewards are aligned by timestamp `ts_sec` to the enclosing `true_round_seq` interval
+    (or separated into distinct time-clustered rounds when `ts_sec` falls outside observed roll intervals).
+    """
+    r = rolls.sort_values(["video_id", "refresh_seq_in_match"]).reset_index(drop=True).copy()
+    true_rnd_arr = np.zeros(len(r), dtype=np.int32)
+    plausible_arr = np.ones(len(r), dtype=bool)
+    round_intervals_by_vid: dict[str, list[tuple[float, float, int]]] = {}
+
+    n_stuck_splits = 0
+    n_impossible_rows = 0
+
+    for vid, grp in r.groupby("video_id", sort=False):
+        pos_idx = grp.index.to_numpy()
+        rnds = grp["round"].to_numpy(dtype=np.int32)
+        lvs = grp["shop_level"].to_numpy(dtype=np.int32)
+        ts = grp["t_sec"].to_numpy(dtype=np.float64)
+        evts = grp["event_type"].to_numpy()
+
+        # Check which raw OCR round labels span > 300s inside this match
+        raw_spans_long: set[int] = set()
+        for rn_val in np.unique(rnds):
+            m_rn = rnds == rn_val
+            if float(ts[m_rn].max() - ts[m_rn].min()) > 300.0:
+                raw_spans_long.add(int(rn_val))
+
+        cur_tr = int(rnds[0]) if 1 <= int(rnds[0]) <= 16 else 1
+        seg_tr = np.zeros(len(grp), dtype=np.int32)
+        seg_tr[0] = cur_tr
+
+        for i in range(1, len(grp)):
+            dt = float(ts[i] - ts[i - 1])
+            dr = int(rnds[i]) - int(rnds[i - 1])
+            if 1 <= dr <= 3 and dt >= 25.0:
+                cur_tr += dr
+            elif str(evts[i]) == "round_start" and dt >= 30.0:
+                cur_tr += 1
+                if dr == 0:
+                    n_stuck_splits += 1
+            elif dt >= 210.0:
+                step = max(1, int(round(dt / 150.0)))
+                cur_tr += step
+                if dr == 0:
+                    n_stuck_splits += 1
+            elif dr != 0 and dt >= 45.0:
+                cur_tr += 1
+            seg_tr[i] = cur_tr
+
+        true_rnd_arr[pos_idx] = seg_tr
+
+        # Mark physically impossible (round, shop_level) or stuck >300s raw round labels
+        for i in range(len(grp)):
+            rn_i = int(rnds[i])
+            lv_i = int(lvs[i])
+            impossible = (
+                (rn_i == 1 and lv_i >= 3)
+                or (rn_i == 2 and lv_i >= 4)
+                or (rn_i == 3 and lv_i >= 5)
+                or (rn_i == 4 and lv_i >= 6)
+            )
+            if impossible:
+                n_impossible_rows += 1
+            if impossible or (rn_i in raw_spans_long):
+                plausible_arr[pos_idx[i]] = False
+
+        # Build sorted (t_lo, t_hi, true_rnd) intervals for reward alignment
+        intervals: list[tuple[float, float, int]] = []
+        for tr_val in np.unique(seg_tr):
+            m_tr = seg_tr == tr_val
+            intervals.append((float(ts[m_tr].min()), float(ts[m_tr].max()), int(tr_val)))
+        intervals.sort(key=lambda x: x[0])
+        round_intervals_by_vid[str(vid)] = intervals
+
+    r["true_round_seq"] = true_rnd_arr
+    r["round_ocr_plausible"] = plausible_arr
+
+    rw = rewards.reset_index(drop=True).copy()
+    if len(rw) > 0:
+        rw_true_rnd = np.full(len(rw), -1, dtype=np.int32)
+        for vid, grp in rw.groupby("video_id", sort=False):
+            v_str = str(vid)
+            intervals = round_intervals_by_vid.get(v_str)
+            if not intervals:
+                continue
+            g_sorted = grp.sort_values("ts_sec")
+            g_idx = g_sorted.index.to_numpy()
+            g_ts = g_sorted["ts_sec"].to_numpy(dtype=np.float64)
+            # Assign each reward to the enclosing/nearest roll true_round_seq if within 75s,
+            # otherwise create synthetic negative-offset round IDs separated by >= 90s gaps
+            next_synth = 10000
+            prev_synth_t = -1e9
+            cur_synth = next_synth
+            for pos, t_val in zip(g_idx, g_ts):
+                best_tr = -1
+                best_dist = float("inf")
+                for idx_iv, (t_lo, t_hi, tr_val) in enumerate(intervals):
+                    if t_lo - 25.0 <= t_val <= t_hi + 25.0:
+                        best_tr = tr_val
+                        best_dist = 0.0
+                        break
+                    dist = min(abs(t_val - t_lo), abs(t_val - t_hi))
+                    if dist < best_dist:
+                        best_dist = dist
+                        best_tr = tr_val
+                if best_dist <= 60.0:
+                    rw_true_rnd[pos] = best_tr
+                else:
+                    if t_val - prev_synth_t > 90.0:
+                        next_synth += 1
+                        cur_synth = next_synth
+                    rw_true_rnd[pos] = cur_synth
+                    prev_synth_t = t_val
+        rw["true_round_seq"] = rw_true_rnd
+
+    stats_info = {
+        "n_stuck_round_transitions_repaired": int(n_stuck_splits),
+        "n_impossible_round_level_rows": int(n_impossible_rows),
+        "n_plausible_round_rows": int(plausible_arr.sum()),
+    }
+    return r, rw, stats_info
+
+
 def run_full_analysis(
     dataset_dir: Path,
     data_dir: Path,
@@ -842,8 +977,14 @@ def run_full_analysis(
 
     rolls, draws, rewards = canonicalize_dual_era_tables(rolls, draws, rewards, gd)
     rolls, draws, rewards, n_split_vods = split_multimatch_vods(rolls, draws, rewards)
+    rolls, rewards, round_repair_info = assign_true_round_seq(rolls, rewards)
     if n_split_vods > 0:
         print(f"    Auto-split {n_split_vods} multi-match VODs -> {rolls['video_id'].nunique()} distinct matches!", flush=True)
+    print(
+        f"    Repaired stuck rounds: {round_repair_info['n_stuck_round_transitions_repaired']:,} transitions split "
+        f"| {round_repair_info['n_impossible_round_level_rows']:,} impossible (round,level) rows flagged",
+        flush=True,
+    )
 
     # Basic corpus summary
     n_matches_accepted = int(len(matches_df))
@@ -883,7 +1024,8 @@ def run_full_analysis(
     # Fast lookup arrays
     roll_vids = rolls_sorted["video_id"].to_numpy()
     roll_seq = rolls_sorted["refresh_seq_in_match"].to_numpy()
-    roll_rnd = rolls_sorted["round"].to_numpy()
+    # Use repaired true_round_seq so stuck OCR round pills NEVER merge distinct real rounds!
+    roll_rnd = rolls_sorted["true_round_seq"].to_numpy()
     roll_lv = rolls_sorted["shop_level"].to_numpy()
     roll_evt = rolls_sorted["event_type"].to_numpy()
     roll_zm = rolls_sorted["is_zero_mira_strict_roll"].to_numpy(dtype=bool)
@@ -1360,6 +1502,41 @@ def run_full_analysis(
 
     h2_same_page_dup = cluster_mean_diff(sp_match_stats, seed=20261231)
 
+    # Sensitivity: exclude Slot 4 (Miracle slot, which can leak undetected Miracle>=100 rolls)
+    sp_match_stats_s03 = {}
+    for vid, idxs in vid_to_indices.items():
+        by_lv: dict[int, list[int]] = collections.defaultdict(list)
+        for i in idxs:
+            if roll_zm[i] and not roll_frz_carry[i] and not roll_mut[i] and not roll_spec[i]:
+                cs03 = [(si, oid) for si, oid, _ in roll_cards[i] if si < 4]
+                if len(cs03) >= 3:
+                    by_lv[int(roll_lv[i])].append(i)
+        m_o = m_n = m_w = 0.0
+        for lv, b_idxs in by_lv.items():
+            if len(b_idxs) < 4:
+                continue
+            tok_cnt = collections.Counter()
+            M = 0
+            for i in b_idxs:
+                for si, oid, _ in roll_cards[i]:
+                    if si < 4:
+                        tok_cnt[oid] += 1
+                        M += 1
+            if M < 10:
+                continue
+            null_pair_rate = sum(c * (c - 1) for c in tok_cnt.values()) / (M * (M - 1))
+            for i in b_idxs:
+                cards = [(si, oid) for si, oid, _ in roll_cards[i] if si < 4]
+                kc = len(cards)
+                n_pairs = kc * (kc - 1) // 2
+                dup_pairs = sum(1 for a in range(kc) for b in range(a + 1, kc) if cards[a][1] == cards[b][1])
+                m_o += dup_pairs
+                m_n += n_pairs * null_pair_rate
+                m_w += n_pairs
+        if m_w > 0:
+            sp_match_stats_s03[vid] = [m_o, m_n, m_w]
+    h2_same_page_dup["slots_0_to_3_excl_miracle_slot"] = cluster_mean_diff(sp_match_stats_s03, seed=20261232)
+
     # 2B: All-pairs distinct-op co-occurrence on same page (restricted to pairs that share the same
     # core bond OR both active in enough L5+ ZM matches, controlling for match Ban co-activation!)
     # Exact stratified Cochran-Mantel-Haenszel (CMH) test across exact-Ban matches!
@@ -1721,14 +1898,23 @@ def run_full_analysis(
     # =========================================================================
     h4_rewards: dict[str, Any] = {"available": False}
     if len(rewards) > 0:
-        # Exclude round <= 0 (unreadable round HUD) so cross-round rewards are never falsely paired as Round 0
-        clean_rw = rewards[(rewards["is_clean_3card_reward"] == True) & (rewards["round"] > 0)].copy()
-        # Strict same-round popup dedup: same (video_id, round, frozenset(c0, c1, c2)) counted ONCE!
+        # Exclude round <= 0, rewards from videos with no valid rolls (true_round_seq <= 0),
+        # AND click-to-buy UI overlay glitches where '确认购买'/'确买'/'购买' overwrote a card slot!
+        valid_id_pfx = ("chess_char_", "v31:chess_char_")
+        clean_rw = rewards[
+            (rewards["is_clean_3card_reward"] == True)
+            & (rewards["round"] > 0)
+            & (rewards["true_round_seq"] > 0)
+            & rewards["c0_op_id"].astype(str).str.startswith(valid_id_pfx)
+            & rewards["c1_op_id"].astype(str).str.startswith(valid_id_pfx)
+            & rewards["c2_op_id"].astype(str).str.startswith(valid_id_pfx)
+        ].copy()
+        # Strict same-round popup dedup: same (video_id, true_round_seq, frozenset(c0, c1, c2)) counted ONCE!
         seen_keys = set()
         keep_mask = []
         for _, row in clean_rw.iterrows():
             cset = frozenset([str(row["c0_op_id"]), str(row["c1_op_id"]), str(row["c2_op_id"])])
-            key = (str(row["video_id"]), int(row["round"]), cset)
+            key = (str(row["video_id"]), int(row["true_round_seq"]), cset)
             if key in seen_keys:
                 keep_mask.append(False)
             else:
@@ -1758,10 +1944,10 @@ def run_full_analysis(
             sry, srn, dry, drn = rw_strata[tr]
             for a in range(len(rows_g)):
                 ca = {rows_g[a]["c0_op_id"], rows_g[a]["c1_op_id"], rows_g[a]["c2_op_id"]}
-                ra = int(rows_g[a]["round"])
+                ra = int(rows_g[a]["true_round_seq"])
                 for b in range(a + 1, len(rows_g)):
                     cb = {rows_g[b]["c0_op_id"], rows_g[b]["c1_op_id"], rows_g[b]["c2_op_id"]}
-                    rb = int(rows_g[b]["round"])
+                    rb = int(rows_g[b]["true_round_seq"])
                     overlap = len(ca & cb)
                     if ra == rb:
                         sry[vid] += overlap; srn[vid] += 3.0
@@ -1792,7 +1978,9 @@ def run_full_analysis(
         }
         for _, row in rw_dedup.iterrows():
             vid = str(row["video_id"])
-            rnd = int(row["round"])
+            rnd = int(row["true_round_seq"])
+            if rnd >= 10000:
+                continue  # outside observed roll windows
             tr = int(row["expected_tier"])
             if tr not in xl_strata:
                 continue
@@ -1979,6 +2167,7 @@ def run_full_analysis(
             "n_core_exact_matches": n_core_exact,
             "n_all10_exact_matches": n_all10_exact,
             "all10_exact_pct": round(n_all10_exact / max(1, n_matches_contrib) * 100.0, 1),
+            "round_repair_info": round_repair_info,
         },
         "positive_controls": {
             "pc1_ban_unadjusted_vs_exact": {
