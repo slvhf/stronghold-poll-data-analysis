@@ -514,6 +514,7 @@ def compute_era_v5_block(
     #    + whole-pool k=1,2,3,5,10 rejection bounds.
     # ------------------------------------------------------------------
     def run_tier_excl1(use_zm_strict: bool) -> tuple[dict[str, Any], dict[str, Any]]:
+        rids_arr = ctx["r"]["clean_roll_id"].astype(str).to_numpy()
         tier_out: dict[str, Any] = {}
         iv_num = iv_den = pred_iv_num = 0.0
         for tr_t in range(1, 7):
@@ -525,7 +526,7 @@ def compute_era_v5_block(
                 if use_zm_strict:
                     for pos in range(len(idxs)):
                         i1 = idxs[pos]
-                        if not rzm[i1] or rspec[i1] or rmut[i1] or rfrz[i1] or len(rcards[i1]) < 3:
+                        if not rzm[i1] or rspec[i1] or rmut[i1] or rfrz[i1] or len(rcards[i1]) < 3 or rids_arr[i1] in AUDITED_NON_ORDINARY_ROLL_IDS:
                             continue
                         lv1 = int(rlv[i1])
                         rn1 = int(rtrnd[i1])
@@ -538,7 +539,7 @@ def compute_era_v5_block(
                             i2 = idxs[pos + lag]
                             if rseq[i2] - rseq[i1] != lag:
                                 continue
-                            if not rzm[i2] or rspec[i2] or rmut[i2] or rfrz[i2] or len(rcards[i2]) < 3:
+                            if not rzm[i2] or rspec[i2] or rmut[i2] or rfrz[i2] or len(rcards[i2]) < 3 or rids_arr[i2] in AUDITED_NON_ORDINARY_ROLL_IDS:
                                 continue
                             if int(rlv[i2]) != lv1:
                                 continue
@@ -565,6 +566,7 @@ def compute_era_v5_block(
                     clean = [
                         i for i in idxs
                         if rcb[i] and not rspec[i] and not rmut[i] and not rfrz[i] and len(rcards[i]) >= 3
+                        and rids_arr[i] not in AUDITED_NON_ORDINARY_ROLL_IDS
                     ]
                     for a_pos in range(len(clean)):
                         i1 = clean[a_pos]
