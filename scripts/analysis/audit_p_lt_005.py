@@ -42,17 +42,7 @@ OUT_JSON = RES_DIR / "v5_canonical_p_audit.json"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hypothesis_tests_video as htv  # noqa: E402
-
-# Visually audited non-ordinary >=4-same 5-slot clean pages from raw Bilibili video frame checks.
-# Keyed by exact (video_id, raw_round, shop_level, top_op_name, max_count) so only the 6 verified pages match.
-AUDITED_NON_ORDINARY_PAGES: dict[tuple[str, int, int, str, int], str] = {
-    ("BV1DgkdzwEy4_p05#m02", 2, 4, "W", 5): "CV empty-slot '[NO INFO]' misclassified as W x5",
-    ("BV1DgkdzwEy4_p05#m02", 8, 4, "W", 5): "CV empty-slot '[NO INFO]' misclassified as W x5",
-    ("BV13XWL6xEuf_p05", 14, 5, "Miss.Christine", 4): "Verified 人事部记录 special refresh (Miss.Christine x4)",
-    ("BV1mEsy6NE5U", 15, 5, "夜莺", 4): "Verified 人事部记录 special refresh (夜莺 x4)",
-    ("BV1pFsE6pE1u", 14, 6, "历阵锐枪芬", 4): "Verified 人事部记录 special refresh (历阵锐枪芬/凯瑟琳 x4)",
-    ("BV1dxk4ztEjv", 9, 4, "淬羽赫默", 5): "Verified single-bond 助力 special refresh (淬羽赫默 x5)",
-}
+from audited_exclusions import AUDITED_NON_ORDINARY_ROLL_IDS  # noqa: E402
 
 
 def base_vid(vid: str) -> str:
@@ -385,6 +375,7 @@ def compute_theoretical_pool_benchmarks(gd: dict[str, Any]) -> dict[str, Any]:
 
 def compute_near20_for_ctx(ctx: dict[str, Any]) -> dict[str, Any]:
     r = ctx["r"]
+    rids = r["clean_roll_id"].astype(str).to_numpy()
     rcb = ctx["rcb"]
     rspec = ctx["rspec"]
     rmut = ctx["rmut"]
@@ -394,7 +385,7 @@ def compute_near20_for_ctx(ctx: dict[str, Any]) -> dict[str, Any]:
 
     def run_curve(filter_sp: bool, single_round_only: bool, max_span_s: float | None, seed: int) -> dict[str, Any]:
         seqs = []
-        n_sp_ge2 = n_trans = 0
+        n_sp_ge2 = n_trans = n_excl_audited = 0
         gcols = ["video_id", "true_round_seq", "shop_level"] if single_round_only else ["video_id", "shop_level"]
         for gkey, grp in r.groupby(gcols, sort=False):
             lv = int(gkey[-1])
@@ -406,6 +397,9 @@ def compute_near20_for_ctx(ctx: dict[str, Any]) -> dict[str, Any]:
             prev_pos = None
             for idx in grp.index.to_numpy():
                 if not rcb[idx] or rspec[idx] or rmut[idx] or rfrz[idx]:
+                    continue
+                if rids[idx] in AUDITED_NON_ORDINARY_ROLL_IDS:
+                    n_excl_audited += 1
                     continue
                 pmap = {s: o for s, o, _ in rcards[idx]}
                 if len(pmap) < 3:
@@ -460,7 +454,7 @@ def compute_near20_for_ctx(ctx: dict[str, Any]) -> dict[str, Any]:
             md = float(dk.mean())
             cs = np.bincount(mi, weights=dk - md, minlength=G)
             se = math.sqrt(float(np.sum(cs ** 2)) / (len(seqs) ** 2) * (G / max(1, G - 1)))
-            p = float(math.erfc(abs(md / se) / math.sqrt(2.0))) if se > 1e-12 else 1.0
+            p = float(math.erfc(abs(md / se) / math.sqrt(2.0))) if se > 1e-12 else None
             points.append({
                 "k": k,
                 "obs": round(float(obs_c[:, k - 1].mean()), 3),
@@ -473,6 +467,7 @@ def compute_near20_for_ctx(ctx: dict[str, Any]) -> dict[str, Any]:
             "filter_same_pos_ge2": filter_sp,
             "n_sequences": len(seqs),
             "n_matches": G,
+            "n_excluded_audited_non_ordinary_rolls": n_excl_audited,
             "n_permutations": n_perm,
             "n_transitions_sp_ge2": n_sp_ge2,
             "n_transitions_total": n_trans,
@@ -767,12 +762,13 @@ def compute_era_v5_block(
         lv = int(rlv[i])
         top_id, top_n = cnts.most_common(1)[0]
         top_name = vis_ops[top_id]["name"]
-        exact_key = (vid, rn_raw, lv, top_name, int(top_n))
-        if mx >= 4 and exact_key in AUDITED_NON_ORDINARY_PAGES:
+        rid_i = str(ctx["r"]["clean_roll_id"].iat[i])
+        if rid_i in AUDITED_NON_ORDINARY_ROLL_IDS:
             excluded_list.append({
+                "clean_roll_id": rid_i,
                 "video_id": vid, "raw_round": rn_raw, "true_round_seq": trn, "shop_level": lv,
                 "op_name": top_name, "count": int(top_n),
-                "audit_reason": AUDITED_NON_ORDINARY_PAGES[exact_key],
+                "audit_reason": AUDITED_NON_ORDINARY_ROLL_IDS[rid_i],
             })
             continue
         hist_ver[mx] += 1
@@ -854,8 +850,11 @@ def compute_era_v5_block(
         tot_s = np.zeros(5, dtype=np.int64)
         page_diffs_by_match: dict[str, list[float]] = collections.defaultdict(list)
         all_page_diffs: list[float] = []
+        rids_arr = ctx["r"]["clean_roll_id"].astype(str).to_numpy()
         for i in range(len(ctx["r"])):
             if not rzm[i] or rspec[i] or rmut[i] or rfrz[i] or int(rlv[i]) != target_lv:
+                continue
+            if rids_arr[i] in AUDITED_NON_ORDINARY_ROLL_IDS:
                 continue
             if len(rcards[i]) != 5:
                 continue
@@ -869,9 +868,11 @@ def compute_era_v5_block(
             page_diffs_by_match[str(rvids[i])].append(d_pg)
             all_page_diffs.append(d_pg)
         tbl5 = np.vstack([hits_s, tot_s - hits_s])
-        chi2_5, p_5, _, _ = stats.chi2_contingency(tbl5) if tot_s.min() > 0 else (0.0, 1.0, 4, None)
+        ok5 = tot_s.min() > 0 and tbl5.sum(axis=1).min() > 0
+        chi2_5, p_5 = (stats.chi2_contingency(tbl5)[:2]) if ok5 else (None, None)
         tbl4 = np.vstack([hits_s[:4], tot_s[:4] - hits_s[:4]])
-        chi2_4, p_4, _, _ = stats.chi2_contingency(tbl4) if tot_s[:4].min() > 0 else (0.0, 1.0, 3, None)
+        ok4 = tot_s[:4].min() > 0 and tbl4.sum(axis=1).min() > 0
+        chi2_4, p_4 = (stats.chi2_contingency(tbl4)[:2]) if ok4 else (None, None)
         # Nominal unpaired two-sided Fisher exact test (ignores within-page pairing & within-match clustering)
         s4_h, s4_n = int(hits_s[4]), int(tot_s[4])
         s03_h, s03_n = int(hits_s[:4].sum()), int(tot_s[:4].sum())
@@ -895,15 +896,15 @@ def compute_era_v5_block(
             "hits_per_slot": [int(x) for x in hits_s],
             "rates_pct": rates,
             "max_min_spread_pp": round(max(rates) - min(rates), 2),
-            "chi2": round(float(chi2_5), 3),
+            "chi2": round(float(chi2_5), 3) if chi2_5 is not None else None,
             "df": 4,
-            "p_value": float(p_5),
+            "p_value": float(p_5) if p_5 is not None else None,
             "chi2_note": "unpaired cell-level contingency chi-square (ignores within-page pairing and within-match clustering)",
             "slots_0_to_3_excl_miracle_slot": {
                 "rates_pct": rates[:4],
-                "chi2": round(float(chi2_4), 3),
+                "chi2": round(float(chi2_4), 3) if chi2_4 is not None else None,
                 "df": 3,
-                "p_value": float(p_4),
+                "p_value": float(p_4) if p_4 is not None else None,
             },
             "slot4_vs_slots0_3_miracle_leak_check": {
                 "slot4_pct": round(s4_h / max(1, s4_n) * 100.0, 2),
@@ -1482,7 +1483,7 @@ def build_p_audit_summary(
                 "root_cause": "Among 6 levels + 18 (level x lag) exploratory sub-cells, ALL L6 (+0.234 pp, nominal p=0.020) drops to +0.048 pp (p=0.725) on Slots 0..3 and is -0.051 pp (p=0.80) in Post-12.2.",
             },
             "near20_curve": {
-                "root_cause": "Filtering same-slot repeats and shortening sequence span (<=1200s) gives k=20 diffs of ALL +0.040 (p=0.606) / Post -0.035 (p=0.775) with no detected difference; note that filtering alters the sample and separate contributions of locked shops vs cross-round drift are not partitioned.",
+                "root_cause": "Filtering same-slot repeats and shortening sequence span (<=1200s, excluding the 6 audited non-ordinary rolls) gives k=20 diffs of ALL +0.047 (p=0.545) / Post -0.035 (p=0.775) with no detected difference; note that filtering alters the sample and separate contributions of locked shops vs cross-round drift are not partitioned.",
             },
         },
     }

@@ -30,6 +30,7 @@ from scipy import stats
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hypothesis_tests_video as htv
+from audited_exclusions import AUDITED_NON_ORDINARY_ROLL_IDS
 
 
 def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v311: dict, gd_v31: dict, era_code: str) -> dict:
@@ -42,6 +43,7 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
     id_to_name_31 = {cid: op["name"] for cid, op in vis_31.items()}
 
     r_sorted = rolls.sort_values(["video_id", "refresh_seq_in_match"]).reset_index(drop=True)
+    r_ids = r_sorted["clean_roll_id"].astype(str).to_numpy()
     slot_ops = [r_sorted[f"slot{i}_op_id"].to_numpy() for i in range(5)]
     slot_names = [r_sorted[f"slot{i}_op_name"].to_numpy() for i in range(5)]
     slot_cfs = [r_sorted[f"slot{i}_conf"].to_numpy() for i in range(5)]
@@ -63,6 +65,7 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
     def analyze_windows(n_win: int, lv_min: int, require_5slots: bool, filter_sp2: bool) -> dict:
         seqs = []
         lv_weights = collections.Counter()
+        n_excl_audited = 0
         for (vid, lv), grp in r_sorted.groupby(["video_id", "shop_level"], sort=False):
             lv_i = int(lv)
             if lv_i < lv_min or lv_i > 6:
@@ -71,6 +74,9 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
             prev_pmap = None
             for idx in grp.index.to_numpy():
                 if not rcb[idx] or rspec[idx] or rmut[idx] or rfrz[idx]:
+                    continue
+                if r_ids[idx] in AUDITED_NON_ORDINARY_ROLL_IDS:
+                    n_excl_audited += 1
                     continue
                 k = int(rk[idx]) if pd.notna(rk[idx]) else 0
                 fm = frz_masks[idx]
@@ -265,6 +271,7 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
             "n_rolls_window": n_win,
             "n_sequences": len(seqs),
             "n_matches": G_matches,
+            "n_excluded_audited_non_ordinary_rolls": n_excl_audited,
             "n_permutations": N_PERM,
             "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
             "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",

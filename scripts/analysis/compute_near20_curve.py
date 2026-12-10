@@ -25,6 +25,7 @@ DEFAULT_OUT = REPO_ROOT / "results" / "near20_curve.json"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hypothesis_tests_video as htv
+from audited_exclusions import AUDITED_NON_ORDINARY_ROLL_IDS
 
 
 def compute_curve(
@@ -37,6 +38,7 @@ def compute_curve(
     slot_ops = [r_sorted[f"slot{i}_op_id"].to_numpy() for i in range(5)]
     slot_cfs = [r_sorted[f"slot{i}_conf"].to_numpy() for i in range(5)]
     frz_masks = [htv.parse_bool_mask(x) for x in r_sorted["slot_frozen_mask"]]
+    roll_ids = r_sorted["clean_roll_id"].astype(str).to_numpy()
     roll_k = r_sorted["k_slots"].to_numpy()
     roll_cb = r_sorted["is_clean_baseline_roll"].to_numpy(dtype=bool)
     roll_spec = r_sorted["is_special_refresh_suspected"].to_numpy(dtype=bool)
@@ -44,6 +46,7 @@ def compute_curve(
     roll_frz_carry = r_sorted["frozen_carryover"].to_numpy(dtype=bool)
 
     seqs: list[tuple[str, int, list[list[str]]]] = []
+    n_excl_audited = 0
     for (vid, lv), grp in r_sorted.groupby(["video_id", "shop_level"], sort=False):
         if int(lv) < 3 or int(lv) > 6:
             continue
@@ -51,6 +54,9 @@ def compute_curve(
         prev_pos: dict[int, str] | None = None
         for idx in grp.index.to_numpy():
             if not roll_cb[idx] or roll_spec[idx] or roll_mut[idx] or roll_frz_carry[idx]:
+                continue
+            if roll_ids[idx] in AUDITED_NON_ORDINARY_ROLL_IDS:
+                n_excl_audited += 1
                 continue
             k = int(roll_k[idx]) if pd.notna(roll_k[idx]) else 0
             fm = frz_masks[idx]
@@ -135,6 +141,7 @@ def compute_curve(
         "filter_same_pos_ge2": filter_same_pos,
         "n_sequences": len(seqs),
         "n_matches": len(unique_m),
+        "n_excluded_audited_non_ordinary_rolls": n_excl_audited,
         "n_permutations": n_perm,
         "points": points,
     }

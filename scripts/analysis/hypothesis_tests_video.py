@@ -2272,7 +2272,7 @@ def run_full_analysis(
     md_lines += [
         "",
         f"- **H2 全卡对伴生检验 (Ban分层CMH)**: 共检验 `{n_pairs_tested:,}` 对合资格干员，正向单侧原始 `p < 0.05` 有 `{n_raw_lt05_pos}` 对（`{h2_pairwise['raw_p_lt_005_pos_pct']:.2f}%`），双侧原始 `p < 0.05` 有 `{n_raw_lt05_two}` 对；BH-FDR 校正后 **`{n_fdr_lt05_pos}` 对显著**（最小 `q = {min_q_pos:.3f}`）。",
-        f"- **H3 多回合连D离散度**: `{len(chi2_obs_ratios)}` 组高刷同本多回合块，实测 `Chi2/df = {h3_per_round['multi_round_dispersion']['obs_mean_chi2_df']:.4f}` vs 精确置换零假设 `{h3_per_round['multi_round_dispersion']['null_mean_chi2_df']:.4f}` (`p = {p_chi:.4f}`，提示回合间存在轻度额外组成波动，如耗池/节奏变化，需与主检验一并解读)。",
+        f"- **H3 多回合连D离散度**: `{len(chi2_obs_ratios)}` 组高刷同本多回合块，实测 `Chi2/df = {h3_per_round['multi_round_dispersion']['obs_mean_chi2_df']:.4f}` vs `100` 次随机置换均值 `{h3_per_round['multi_round_dispersion']['null_mean_chi2_df']:.4f}`（块间配对 t 检验 `p = {p_chi:.4f}`；提示回合间存在轻度额外组成波动，锁店/耗池/换阵均属候选解释，需与主检验一并解读）。",
         f"- **H4 碰牌分阶去重计数**: `{h4_rewards.get('tier_counts', {})}`（均为 `round > 0` 且按同局同轮同三张折叠去重后的精确口径）。",
         "",
         "## 三、玩家体感“牌包/牌浪”的纯随机定量示例（固定五本代表池 25,000 次蒙特卡洛）",

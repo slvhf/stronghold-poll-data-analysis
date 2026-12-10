@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11 02:21:45",
+  "generated_at": "2026-12-11 03:17:23",
   "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2), opportunity-weighted ratio-of-sums per cell; dual-era canonicalized; L1-L4 all slots, L5-L6 Slots 0..3; theoretical reference pred_excl1_pp uses v3.1.1 random 5+5 Ban average K_t under equal-weight, independent-per-round uniform exclusion (not per-match Ban solved); joint match-block bootstrap (B=500) across all cells simultaneously",
   "K_t_theory_active_ops": {
     "T1": 12.37,
@@ -61,6 +61,7 @@
   "all": {
     "label": "ALL",
     "n_matches": 1074,
+    "n_excluded_audited_non_ordinary_rolls": 6,
     "slot_rule": "L1-L4: all valid slots (Slots 0..4); L5-L6: Miracle-clean Slots 0..3 (excl. Slot 4)",
     "matrix_6x6": {
       "L1": {
@@ -291,25 +292,25 @@
         },
         "T4": {
           "status": "ok",
-          "n_matches": 617,
-          "N_same": 24298,
-          "N_next": 34149,
-          "same_pct": 6.675,
-          "next_pct": 6.653,
-          "diff_pp": 0.022,
-          "se_pp": 0.212,
+          "n_matches": 616,
+          "N_same": 24268,
+          "N_next": 34093,
+          "same_pct": 6.684,
+          "next_pct": 6.652,
+          "diff_pp": 0.031,
+          "se_pp": 0.209,
           "ci95_pp": [
-            -0.354,
-            0.423
+            -0.353,
+            0.453
           ],
-          "p_two_sided": 0.9164348441436742,
+          "p_two_sided": 0.8809896422336341,
           "K_t_theory": 15.72,
           "pred_excl1_pp": 0.432,
-          "p_reject_excl1": 0.026585703276500457,
+          "p_reject_excl1": 0.02758856163562873,
           "rejected_005": true,
           "rejected_001": false,
           "pool_copy_share_pct": 1.79,
-          "p_reject_excl1_holm": 0.4785426589770082,
+          "p_reject_excl1_holm": 0.49659410944131716,
           "rejected_holm_005": false
         },
         "T5": null,
@@ -342,70 +343,70 @@
         "T2": {
           "status": "ok",
           "n_matches": 567,
-          "N_same": 16475,
-          "N_next": 15609,
-          "same_pct": 6.683,
-          "next_pct": 7.079,
-          "diff_pp": -0.396,
-          "se_pp": 0.294,
+          "N_same": 16471,
+          "N_next": 15598,
+          "same_pct": 6.684,
+          "next_pct": 7.084,
+          "diff_pp": -0.4,
+          "se_pp": 0.295,
           "ci95_pp": [
-            -0.985,
-            0.115
+            -0.986,
+            0.112
           ],
-          "p_two_sided": 0.17812973072321392,
+          "p_two_sided": 0.17479030761806447,
           "K_t_theory": 15.38,
           "pred_excl1_pp": 0.452,
-          "p_reject_excl1": 0.0019728417945464516,
+          "p_reject_excl1": 0.001915425911937118,
           "rejected_005": true,
           "rejected_001": true,
           "pool_copy_share_pct": 1.38,
-          "p_reject_excl1_holm": 0.04142967768547548,
+          "p_reject_excl1_holm": 0.04022394415067948,
           "rejected_holm_005": true
         },
         "T3": {
           "status": "ok",
           "n_matches": 595,
-          "N_same": 24919,
-          "N_next": 24554,
-          "same_pct": 7.211,
-          "next_pct": 7.424,
-          "diff_pp": -0.213,
+          "N_same": 24909,
+          "N_next": 24546,
+          "same_pct": 7.21,
+          "next_pct": 7.427,
+          "diff_pp": -0.217,
           "se_pp": 0.256,
           "ci95_pp": [
-            -0.699,
-            0.267
+            -0.701,
+            0.26
           ],
-          "p_two_sided": 0.40445649586030563,
+          "p_two_sided": 0.3966953236302987,
           "K_t_theory": 15.35,
           "pred_excl1_pp": 0.454,
-          "p_reject_excl1": 0.004519409620897109,
+          "p_reject_excl1": 0.004339625454478477,
           "rejected_005": true,
           "rejected_001": true,
           "pool_copy_share_pct": 1.78,
-          "p_reject_excl1_holm": 0.09038819241794219,
+          "p_reject_excl1_holm": 0.08679250908956954,
           "rejected_holm_005": false
         },
         "T4": {
           "status": "ok",
           "n_matches": 585,
-          "N_same": 21370,
-          "N_next": 22183,
-          "same_pct": 6.621,
-          "next_pct": 6.793,
-          "diff_pp": -0.172,
-          "se_pp": 0.234,
+          "N_same": 21336,
+          "N_next": 22167,
+          "same_pct": 6.632,
+          "next_pct": 6.794,
+          "diff_pp": -0.162,
+          "se_pp": 0.235,
           "ci95_pp": [
-            -0.621,
-            0.259
+            -0.617,
+            0.273
           ],
-          "p_two_sided": 0.46284649868457484,
+          "p_two_sided": 0.4902160294239378,
           "K_t_theory": 15.72,
           "pred_excl1_pp": 0.432,
-          "p_reject_excl1": 0.004959460500121408,
+          "p_reject_excl1": 0.005668068068296318,
           "rejected_005": true,
           "rejected_001": true,
           "pool_copy_share_pct": 1.58,
-          "p_reject_excl1_holm": 0.09422974950230675,
+          "p_reject_excl1_holm": 0.10769329329763005,
           "rejected_holm_005": false
         },
         "T5": {
@@ -579,7 +580,7 @@
         "diff_pp": -0.218,
         "se_pp": 0.843,
         "pred_excl1_pp": 0.711,
-        "p_reject_excl1": 0.13522722584844077,
+        "p_reject_excl1": 0.13517885629839022,
         "n_tiers": 1,
         "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
@@ -587,7 +588,7 @@
         "diff_pp": 0.087,
         "se_pp": 0.204,
         "pred_excl1_pp": 0.505,
-        "p_reject_excl1": 0.020056146328283477,
+        "p_reject_excl1": 0.020112661567814903,
         "n_tiers": 2,
         "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
@@ -595,23 +596,23 @@
         "diff_pp": -0.088,
         "se_pp": 0.262,
         "pred_excl1_pp": 0.469,
-        "p_reject_excl1": 0.016779613910859668,
+        "p_reject_excl1": 0.01671277065330683,
         "n_tiers": 3,
         "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L4": {
-        "diff_pp": 0.161,
+        "diff_pp": 0.163,
         "se_pp": 0.13,
         "pred_excl1_pp": 0.463,
-        "p_reject_excl1": 0.010306322981919067,
+        "p_reject_excl1": 0.010426338392202892,
         "n_tiers": 4,
         "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L5": {
-        "diff_pp": -0.202,
+        "diff_pp": -0.2,
         "se_pp": 0.138,
         "pred_excl1_pp": 0.468,
-        "p_reject_excl1": 5.879138902025954e-07,
+        "p_reject_excl1": 6.344559213110559e-07,
         "n_tiers": 5,
         "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
@@ -619,7 +620,7 @@
         "diff_pp": 0.156,
         "se_pp": 0.258,
         "pred_excl1_pp": 0.459,
-        "p_reject_excl1": 0.12003564322769172,
+        "p_reject_excl1": 0.11988731842691153,
         "n_tiers": 6,
         "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       }
@@ -633,7 +634,7 @@
           0.55
         ],
         "pred_excl1_pp": 0.711,
-        "p_reject_excl1": 0.004630570544674685,
+        "p_reject_excl1": 0.0045981675556559356,
         "n_levels": 6,
         "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
@@ -641,35 +642,35 @@
         "diff_pp": 0.008,
         "se_pp": 0.14,
         "ci95_pp": [
-          -0.265,
+          -0.266,
           0.282
         ],
         "pred_excl1_pp": 0.452,
-        "p_reject_excl1": 0.0007374033408725376,
+        "p_reject_excl1": 0.0007302789947686941,
         "n_levels": 5,
         "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T3": {
-        "diff_pp": 0.028,
+        "diff_pp": 0.027,
         "se_pp": 0.141,
         "ci95_pp": [
-          -0.249,
-          0.304
+          -0.25,
+          0.303
         ],
         "pred_excl1_pp": 0.454,
-        "p_reject_excl1": 0.0012649735952681442,
+        "p_reject_excl1": 0.0012205317928800062,
         "n_levels": 4,
         "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T4": {
-        "diff_pp": -0.079,
+        "diff_pp": -0.068,
         "se_pp": 0.149,
         "ci95_pp": [
-          -0.371,
-          0.214
+          -0.359,
+          0.223
         ],
         "pred_excl1_pp": 0.432,
-        "p_reject_excl1": 0.0003165550249643108,
+        "p_reject_excl1": 0.00037714500801558804,
         "n_levels": 3,
         "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
@@ -678,10 +679,10 @@
         "se_pp": 0.48,
         "ci95_pp": [
           -0.487,
-          1.394
+          1.395
         ],
         "pred_excl1_pp": 0.481,
-        "p_reject_excl1": 0.4772823557516982,
+        "p_reject_excl1": 0.4779369493976887,
         "n_levels": 2,
         "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
@@ -693,7 +694,7 @@
           11.392
         ],
         "pred_excl1_pp": 0.553,
-        "p_reject_excl1": 0.9238532008827383,
+        "p_reject_excl1": 0.9238456319672319,
         "n_levels": 1,
         "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       }
@@ -701,21 +702,21 @@
     "joint_match_block_bootstrap": {
       "n_matches": 904,
       "n_boot": 500,
-      "iv_weighted_obs_diff_pp": 0.0101,
-      "iv_weighted_pred_excl1_pp": 0.4727,
-      "iv_weighted_gap_obs_minus_pred_pp": -0.4626,
+      "iv_weighted_obs_diff_pp": 0.0122,
+      "iv_weighted_pred_excl1_pp": 0.4728,
+      "iv_weighted_gap_obs_minus_pred_pp": -0.4606,
       "joint_boot_se_pp": 0.0752,
       "joint_boot_ci95_diff_pp": [
-        -0.138,
-        0.1475
+        -0.1359,
+        0.1502
       ],
-      "joint_boot_z_reject_excl1": -6.148,
-      "joint_boot_p_reject_excl1": 3.9263792939903967e-10
+      "joint_boot_z_reject_excl1": -6.127,
+      "joint_boot_p_reject_excl1": 4.4808359568715564e-10
     },
-    "exploratory_stouffer_indep_z": -5.971,
-    "exploratory_stouffer_indep_p_reject": 1.175825045951864e-09,
-    "global_excl1_z": -6.148,
-    "global_excl1_p_reject": 3.9263792939903967e-10,
+    "exploratory_stouffer_indep_z": -5.955,
+    "exploratory_stouffer_indep_p_reject": 1.2967899621958012e-09,
+    "global_excl1_z": -6.127,
+    "global_excl1_p_reject": 4.4808359568715564e-10,
     "n_cells_tested": 21,
     "n_cells_rejected_005": 5,
     "n_cells_rejected_holm_005": 1,
@@ -729,6 +730,7 @@
   "post_1202": {
     "label": "POST_1202",
     "n_matches": 346,
+    "n_excluded_audited_non_ordinary_rolls": 3,
     "slot_rule": "L1-L4: all valid slots (Slots 0..4); L5-L6: Miracle-clean Slots 0..3 (excl. Slot 4)",
     "matrix_6x6": {
       "L1": {
@@ -959,25 +961,25 @@
         },
         "T4": {
           "status": "ok",
-          "n_matches": 216,
-          "N_same": 9975,
-          "N_next": 12862,
-          "same_pct": 6.617,
-          "next_pct": 6.78,
-          "diff_pp": -0.163,
-          "se_pp": 0.325,
+          "n_matches": 215,
+          "N_same": 9945,
+          "N_next": 12806,
+          "same_pct": 6.637,
+          "next_pct": 6.778,
+          "diff_pp": -0.142,
+          "se_pp": 0.323,
           "ci95_pp": [
-            -0.751,
-            0.454
+            -0.662,
+            0.504
           ],
-          "p_two_sided": 0.6161199278357072,
+          "p_two_sided": 0.6608006678290186,
           "K_t_theory": 15.72,
           "pred_excl1_pp": 0.432,
-          "p_reject_excl1": 0.033628097176512876,
+          "p_reject_excl1": 0.03764923457731569,
           "rejected_005": true,
           "rejected_001": false,
           "pool_copy_share_pct": 1.79,
-          "p_reject_excl1_holm": 0.6053057491772318,
+          "p_reject_excl1_holm": 0.6776862223916824,
           "rejected_holm_005": false
         },
         "T5": null,
@@ -1247,7 +1249,7 @@
         "diff_pp": -1.839,
         "se_pp": 1.323,
         "pred_excl1_pp": 0.711,
-        "p_reject_excl1": 0.026962556181757438,
+        "p_reject_excl1": 0.026920732266465453,
         "n_tiers": 1,
         "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
@@ -1255,7 +1257,7 @@
         "diff_pp": 0.362,
         "se_pp": 0.554,
         "pred_excl1_pp": 0.513,
-        "p_reject_excl1": 0.3928313481151705,
+        "p_reject_excl1": 0.39267349988487094,
         "n_tiers": 2,
         "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
@@ -1263,23 +1265,23 @@
         "diff_pp": -0.434,
         "se_pp": 0.444,
         "pred_excl1_pp": 0.474,
-        "p_reject_excl1": 0.020413676860315935,
+        "p_reject_excl1": 0.02046291898347343,
         "n_tiers": 3,
         "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L4": {
-        "diff_pp": 0.244,
-        "se_pp": 0.214,
+        "diff_pp": 0.251,
+        "se_pp": 0.213,
         "pred_excl1_pp": 0.466,
-        "p_reject_excl1": 0.14906158677083226,
+        "p_reject_excl1": 0.155970025279139,
         "n_tiers": 4,
         "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
       "L5": {
         "diff_pp": -0.13,
         "se_pp": 0.204,
-        "pred_excl1_pp": 0.481,
-        "p_reject_excl1": 0.0013953955380439638,
+        "pred_excl1_pp": 0.482,
+        "p_reject_excl1": 0.00139525483803094,
         "n_tiers": 5,
         "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       },
@@ -1287,7 +1289,7 @@
         "diff_pp": -0.075,
         "se_pp": 0.349,
         "pred_excl1_pp": 0.46,
-        "p_reject_excl1": 0.06274083110071291,
+        "p_reject_excl1": 0.06294474103621496,
         "n_tiers": 6,
         "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)"
       }
@@ -1301,7 +1303,7 @@
           0.777
         ],
         "pred_excl1_pp": 0.711,
-        "p_reject_excl1": 0.037044529212755674,
+        "p_reject_excl1": 0.036994004040899316,
         "n_levels": 6,
         "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
@@ -1313,31 +1315,31 @@
           0.495
         ],
         "pred_excl1_pp": 0.452,
-        "p_reject_excl1": 0.03788919295704198,
+        "p_reject_excl1": 0.03777053286268965,
         "n_levels": 5,
         "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T3": {
-        "diff_pp": 0.012,
+        "diff_pp": 0.013,
         "se_pp": 0.232,
         "ci95_pp": [
-          -0.442,
-          0.467
+          -0.441,
+          0.468
         ],
         "pred_excl1_pp": 0.454,
-        "p_reject_excl1": 0.02837880744137361,
+        "p_reject_excl1": 0.028644847361622334,
         "n_levels": 4,
         "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
       "T4": {
-        "diff_pp": -0.207,
-        "se_pp": 0.242,
+        "diff_pp": -0.194,
+        "se_pp": 0.241,
         "ci95_pp": [
-          -0.681,
-          0.268
+          -0.667,
+          0.279
         ],
         "pred_excl1_pp": 0.432,
-        "p_reject_excl1": 0.004183723777638434,
+        "p_reject_excl1": 0.0047000515118995525,
         "n_levels": 3,
         "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
@@ -1346,10 +1348,10 @@
         "se_pp": 0.722,
         "ci95_pp": [
           -0.641,
-          2.19
+          2.189
         ],
         "pred_excl1_pp": 0.481,
-        "p_reject_excl1": 0.6576298914963826,
+        "p_reject_excl1": 0.6576852055877331,
         "n_levels": 2,
         "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       },
@@ -1357,11 +1359,11 @@
         "diff_pp": 7.58,
         "se_pp": 4.149,
         "ci95_pp": [
-          -0.552,
+          -0.553,
           15.712
         ],
         "pred_excl1_pp": 0.553,
-        "p_reject_excl1": 0.9548351520119192,
+        "p_reject_excl1": 0.9548106548544708,
         "n_levels": 1,
         "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)"
       }
@@ -1369,21 +1371,21 @@
     "joint_match_block_bootstrap": {
       "n_matches": 302,
       "n_boot": 500,
-      "iv_weighted_obs_diff_pp": -0.0072,
-      "iv_weighted_pred_excl1_pp": 0.4764,
-      "iv_weighted_gap_obs_minus_pred_pp": -0.4836,
+      "iv_weighted_obs_diff_pp": -0.004,
+      "iv_weighted_pred_excl1_pp": 0.4765,
+      "iv_weighted_gap_obs_minus_pred_pp": -0.4805,
       "joint_boot_se_pp": 0.1385,
       "joint_boot_ci95_diff_pp": [
-        -0.285,
-        0.2795
+        -0.2821,
+        0.2851
       ],
-      "joint_boot_z_reject_excl1": -3.492,
-      "joint_boot_p_reject_excl1": 0.00023972761811389098
+      "joint_boot_z_reject_excl1": -3.47,
+      "joint_boot_p_reject_excl1": 0.0002607094007551376
     },
-    "exploratory_stouffer_indep_z": -3.837,
-    "exploratory_stouffer_indep_p_reject": 6.229979575650326e-05,
-    "global_excl1_z": -3.492,
-    "global_excl1_p_reject": 0.00023972761811389098,
+    "exploratory_stouffer_indep_z": -3.816,
+    "exploratory_stouffer_indep_p_reject": 6.776669517032598e-05,
+    "global_excl1_z": -3.47,
+    "global_excl1_p_reject": 0.0002607094007551376,
     "n_cells_tested": 21,
     "n_cells_rejected_005": 5,
     "n_cells_rejected_holm_005": 0,

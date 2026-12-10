@@ -20,6 +20,7 @@ from scipy import stats
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hypothesis_tests_video as htv
+from audited_exclusions import AUDITED_NON_ORDINARY_ROLL_IDS
 
 
 def run_single_true_round_n10(label: str, rolls: pd.DataFrame, gd_311: dict, gd_31: dict) -> dict:
@@ -34,6 +35,7 @@ def run_single_true_round_n10(label: str, rolls: pd.DataFrame, gd_311: dict, gd_
     r = htv.assign_true_round_seq(rolls, pd.DataFrame())[0]
     tr_col = "true_round_seq"
     r = r.sort_values(["video_id", "refresh_seq_in_match"]).reset_index(drop=True)
+    r_ids = r["clean_roll_id"].astype(str).to_numpy()
 
     slot_ops = [r[f"slot{i}_op_id"].to_numpy() for i in range(5)]
     slot_names = [r[f"slot{i}_op_name"].to_numpy() for i in range(5)]
@@ -55,6 +57,7 @@ def run_single_true_round_n10(label: str, rolls: pd.DataFrame, gd_311: dict, gd_
     # Group strictly by (video_id, true_round_seq, shop_level) for L4..L6 with >= 14 clean 5-slot rolls!
     seqs = []
     lv_w = collections.Counter()
+    n_excl_audited = 0
     for (vid, tr_s, lv), grp in r.groupby(["video_id", tr_col, "shop_level"], sort=False):
         lv_i = int(lv)
         if lv_i < 4 or lv_i > 6:
@@ -62,6 +65,9 @@ def run_single_true_round_n10(label: str, rolls: pd.DataFrame, gd_311: dict, gd_
         seq_rolls = []
         for idx in grp.index.to_numpy():
             if not rcb[idx] or rspec[idx] or rmut[idx] or rfrz[idx]:
+                continue
+            if r_ids[idx] in AUDITED_NON_ORDINARY_ROLL_IDS:
+                n_excl_audited += 1
                 continue
             k = int(rk[idx]) if pd.notna(rk[idx]) else 0
             fm = frz_masks[idx]
@@ -193,6 +199,7 @@ def run_single_true_round_n10(label: str, rolls: pd.DataFrame, gd_311: dict, gd_
     return {
         "n_sequences": len(seqs),
         "n_matches": G_matches,
+        "n_excluded_audited_non_ordinary_rolls": n_excl_audited,
         "n_permutations": 150,
         "window_definition": "time-adjacent 10 qualified 5-slot pages within a single reconstructed round (>=14 qualified pages; filtered pages skipped)",
         "weighting_note": "equal weight per qualified (match, round, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",

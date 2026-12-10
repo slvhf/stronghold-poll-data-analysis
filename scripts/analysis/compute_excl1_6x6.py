@@ -34,6 +34,7 @@ from scipy import stats
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hypothesis_tests_video as htv
+from audited_exclusions import AUDITED_NON_ORDINARY_ROLL_IDS
 
 
 def compute_official_kt_and_shares(gd_dual: dict) -> tuple[dict[int, float], dict[tuple[int, int], float]]:
@@ -114,9 +115,14 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
                 lst.append((s, nm, name_to_tier[nm]))
         rcards.append(lst)
 
+    r_ids = r["clean_roll_id"].astype(str).to_numpy()
     by_vid = collections.defaultdict(list)
+    n_excl_audited = 0
     for i, v in enumerate(rvids):
         if rcb[i] and not rspec[i] and not rmut[i] and not rfrz[i] and len(rcards[i]) >= 3:
+            if r_ids[i] in AUDITED_NON_ORDINARY_ROLL_IDS:
+                n_excl_audited += 1
+                continue
             by_vid[str(v)].append(i)
 
     # All same-true-round (distinct rolls, s1 != s2) vs adjacent-true-round (|dr|=1, s1 != s2) pairs
@@ -165,6 +171,7 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
                                             y2m[v] += 1.0
 
     matrix = {}
+    raw_cell: dict[tuple[int, int], tuple[float, float, float]] = {}
     for L in range(1, 7):
         row_out = {}
         for t in range(1, 7):
@@ -197,6 +204,7 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
             diff = float(res["diff_pp"])
             se = float(res["se_used_pp"])
             p_rej = float(stats.norm.cdf((diff - pred_excl1_pp) / max(1e-9, se)))
+            raw_cell[(L, t)] = (diff, se, pred_excl1_pp)
             row_out[f"T{t}"] = {
                 "status": "ok",
                 "n_matches": int(len(both_v)),
@@ -217,16 +225,15 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
             }
         matrix[f"L{L}"] = row_out
 
-    # Inverse-variance pooled by Shop Level L (rows) and by Tier t (columns) — exploratory independent approximation
+    # Inverse-variance pooled by Shop Level L (rows) and by Tier t (columns) using UNROUNDED SEs
     by_level_pooled = {}
     for L in range(1, 7):
-        cells = [matrix[f"L{L}"][f"T{t}"] for t in range(1, L + 1)
-                 if matrix[f"L{L}"][f"T{t}"] and matrix[f"L{L}"][f"T{t}"]["status"] == "ok"]
-        if cells:
-            ws = [1.0 / (c["se_pp"] ** 2) for c in cells]
+        keys_l = [(L, t) for t in range(1, L + 1) if (L, t) in raw_cell]
+        if keys_l:
+            ws = [1.0 / (raw_cell[k][1] ** 2) for k in keys_l]
             wsum = sum(ws)
-            diff_p = sum(w * c["diff_pp"] for w, c in zip(ws, cells)) / wsum
-            pred_p = sum(w * c["pred_excl1_pp"] for w, c in zip(ws, cells)) / wsum
+            diff_p = sum(w * raw_cell[k][0] for w, k in zip(ws, keys_l)) / wsum
+            pred_p = sum(w * raw_cell[k][2] for w, k in zip(ws, keys_l)) / wsum
             se_p = math.sqrt(1.0 / wsum)
             p_rej = float(stats.norm.cdf((diff_p - pred_p) / se_p))
             by_level_pooled[f"L{L}"] = {
@@ -234,20 +241,19 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
                 "se_pp": round(se_p, 3),
                 "pred_excl1_pp": round(pred_p, 3),
                 "p_reject_excl1": float(p_rej),
-                "n_tiers": len(cells),
+                "n_tiers": len(keys_l),
                 "note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier covariance)",
             }
 
     by_tier_pooled = {}
     for t in range(1, 7):
-        cells = [matrix[f"L{L}"][f"T{t}"] for L in range(t, 7)
-                 if matrix[f"L{L}"][f"T{t}"] and matrix[f"L{L}"][f"T{t}"]["status"] == "ok"]
-        if cells:
-            ws = [1.0 / (c["se_pp"] ** 2) for c in cells]
+        keys_t = [(L, t) for L in range(t, 7) if (L, t) in raw_cell]
+        if keys_t:
+            ws = [1.0 / (raw_cell[k][1] ** 2) for k in keys_t]
             wsum = sum(ws)
-            diff_p = sum(w * c["diff_pp"] for w, c in zip(ws, cells)) / wsum
+            diff_p = sum(w * raw_cell[k][0] for w, k in zip(ws, keys_t)) / wsum
             se_p = math.sqrt(1.0 / wsum)
-            pred = cells[0]["pred_excl1_pp"]
+            pred = raw_cell[keys_t[0]][2]
             p_rej = float(stats.norm.cdf((diff_p - pred) / se_p))
             by_tier_pooled[f"T{t}"] = {
                 "diff_pp": round(diff_p, 3),
@@ -255,12 +261,11 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
                 "ci95_pp": [round(diff_p - 1.96 * se_p, 3), round(diff_p + 1.96 * se_p, 3)],
                 "pred_excl1_pp": round(pred, 3),
                 "p_reject_excl1": float(p_rej),
-                "n_levels": len(cells),
+                "n_levels": len(keys_t),
                 "note": "exploratory inverse-variance independent approximation across levels (ignores cross-level covariance)",
             }
 
-    all_ok_keys = [(L, t) for L in range(1, 7) for t in range(1, L + 1)
-                   if matrix[f"L{L}"][f"T{t}"] and matrix[f"L{L}"][f"T{t}"]["status"] == "ok"]
+    all_ok_keys = [(L, t) for L in range(1, 7) for t in range(1, L + 1) if (L, t) in raw_cell]
     all_ok = [matrix[f"L{L}"][f"T{t}"] for (L, t) in all_ok_keys]
 
     # Holm-Bonferroni adjustment across all tested cells for one-sided excl-1 rejection
@@ -273,23 +278,22 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
             running_max = max(running_max, adj)
             all_ok[idx]["p_reject_excl1_holm"] = float(running_max)
             all_ok[idx]["rejected_holm_005"] = bool(running_max < 0.05)
-    z_list = [(c["diff_pp"] - c["pred_excl1_pp"]) / c["se_pp"] for c in all_ok]
-    w_iv = [1.0 / (c["se_pp"] ** 2) for c in all_ok]
-    z_stouffer = sum(math.sqrt(w) * z for w, z in zip(w_iv, z_list)) / math.sqrt(sum(w_iv)) if all_ok else 0.0
+    z_list = [(raw_cell[k][0] - raw_cell[k][2]) / raw_cell[k][1] for k in all_ok_keys]
+    w_iv = [1.0 / (raw_cell[k][1] ** 2) for k in all_ok_keys]
+    z_stouffer = sum(math.sqrt(w) * z for w, z in zip(w_iv, z_list)) / math.sqrt(sum(w_iv)) if all_ok_keys else 0.0
     p_global_rej_indep = float(stats.norm.cdf(z_stouffer))
 
-    # Fix P0-3: Joint match-block bootstrap (B=500) across ALL valid cells simultaneously
-    # so cross-cell within-match covariance is preserved exactly!
+    # Joint match-block bootstrap (B=500) across ALL valid cells simultaneously (using UNROUNDED weights & predictions)
     joint_boot = {}
     if all_ok_keys:
         all_vids_set: set[str] = set()
         cell_data = []
         w_norm = [w / sum(w_iv) for w in w_iv]
-        for (L, t), wn, c_info in zip(all_ok_keys, w_norm, all_ok):
+        for (L, t), wn in zip(all_ok_keys, w_norm):
             y1m, n1m, y2m, n2m = acc[(L, t)]
             both_v = [v for v in n1m if n1m[v] > 0 and n2m.get(v, 0) > 0]
             all_vids_set.update(both_v)
-            cell_data.append((L, t, wn, c_info["pred_excl1_pp"], both_v, y1m, n1m, y2m, n2m))
+            cell_data.append((L, t, wn, raw_cell[(L, t)][0], raw_cell[(L, t)][2], both_v, y1m, n1m, y2m, n2m))
         vlist = sorted(all_vids_set)
         v2i = {v: i for i, v in enumerate(vlist)}
         G = len(vlist)
@@ -297,11 +301,10 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
         obs_gap = 0.0
         obs_diff_w = 0.0
         obs_pred_w = 0.0
-        for L, t, wn, pred_pp, both_v, y1m, n1m, y2m, n2m in cell_data:
-            c_info = matrix[f"L{L}"][f"T{t}"]
-            obs_diff_w += wn * c_info["diff_pp"]
+        for L, t, wn, diff_raw, pred_pp, both_v, y1m, n1m, y2m, n2m in cell_data:
+            obs_diff_w += wn * diff_raw
             obs_pred_w += wn * pred_pp
-            obs_gap += wn * (c_info["diff_pp"] - pred_pp)
+            obs_gap += wn * (diff_raw - pred_pp)
             idx_a = np.array([v2i[v] for v in both_v], dtype=np.int32)
             packed.append((
                 wn, pred_pp, idx_a,
@@ -348,6 +351,7 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, f
     return {
         "label": label,
         "n_matches": int(r["video_id"].nunique()),
+        "n_excluded_audited_non_ordinary_rolls": n_excl_audited,
         "slot_rule": "L1-L4: all valid slots (Slots 0..4); L5-L6: Miracle-clean Slots 0..3 (excl. Slot 4)",
         "matrix_6x6": matrix,
         "by_level_iv_pooled": by_level_pooled,
