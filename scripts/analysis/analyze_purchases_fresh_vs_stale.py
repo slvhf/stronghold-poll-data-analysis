@@ -37,12 +37,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hypothesis_tests_video as htv
 
 
-def r_bucket(rn: int) -> int:
-    if rn <= 5:
+def stage_bucket_from_raw_round(raw_rn: int, shop_lv: int) -> int:
+    """Assign game-stage bucket ONLY from physically valid observed OCR round (1..25 & lv <= round+1).
+    Unanchored / impossible OCR rounds are separated into explicit unknown bucket (-1) instead of
+    misclassifying monotonic `true_round_seq` values (which can exceed 20 on unsplit multi-match VODs)."""
+    if raw_rn < 1 or raw_rn > 25 or shop_lv > raw_rn + 1:
+        return -1
+    if raw_rn <= 5:
         return 0
-    if rn <= 9:
+    if raw_rn <= 9:
         return 1
-    if rn <= 12:
+    if raw_rn <= 12:
         return 2
     return 3
 
@@ -130,6 +135,7 @@ def main() -> None:
     rlv = r["shop_level"].to_numpy()
     rt = r["t_sec"].to_numpy(dtype=float)
     rrnd = r["true_round_seq"].to_numpy()
+    rraw_rnd = pd.to_numeric(r["round"], errors="coerce").fillna(-1).to_numpy(dtype=int)
     rzm = r["is_zero_mira_strict_roll"].to_numpy(dtype=bool)
     rspec = r["is_special_refresh_suspected"].to_numpy(dtype=bool)
     rmut = r["is_single_slot_mutate"].to_numpy(dtype=bool) | r["is_item_only_mutate"].to_numpy(dtype=bool)
@@ -141,6 +147,11 @@ def main() -> None:
         tr: collections.defaultdict(lambda: {st: collections.defaultdict(lambda: [0.0, 0.0, 0.0]) for st in states})
         for tr in range(1, 7)
     }
+    n_rolls_entered = 0
+    n_rolls_phys_valid_stage = 0
+    n_rolls_unknown_stage = 0
+    n_rolls_tr_gt_20 = 0
+    matches_tr_gt_20: set[str] = set()
 
     for vid, grp in r.groupby("video_id", sort=False):
         vid = str(vid)
@@ -186,7 +197,15 @@ def main() -> None:
             if n_sl < 3:
                 continue
             sc = collections.Counter(shown)
-            rb = r_bucket(cur_r)
+            rb = stage_bucket_from_raw_round(int(rraw_rnd[idx]), lv)
+            n_rolls_entered += 1
+            if rb >= 0:
+                n_rolls_phys_valid_stage += 1
+            else:
+                n_rolls_unknown_stage += 1
+            if cur_r > 20:
+                n_rolls_tr_gt_20 += 1
+                matches_tr_gt_20.add(vid)
 
             for tr in range(1, lv + 1):
                 for oid in ops_by_t[tr]:
@@ -216,11 +235,13 @@ def main() -> None:
                             cell_s[1] += n_sl
                             cell_s[2] += k_eff * n_sl
 
-    def eval_mh(tr_list: list[int], st_t: str, st_c: str = "k0", theo_k: int | None = None, seed: int = 42) -> dict | None:
+    def eval_mh(tr_list: list[int], st_t: str, st_c: str = "k0", theo_k: int | None = None, seed: int = 42, excl_unknown_stage: bool = False) -> dict | None:
         valid = []
         all_v: set[str] = set()
         for tr in tr_list:
-            for _, kd in strata[tr].items():
+            for (_, _, rb_k), kd in strata[tr].items():
+                if excl_unknown_stage and rb_k < 0:
+                    continue
                 m1, m0 = kd[st_t], kd[st_c]
                 n1 = sum(v[1] for v in m1.values())
                 n0 = sum(v[1] for v in m0.values())
@@ -341,10 +362,19 @@ def main() -> None:
         "n_purchases_aligned": int(len(p)),
         "n_matches_with_purchases": int(p["match_id"].nunique()),
         "n_ban_solved_matches": int(len(ban_map)),
+        "stage_bucketing_qc": {
+            "n_clean_rolls_entered": n_rolls_entered,
+            "n_rolls_phys_valid_stage": n_rolls_phys_valid_stage,
+            "n_rolls_unknown_stage_bucket": n_rolls_unknown_stage,
+            "n_rolls_true_round_seq_gt_20": n_rolls_tr_gt_20,
+            "n_matches_true_round_seq_gt_20": len(matches_tr_gt_20),
+            "stage_rule": "MH stage bucket uses physically valid observed OCR round (1..25 & lv <= round+1), with unanchored/invalid rounds isolated in bucket -1; monotonic true_round_seq is used strictly for within-match recency dr.",
+        },
         "comparison_note": (
             "Each recency stratum (all, fresh dr<=1, stale dr>=4) is compared separately against k=0 "
-            "(unbought baseline within the same (op, shop_level, round_bucket) stratum; NOT a direct fresh-vs-stale hypothesis test). "
-            "Theoretical depletion reference uses exposure-weighted actual k_eff (capped at 4P pool copy cap) including exact k>=3 mix."
+            "(unbought baseline within the same (op, shop_level, valid_stage_bucket) stratum; NOT a direct fresh-vs-stale hypothesis test). "
+            "Theoretical depletion reference uses exposure-weighted actual k_eff (capped at 4P pool copy cap) including exact k>=3 mix, "
+            "and p_vs_theory is conditional on the plug-in sample-weighted reference."
         ),
         "groups": {},
     }
@@ -358,6 +388,10 @@ def main() -> None:
         ]:
             grp_res[st_name] = eval_mh(tlist, st_name, "k0", theo_k=tk, seed=2026 + len(st_name) * 7 + tlist[0])
         out["groups"][glbl] = grp_res
+    out["sensitivity_excl_unknown_stage"] = {
+        "T1_T4_k2_fresh": eval_mh([1, 2, 3, 4], "k2_fresh", "k0", theo_k=2, seed=2026 + 8 * 7 + 1, excl_unknown_stage=True),
+        "T1_T4_k1_fresh": eval_mh([1, 2, 3, 4], "k1_fresh", "k0", theo_k=1, seed=2026 + 8 * 7 + 1, excl_unknown_stage=True),
+    }
 
     args.out_path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"[SAVED] {args.out_path}")
