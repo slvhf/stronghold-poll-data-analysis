@@ -643,11 +643,11 @@ def mh_ratio_cluster_boot(
         "ci95": [round(ci95[0], 4), round(ci95[1], 4)],
         "ci90": [round(ci90[0], 4), round(ci90[1], 4)],
         "z_vs_1": round(z_vs_1, 3),
-        "p_vs_1": round(p_vs_1, 6),
+        "p_vs_1": float(p_vs_1),
         "z_vs_theo": round(z_vs_theo, 3),
-        "p_vs_theo": round(p_vs_theo, 6),
-        "p_reject_extra_15pct_nerf": round(p_reject_nerf15, 6),
-        "p_reject_extra_25pct_nerf": round(p_reject_nerf25, 6),
+        "p_vs_theo": float(p_vs_theo),
+        "p_reject_extra_15pct_nerf": float(p_reject_nerf15),
+        "p_reject_extra_25pct_nerf": float(p_reject_nerf25),
     }
 
 
@@ -700,9 +700,9 @@ def simple_ratio_cluster_boot(
         "se_boot": round(se_rr, 4),
         "ci95": [round(ci95[0], 4), round(ci95[1], 4)],
         "z_vs_1": round(z_vs_1, 3),
-        "p_vs_1": round(p_vs_1, 6),
+        "p_vs_1": float(p_vs_1),
         "z_vs_theo": round(z_vs_theo, 3),
-        "p_vs_theo": round(p_vs_theo, 6),
+        "p_vs_theo": float(p_vs_theo),
     }
 
 
