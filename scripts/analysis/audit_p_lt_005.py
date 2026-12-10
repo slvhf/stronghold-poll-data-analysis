@@ -35,17 +35,14 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-VP = Path(
-    r"scripts/analysis"
-)
-REPO = VP / "github_repo"
+REPO = Path(__file__).resolve().parents[2]
 RES_DIR = REPO / "results"
 DS_DIR = REPO / "data" / "dataset_mega_v3"
 V311_DIR = REPO / "data" / "game_spec" / "act3autochess-v3_1_1"
 V31_DIR = REPO / "data" / "game_spec" / "act3autochess-v3_1"
-OUT_JSON = VP / "data" / "v5_canonical_p_audit.json"
+OUT_JSON = RES_DIR / "v5_canonical_p_audit.json"
 
-sys.path.insert(0, str(REPO / "scripts" / "analysis"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hypothesis_tests_video as htv  # noqa: E402
 
 # Visually audited non-ordinary >=4-same 5-slot clean pages from raw Bilibili video frame checks.

@@ -267,7 +267,24 @@ def main() -> None:
             if bd > 0:
                 brr.append(bn / bd)
         brr_arr = np.array(brr)
-        se = float(np.std(brr_arr, ddof=1))
+        se = float(np.std(brr_arr, ddof=1)) if len(brr_arr) > 1 else 0.0
+        degenerate = (tot_h1 == 0) or (se < 1e-12) or (len(brr_arr) < 20)
+        if degenerate:
+            return {
+                "n_matches": G,
+                "n_strata": len(valid),
+                "hits": int(tot_h1),
+                "slot_opps": int(tot_n1),
+                "rr": round(rr, 4),
+                "pct_change": round((rr - 1.0) * 100.0, 2),
+                "ci95_pct_change": None,
+                "se_pct": None,
+                "theory_copyweighted_pct_change": round((theo_rr - 1.0) * 100.0, 2),
+                "p_vs_theory": None,
+                "p_vs_zero_depletion": None,
+                "degenerate_zero_hits": True,
+                "inference_status": "underpowered_zero_hits_not_inferable",
+            }
         ci = [float(np.percentile(brr_arr, 2.5)), float(np.percentile(brr_arr, 97.5))]
         return {
             "n_matches": G,
@@ -279,8 +296,9 @@ def main() -> None:
             "ci95_pct_change": [round((ci[0] - 1.0) * 100.0, 2), round((ci[1] - 1.0) * 100.0, 2)],
             "se_pct": round(se * 100.0, 2),
             "theory_copyweighted_pct_change": round((theo_rr - 1.0) * 100.0, 2),
-            "p_vs_theory": round(float(2.0 * stats.norm.sf(abs((rr - theo_rr) / max(1e-9, se)))), 4),
-            "p_vs_zero_depletion": round(float(2.0 * stats.norm.sf(abs((rr - 1.0) / max(1e-9, se)))), 4),
+            "p_vs_theory": round(float(2.0 * stats.norm.sf(abs((rr - theo_rr) / se))), 4),
+            "p_vs_zero_depletion": round(float(2.0 * stats.norm.sf(abs((rr - 1.0) / se))), 4),
+            "degenerate_zero_hits": False,
         }
 
     out = {

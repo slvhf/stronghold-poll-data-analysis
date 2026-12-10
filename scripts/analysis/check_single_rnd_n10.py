@@ -15,9 +15,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-VP = Path(r"scripts/analysis")
-GH = VP / "github_repo"
-sys.path.insert(0, str(GH / "scripts" / "analysis"))
+REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hypothesis_tests_video as htv
 
 
@@ -44,7 +43,7 @@ def run_single_true_round_n10(label: str, rolls: pd.DataFrame, gd_311: dict, gd_
     rera = r["patch_era"].astype(str).to_numpy()
 
     # Exact untouched 4P theory for L4..L6
-    cfg = json.load(open(GH / "data" / "game_spec" / "act3autochess-v3_1_1" / "config.json", encoding="utf-8"))
+    cfg = json.load(open(REPO_ROOT / "data" / "game_spec" / "act3autochess-v3_1_1" / "config.json", encoding="utf-8"))
     pc_4p = {int(k): int(v) * int(cfg["economy"]["coopPoolMultiplier"]) for k, v in cfg["economy"]["poolCopies"].items()}
     core_b, addon_b = list(gd_311["core_bonds"]), list(gd_311["addon_bonds"])
     vis_list = [(cid, int(op["tier"]), set(op["core_bonds"]), set(op["addon_bonds"])) for cid, op in vis_311.items()]
@@ -159,19 +158,19 @@ def run_single_true_round_n10(label: str, rolls: pd.DataFrame, gd_311: dict, gd_
 
 
 def main():
-    gd_311 = htv.load_v311_gamedata(GH / "data" / "game_spec" / "act3autochess-v3_1_1")
-    gd_31 = htv.load_v311_gamedata(GH / "data" / "game_spec" / "act3autochess-v3_1")
-    rolls = pd.read_parquet(GH / "data" / "dataset_mega_v3" / "rolls_raw_clean.parquet")
-    draws = pd.read_parquet(GH / "data" / "dataset_mega_v3" / "card_draws_clean.parquet")
-    rewards = pd.read_parquet(GH / "data" / "dataset_mega_v3" / "reward_offers_clean.parquet")
+    gd_311 = htv.load_v311_gamedata(REPO_ROOT / "data" / "game_spec" / "act3autochess-v3_1_1")
+    gd_31 = htv.load_v311_gamedata(REPO_ROOT / "data" / "game_spec" / "act3autochess-v3_1")
+    rolls = pd.read_parquet(REPO_ROOT / "data" / "dataset_mega_v3" / "rolls_raw_clean.parquet")
+    draws = pd.read_parquet(REPO_ROOT / "data" / "dataset_mega_v3" / "card_draws_clean.parquet")
+    rewards = pd.read_parquet(REPO_ROOT / "data" / "dataset_mega_v3" / "reward_offers_clean.parquet")
     rolls, draws, rewards, _ = htv.split_multimatch_vods(rolls, draws, rewards)
     r_all = run_single_true_round_n10("ALL", rolls, gd_311, gd_31)
     r_post = run_single_true_round_n10("POST_1202", rolls[rolls["patch_era"].astype(str) == "v3_1_1_post1202"].reset_index(drop=True), gd_311, gd_31)
-    p = VP / "data" / "n_roll_x_prob.json"
+    p = REPO_ROOT / "results" / "n_roll_x_prob.json"
     obj = json.loads(p.read_text(encoding="utf-8"))
     obj["all"]["n10_single_true_round_L4_L6"] = r_all
     obj["post_1202"]["n10_single_true_round_L4_L6"] = r_post
-    p.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding="utf-8")
+    p.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("[UPDATED]", p)
 
 

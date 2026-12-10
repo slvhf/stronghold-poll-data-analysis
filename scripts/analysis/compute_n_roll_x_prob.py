@@ -26,9 +26,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-VP = Path(r"scripts/analysis")
-GH = VP / "github_repo"
-sys.path.insert(0, str(GH / "scripts" / "analysis"))
+REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hypothesis_tests_video as htv
 
 
@@ -126,7 +125,7 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
 
         # Average active ops by level under official 5+5 bans (computed cleanly below too)
         # First compute exact active ops distribution & theoretical curves matched to lv_weights!
-        cfg = json.load(open(GH / "data" / "game_spec" / "act3autochess-v3_1_1" / "config.json", encoding="utf-8"))
+        cfg = json.load(open(REPO_ROOT / "data" / "game_spec" / "act3autochess-v3_1_1" / "config.json", encoding="utf-8"))
         pc_4p = {int(k): int(v) * int(cfg["economy"]["coopPoolMultiplier"]) for k, v in cfg["economy"]["poolCopies"].items()}
         core_b, addon_b = list(gd_v311["core_bonds"]), list(gd_v311["addon_bonds"])
         vis_list = [(cid, int(op["tier"]), set(op["core_bonds"]), set(op["addon_bonds"])) for cid, op in vis_311.items()]
@@ -257,11 +256,11 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
 
 def main():
     t0 = time.time()
-    gd_311 = htv.load_v311_gamedata(GH / "data" / "game_spec" / "act3autochess-v3_1_1")
-    gd_31 = htv.load_v311_gamedata(GH / "data" / "game_spec" / "act3autochess-v3_1")
-    rolls = pd.read_parquet(GH / "data" / "dataset_mega_v3" / "rolls_raw_clean.parquet")
-    draws = pd.read_parquet(GH / "data" / "dataset_mega_v3" / "card_draws_clean.parquet")
-    rewards = pd.read_parquet(GH / "data" / "dataset_mega_v3" / "reward_offers_clean.parquet")
+    gd_311 = htv.load_v311_gamedata(REPO_ROOT / "data" / "game_spec" / "act3autochess-v3_1_1")
+    gd_31 = htv.load_v311_gamedata(REPO_ROOT / "data" / "game_spec" / "act3autochess-v3_1")
+    rolls = pd.read_parquet(REPO_ROOT / "data" / "dataset_mega_v3" / "rolls_raw_clean.parquet")
+    draws = pd.read_parquet(REPO_ROOT / "data" / "dataset_mega_v3" / "card_draws_clean.parquet")
+    rewards = pd.read_parquet(REPO_ROOT / "data" / "dataset_mega_v3" / "reward_offers_clean.parquet")
     rolls, draws, rewards, _ = htv.split_multimatch_vods(rolls, draws, rewards)
 
     res_all = compute_for_era("ALL", rolls, draws, gd_311, gd_31, "all")
@@ -269,9 +268,14 @@ def main():
     d_post = draws[draws["clean_roll_id"].isin(set(r_post["clean_roll_id"]))].reset_index(drop=True)
     res_post = compute_for_era("POST_1202", r_post, d_post, gd_311, gd_31, "post1202")
 
+    # Also compute true single-round n=10 distribution directly so one command produces complete JSON!
+    import check_single_rnd_n10 as csr
+    res_all["n10_single_true_round_L4_L6"] = csr.run_single_true_round_n10("ALL", rolls, gd_311, gd_31)
+    res_post["n10_single_true_round_L4_L6"] = csr.run_single_true_round_n10("POST_1202", r_post, gd_311, gd_31)
+
     out = {"generated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "all": res_all, "post_1202": res_post}
-    out_p = VP / "data" / "n_roll_x_prob.json"
-    out_p.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    out_p = REPO_ROOT / "results" / "n_roll_x_prob.json"
+    out_p.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"[DONE] Saved {out_p} in {time.time() - t0:.1f}s")
 
     for ek in ["all", "post_1202"]:

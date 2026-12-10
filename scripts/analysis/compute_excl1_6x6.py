@@ -28,17 +28,17 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-VP = Path(r"scripts/analysis")
-GH = VP / "github_repo"
-sys.path.insert(0, str(GH / "scripts" / "analysis"))
+REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hypothesis_tests_video as htv
 
 
-def compute_official_kt_and_shares(gd_311: dict) -> tuple[dict[int, float], dict[tuple[int, int], float]]:
-    cfg = json.load(open(GH / "data" / "game_spec" / "act3autochess-v3_1_1" / "config.json", encoding="utf-8"))
+def compute_official_kt_and_shares(gd_dual: dict) -> tuple[dict[int, float], dict[tuple[int, int], float]]:
+    cfg = json.load(open(REPO_ROOT / "data" / "game_spec" / "act3autochess-v3_1_1" / "config.json", encoding="utf-8"))
     pc_4p = {int(k): int(v) * int(cfg["economy"]["coopPoolMultiplier"]) for k, v in cfg["economy"]["poolCopies"].items()}
-    core_b, addon_b = list(gd_311["core_bonds"]), list(gd_311["addon_bonds"])
-    vis_list = [(cid, int(op["tier"]), set(op["core_bonds"]), set(op["addon_bonds"])) for cid, op in gd_311["visible_ops"].items()]
+    core_b, addon_b = list(gd_dual["core_bonds"]), list(gd_dual["addon_bonds"])
+    vis_v311 = gd_dual.get("visible_ops_v311_only") or gd_dual["visible_ops"]
+    vis_list = [(cid, int(op["tier"]), set(op["core_bonds"]), set(op["addon_bonds"])) for cid, op in vis_v311.items()]
 
     rng = np.random.default_rng(20261211)
     k_acc = {t: 0.0 for t in range(1, 7)}
@@ -66,16 +66,14 @@ def compute_official_kt_and_shares(gd_311: dict) -> tuple[dict[int, float], dict
     return kt_mean, copy_frac
 
 
-def run_6x6(label: str, rolls: pd.DataFrame, gd_311: dict, gd_31: dict, kt_mean: dict[int, float], copy_frac: dict[tuple[int, int], float]) -> dict:
+def run_6x6(label: str, rolls: pd.DataFrame, gd_dual: dict, kt_mean: dict[int, float], copy_frac: dict[tuple[int, int], float]) -> dict:
     r = rolls.copy()
-    r, _, _ = htv.canonicalize_dual_era_tables(r, pd.DataFrame(), pd.DataFrame(), gd_311)
+    # Fix P0-3: pass full dual-era gamedata so all 13 shifted v3_1 IDs + v3_1 凯瑟琳 canonicalize cleanly!
+    r, _, _ = htv.canonicalize_dual_era_tables(r, pd.DataFrame(), pd.DataFrame(), gd_dual)
     r = htv.assign_true_round_seq(r, pd.DataFrame())[0]
     r = r.sort_values(["video_id", "refresh_seq_in_match"]).reset_index(drop=True)
 
-    vis_all = dict(gd_311["visible_ops"])
-    for cid, op in gd_31["visible_ops"].items():
-        if cid not in vis_all:
-            vis_all[cid] = op
+    vis_all = gd_dual["visible_ops"]
     name_to_tier = {op["name"]: int(op["tier"]) for op in vis_all.values()}
 
     slot_ops = [r[f"slot{i}_op_id"].to_numpy() for i in range(5)]
@@ -256,21 +254,93 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_311: dict, gd_31: dict, kt_mean:
                 "n_levels": len(cells),
             }
 
-    all_ok = [matrix[f"L{L}"][f"T{t}"] for L in range(1, 7) for t in range(1, L + 1)
-              if matrix[f"L{L}"][f"T{t}"] and matrix[f"L{L}"][f"T{t}"]["status"] == "ok"]
+    all_ok_keys = [(L, t) for L in range(1, 7) for t in range(1, L + 1)
+                   if matrix[f"L{L}"][f"T{t}"] and matrix[f"L{L}"][f"T{t}"]["status"] == "ok"]
+    all_ok = [matrix[f"L{L}"][f"T{t}"] for (L, t) in all_ok_keys]
     z_list = [(c["diff_pp"] - c["pred_excl1_pp"]) / c["se_pp"] for c in all_ok]
     w_iv = [1.0 / (c["se_pp"] ** 2) for c in all_ok]
     z_stouffer = sum(math.sqrt(w) * z for w, z in zip(w_iv, z_list)) / math.sqrt(sum(w_iv)) if all_ok else 0.0
-    p_global_rej = float(stats.norm.cdf(z_stouffer))
+    p_global_rej_indep = float(stats.norm.cdf(z_stouffer))
+
+    # Fix P0-3: Joint match-block bootstrap (B=500) across ALL valid cells simultaneously
+    # so cross-cell within-match covariance is preserved exactly!
+    joint_boot = {}
+    if all_ok_keys:
+        all_vids_set: set[str] = set()
+        cell_data = []
+        w_norm = [w / sum(w_iv) for w in w_iv]
+        for (L, t), wn, c_info in zip(all_ok_keys, w_norm, all_ok):
+            y1m, n1m, y2m, n2m = acc[(L, t)]
+            both_v = [v for v in n1m if n1m[v] > 0 and n2m.get(v, 0) > 0]
+            all_vids_set.update(both_v)
+            cell_data.append((L, t, wn, c_info["pred_excl1_pp"], both_v, y1m, n1m, y2m, n2m))
+        vlist = sorted(all_vids_set)
+        v2i = {v: i for i, v in enumerate(vlist)}
+        G = len(vlist)
+        packed = []
+        obs_gap = 0.0
+        obs_diff_w = 0.0
+        obs_pred_w = 0.0
+        for L, t, wn, pred_pp, both_v, y1m, n1m, y2m, n2m in cell_data:
+            c_info = matrix[f"L{L}"][f"T{t}"]
+            obs_diff_w += wn * c_info["diff_pp"]
+            obs_pred_w += wn * pred_pp
+            obs_gap += wn * (c_info["diff_pp"] - pred_pp)
+            idx_a = np.array([v2i[v] for v in both_v], dtype=np.int32)
+            packed.append((
+                wn, pred_pp, idx_a,
+                np.array([y1m[v] for v in both_v], dtype=np.float64),
+                np.array([n1m[v] for v in both_v], dtype=np.float64),
+                np.array([y2m[v] for v in both_v], dtype=np.float64),
+                np.array([n2m[v] for v in both_v], dtype=np.float64),
+            ))
+        rng_jb = np.random.default_rng(20261288 + len(all_ok_keys))
+        b_gaps = []
+        b_diffs = []
+        for _ in range(500):
+            mult = rng_jb.multinomial(G, np.full(G, 1.0 / G))
+            g_acc = d_acc = w_acc = 0.0
+            for wn, pred_pp, idx_a, y1a, n1a, y2a, n2a in packed:
+                m_c = mult[idx_a]
+                sn1 = float(np.dot(m_c, n1a))
+                sn2 = float(np.dot(m_c, n2a))
+                if sn1 > 0 and sn2 > 0:
+                    dp = (float(np.dot(m_c, y1a)) / sn1 - float(np.dot(m_c, y2a)) / sn2) * 100.0
+                    d_acc += wn * dp
+                    g_acc += wn * (dp - pred_pp)
+                    w_acc += wn
+            if w_acc > 0.5:
+                b_diffs.append(d_acc / w_acc)
+                b_gaps.append(g_acc / w_acc)
+        b_gaps_arr = np.array(b_gaps)
+        b_diffs_arr = np.array(b_diffs)
+        se_jb = float(np.std(b_gaps_arr, ddof=1))
+        z_jb = obs_gap / max(1e-9, se_jb)
+        p_jb = float(stats.norm.cdf(z_jb))
+        joint_boot = {
+            "n_matches": G,
+            "n_boot": 500,
+            "iv_weighted_obs_diff_pp": round(obs_diff_w, 4),
+            "iv_weighted_pred_excl1_pp": round(obs_pred_w, 4),
+            "iv_weighted_gap_obs_minus_pred_pp": round(obs_gap, 4),
+            "joint_boot_se_pp": round(se_jb, 4),
+            "joint_boot_ci95_diff_pp": [round(float(np.percentile(b_diffs_arr, 2.5)), 4), round(float(np.percentile(b_diffs_arr, 97.5)), 4)],
+            "joint_boot_z_reject_excl1": round(z_jb, 3),
+            "joint_boot_p_reject_excl1": p_jb,
+        }
 
     return {
         "label": label,
         "n_matches": int(r["video_id"].nunique()),
+        "slot_rule": "L1-L4: all valid slots (Slots 0..4); L5-L6: Miracle-clean Slots 0..3 (excl. Slot 4)",
         "matrix_6x6": matrix,
         "by_level_iv_pooled": by_level_pooled,
         "by_tier_iv_pooled": by_tier_pooled,
+        "joint_match_block_bootstrap": joint_boot,
+        "exploratory_stouffer_indep_z": round(float(z_stouffer), 3),
+        "exploratory_stouffer_indep_p_reject": p_global_rej_indep,
         "global_excl1_z": round(float(z_stouffer), 3),
-        "global_excl1_p_reject": p_global_rej,
+        "global_excl1_p_reject": p_global_rej_indep,
         "n_cells_tested": len(all_ok),
         "n_cells_rejected_005": sum(1 for c in all_ok if c["rejected_005"]),
         "n_cells_sig_pos_005": sum(1 for c in all_ok if c["p_two_sided"] < 0.05 and c["diff_pp"] > 0),
@@ -279,38 +349,42 @@ def run_6x6(label: str, rolls: pd.DataFrame, gd_311: dict, gd_31: dict, kt_mean:
 
 def main():
     t0 = time.time()
-    gd_311 = htv.load_v311_gamedata(GH / "data" / "game_spec" / "act3autochess-v3_1_1")
-    gd_31 = htv.load_v311_gamedata(GH / "data" / "game_spec" / "act3autochess-v3_1")
-    kt_mean, copy_frac = compute_official_kt_and_shares(gd_311)
+    gd_dual = htv.build_dual_era_gamedata(
+        REPO_ROOT / "data" / "game_spec" / "act3autochess-v3_1_1",
+        REPO_ROOT / "data" / "game_spec" / "act3autochess-v3_1",
+    )
+    kt_mean, copy_frac = compute_official_kt_and_shares(gd_dual)
 
-    rolls = pd.read_parquet(GH / "data" / "dataset_mega_v3" / "rolls_raw_clean.parquet")
-    draws = pd.read_parquet(GH / "data" / "dataset_mega_v3" / "card_draws_clean.parquet")
-    rewards = pd.read_parquet(GH / "data" / "dataset_mega_v3" / "reward_offers_clean.parquet")
+    rolls = pd.read_parquet(REPO_ROOT / "data" / "dataset_mega_v3" / "rolls_raw_clean.parquet")
+    draws = pd.read_parquet(REPO_ROOT / "data" / "dataset_mega_v3" / "card_draws_clean.parquet")
+    rewards = pd.read_parquet(REPO_ROOT / "data" / "dataset_mega_v3" / "reward_offers_clean.parquet")
     rolls, draws, rewards, _ = htv.split_multimatch_vods(rolls, draws, rewards)
 
-    res_all = run_6x6("ALL", rolls, gd_311, gd_31, kt_mean, copy_frac)
+    res_all = run_6x6("ALL", rolls, gd_dual, kt_mean, copy_frac)
     r_post = rolls[rolls["patch_era"].astype(str) == "v3_1_1_post1202"].reset_index(drop=True)
-    res_post = run_6x6("POST_1202", r_post, gd_311, gd_31, kt_mean, copy_frac)
+    res_post = run_6x6("POST_1202", r_post, gd_dual, kt_mean, copy_frac)
 
-    # Attach canonical H4 T6 reward excl-1 test for L6xT6 high-power supplement
-    p_audit_path = VP / "data" / "v5_canonical_p_audit.json"
+    # Attach canonical H4 T6 reward excl-1 test for L6xT6 supplement (note: only constrains models sharing one blacklist across shop & reward!)
+    p_audit_path = REPO_ROOT / "results" / "v5_canonical_p_audit.json"
     h4_t6_supp = {}
     if p_audit_path.exists():
         pa = json.loads(p_audit_path.read_text(encoding="utf-8"))
-        t6r = pa.get("t6_excl1_h4_reward", {})
-        h4_t6_supp = t6r
+        h4_t6_supp = {
+            "all": pa.get("all", {}).get("h4_reward_per_tier_excl1", {}).get("T6", {}),
+            "post_1202": pa.get("post_1202", {}).get("h4_reward_per_tier_excl1", {}).get("T6", {}),
+        }
 
     out = {
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2), Miracle-clean Slots 0..3 at L5/L6",
+        "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2); dual-era canonicalized; L1-L4 all slots, L5-L6 Slots 0..3; joint match-block bootstrap across all cells",
         "K_t_theory_active_ops": {f"T{t}": round(v, 2) for t, v in kt_mean.items()},
         "pred_excl1_pp_by_tier": {f"T{t}": round(100.0 / (kt_mean[t] * (kt_mean[t] - 1.0)), 3) for t in range(1, 7)},
         "h4_t6_reward_supplement": h4_t6_supp,
         "all": res_all,
         "post_1202": res_post,
     }
-    out_p = VP / "data" / "excl1_matrix_6x6.json"
-    out_p.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    out_p = REPO_ROOT / "results" / "excl1_matrix_6x6.json"
+    out_p.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"[DONE] Saved upgraded {out_p} in {time.time() - t0:.1f}s")
 
     for ek in ["all", "post_1202"]:
