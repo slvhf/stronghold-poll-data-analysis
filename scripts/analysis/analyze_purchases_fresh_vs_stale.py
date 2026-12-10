@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""
+Direct Empirical Test of "Pair-Holding / 卡听" & Dynamic Pool Depletion
+using 34,417 confirmed in-page shop purchases (`data/dataset_mega_v3/purchases_clean.parquet`).
+
+Methodology:
+  1. Uses exact Mantel-Haenszel stratification by (op_id, shop_level, round_bucket) inside
+     exact-Ban-solved matches (Slots 0..3 at L4-L6 to eliminate any Slot-4 Miracle leak),
+     comparing each operator strictly against ITSELF at k = 0 in the same shop level & round stage.
+  2. Separates FRESH purchases (dr <= 1 round since last buy, almost zero chance of sell-back!)
+     from STALE purchases (dr >= 4 rounds since last buy, where T1-T3 transition cards are often
+     sold back into the shared pool) to explicitly wash out bench sell-back dilution.
+  3. Reports BOTH p_vs_zero (positive control confirming shared-pool depletion exists) AND
+     p_vs_theory (testing whether observed drop matches exact official copyWeighted 1 - k/cap).
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DS = REPO_ROOT / "data" / "dataset_mega_v3"
+DEFAULT_V311 = REPO_ROOT / "data" / "game_spec" / "act3autochess-v3_1_1"
+DEFAULT_V31 = REPO_ROOT / "data" / "game_spec" / "act3autochess-v3_1"
+DEFAULT_OUT = REPO_ROOT / "results" / "purchases_fresh_vs_stale.json"
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hypothesis_tests_video as htv
+
+
+def r_bucket(rn: int) -> int:
+    if rn <= 5:
+        return 0
+    if rn <= 9:
+        return 1
+    if rn <= 12:
+        return 2
+    return 3
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dataset-dir", type=Path, default=DEFAULT_DS)
+    ap.add_argument("--data-dir", type=Path, default=DEFAULT_V311)
+    ap.add_argument("--v31-data-dir", type=Path, default=DEFAULT_V31)
+    ap.add_argument("--out-path", type=Path, default=DEFAULT_OUT)
+    args = ap.parse_args()
+    args.out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    gd = htv.build_dual_era_gamedata(args.data_dir, args.v31_data_dir)
+    vis_ops = gd["visible_ops"]
+    r_raw = pd.read_parquet(args.dataset_dir / "rolls_raw_clean.parquet")
+    d_raw = pd.read_parquet(args.dataset_dir / "card_draws_clean.parquet")
+    rw_raw = pd.read_parquet(args.dataset_dir / "reward_offers_clean.parquet")
+    p_raw = pd.read_parquet(args.dataset_dir / "purchases_clean.parquet")
+
+    r, d, rw = htv.canonicalize_dual_era_tables(r_raw, d_raw, rw_raw, gd)
+    r, d, rw, _ = htv.split_multimatch_vods(r, d, rw)
+    r, rw, _ = htv.assign_true_round_seq(r, rw)
+    r = r.sort_values(["video_id", "refresh_seq_in_match"]).reset_index(drop=True)
+
+    name_cnt = collections.Counter(op["name"] for op in vis_ops.values())
+    uniq_nm = {op["name"]: cid for cid, op in vis_ops.items() if name_cnt[op["name"]] == 1}
+    p = p_raw.copy()
+    p["op_id_canon"] = p["op_name"].map(uniq_nm).fillna(p["op_id"])
+
+    vid_bounds: dict[str, list[tuple[float, float, str]]] = collections.defaultdict(list)
+    for vid, grp in r.groupby("video_id", sort=False):
+        orig = str(vid).split("#")[0]
+        vid_bounds[orig].append((float(grp["t_sec"].min()), float(grp["t_sec"].max()), str(vid)))
+    for orig in vid_bounds:
+        vid_bounds[orig].sort()
+
+    mapped_vid = []
+    for row in p.itertuples(index=False):
+        orig = str(row.video_id)
+        bnds = vid_bounds.get(orig)
+        if not bnds:
+            mapped_vid.append(orig)
+        elif len(bnds) == 1:
+            mapped_vid.append(bnds[0][2])
+        else:
+            tv = float(row.ts_sec)
+            assigned = bnds[-1][2]
+            for idx_b, (tlo, thi, mv) in enumerate(bnds):
+                cut = 0.5 * (thi + bnds[idx_b + 1][0]) if idx_b + 1 < len(bnds) else float("inf")
+                if tv <= cut:
+                    assigned = mv
+                    break
+            mapped_vid.append(assigned)
+    p["match_id"] = mapped_vid
+    p = p[p["op_id_canon"].isin(vis_ops) & (~p["is_diy"].astype(bool))].copy()
+
+    ban_map = htv.solve_exact_match_bans(d, gd)
+
+    round_ivs = {}
+    for vid, grp in r.groupby("video_id", sort=False):
+        ivs = [(float(rg["t_sec"].min()), float(rg["t_sec"].max()), int(trv)) for trv, rg in grp.groupby("true_round_seq")]
+        ivs.sort()
+        round_ivs[str(vid)] = ivs
+
+    buys_by_match: dict[str, list[tuple[float, int, str]]] = collections.defaultdict(list)
+    for row in p.sort_values("ts_sec").itertuples(index=False):
+        mid = str(row.match_id)
+        tv = float(row.ts_sec)
+        ivs = round_ivs.get(mid)
+        if not ivs:
+            continue
+        tr_b = ivs[-1][2]
+        for idx_i, (lo, hi, trv) in enumerate(ivs):
+            cut = 0.5 * (hi + ivs[idx_i + 1][0]) if idx_i + 1 < len(ivs) else float("inf")
+            if tv <= cut:
+                tr_b = trv
+                break
+        buys_by_match[mid].append((tv, tr_b, row.op_id_canon))
+
+    slot_ops = [r[f"slot{i}_op_id"].to_numpy() for i in range(5)]
+    slot_cfs = [r[f"slot{i}_conf"].to_numpy() for i in range(5)]
+    frz_masks = [htv.parse_bool_mask(x) for x in r["slot_frozen_mask"]]
+    rk = r["k_slots"].to_numpy()
+    rlv = r["shop_level"].to_numpy()
+    rt = r["t_sec"].to_numpy(dtype=float)
+    rrnd = r["true_round_seq"].to_numpy()
+    rzm = r["is_zero_mira_strict_roll"].to_numpy(dtype=bool)
+    rspec = r["is_special_refresh_suspected"].to_numpy(dtype=bool)
+    rmut = r["is_single_slot_mutate"].to_numpy(dtype=bool) | r["is_item_only_mutate"].to_numpy(dtype=bool)
+    rfrz = r["frozen_carryover"].to_numpy(dtype=bool)
+
+    caps_4p = {1: 24, 2: 28, 3: 36, 4: 32, 5: 16, 6: 10}
+    states = ["k0", "k1_all", "k2_all", "k3_all", "k1_fresh", "k1_stale", "k2_fresh", "k2_stale", "k3_fresh", "k3_stale"]
+    strata = {
+        tr: collections.defaultdict(lambda: {st: collections.defaultdict(lambda: [0.0, 0.0]) for st in states})
+        for tr in range(1, 7)
+    }
+
+    for vid, grp in r.groupby("video_id", sort=False):
+        vid = str(vid)
+        bm = ban_map.get(vid)
+        if not bm or not bm["core_exact"]:
+            continue
+        ops_by_t = collections.defaultdict(list)
+        for oid in sorted(bm["active_core_ops"]):
+            ops_by_t[int(vis_ops[oid]["tier"])].append(oid)
+
+        buys = buys_by_match.get(vid, [])
+        b_ptr = 0
+        cum_b: collections.Counter[str] = collections.Counter()
+        last_buy_rnd: dict[str, int] = {}
+
+        for idx in grp.index.to_numpy():
+            ti = rt[idx]
+            cur_r = int(rrnd[idx])
+            while b_ptr < len(buys) and buys[b_ptr][0] < ti - 0.5:
+                _, b_rnd, b_op = buys[b_ptr]
+                cum_b[b_op] += 1
+                last_buy_rnd[b_op] = b_rnd
+                b_ptr += 1
+
+            if not rzm[idx] or rfrz[idx] or rmut[idx] or rspec[idx]:
+                continue
+            lv = int(rlv[idx])
+            if lv < 1 or lv > 6:
+                continue
+            k_sl = int(rk[idx]) if pd.notna(rk[idx]) else 0
+            max_s = min(4 if lv >= 4 else 5, k_sl)
+            fm = frz_masks[idx]
+            shown = [
+                slot_ops[s][idx]
+                for s in range(max_s)
+                if not (s < len(fm) and fm[s])
+                and isinstance(slot_ops[s][idx], str)
+                and slot_ops[s][idx] in vis_ops
+                and pd.notna(slot_cfs[s][idx])
+                and float(slot_cfs[s][idx]) >= 0.80
+            ]
+            n_sl = len(shown)
+            if n_sl < 3:
+                continue
+            sc = collections.Counter(shown)
+            rb = r_bucket(cur_r)
+
+            for tr in range(1, lv + 1):
+                for oid in ops_by_t[tr]:
+                    k = cum_b.get(oid, 0)
+                    h = sc.get(oid, 0)
+                    cell_map = strata[tr][(oid, lv, rb)]
+                    if k == 0:
+                        cell = cell_map["k0"][vid]
+                        cell[0] += h
+                        cell[1] += n_sl
+                    else:
+                        kb = min(3, k)
+                        cell_all = cell_map[f"k{kb}_all"][vid]
+                        cell_all[0] += h
+                        cell_all[1] += n_sl
+                        dr = cur_r - last_buy_rnd[oid]
+                        if dr <= 1:
+                            cell_f = cell_map[f"k{kb}_fresh"][vid]
+                            cell_f[0] += h
+                            cell_f[1] += n_sl
+                        elif dr >= 4:
+                            cell_s = cell_map[f"k{kb}_stale"][vid]
+                            cell_s[0] += h
+                            cell_s[1] += n_sl
+
+    def eval_mh(tr_list: list[int], st_t: str, st_c: str = "k0", theo_k: int | None = None, seed: int = 42) -> dict | None:
+        valid = []
+        all_v: set[str] = set()
+        for tr in tr_list:
+            for _, kd in strata[tr].items():
+                m1, m0 = kd[st_t], kd[st_c]
+                n1 = sum(v[1] for v in m1.values())
+                n0 = sum(v[1] for v in m0.values())
+                if n1 >= 20 and n0 >= 50:
+                    valid.append((tr, m1, m0))
+                    all_v |= set(m1.keys()) | set(m0.keys())
+        if not valid:
+            return None
+        vlist = sorted(all_v)
+        v2i = {v: i for i, v in enumerate(vlist)}
+        G = len(vlist)
+        num_rr = den_rr = theo_num = theo_den = tot_h1 = tot_n1 = 0.0
+        packed = []
+        for tr, m1, m0 in valid:
+            h1 = sum(v[0] for v in m1.values())
+            n1 = sum(v[1] for v in m1.values())
+            h0 = sum(v[0] for v in m0.values())
+            n0 = sum(v[1] for v in m0.values())
+            num_rr += h1 * n0 / (n1 + n0)
+            den_rr += h0 * n1 / (n1 + n0)
+            if theo_k is not None:
+                theo_num += (1.0 - theo_k / caps_4p[tr]) * (h0 * n1 / (n1 + n0))
+                theo_den += h0 * n1 / (n1 + n0)
+            tot_h1 += h1
+            tot_n1 += n1
+            packed.append((
+                np.array([v2i[k] for k in m1], dtype=np.int32),
+                np.array([v[0] for v in m1.values()], dtype=np.float64),
+                np.array([v[1] for v in m1.values()], dtype=np.float64),
+                np.array([v2i[k] for k in m0], dtype=np.int32),
+                np.array([v[0] for v in m0.values()], dtype=np.float64),
+                np.array([v[1] for v in m0.values()], dtype=np.float64),
+            ))
+        rr = num_rr / max(1e-12, den_rr)
+        theo_rr = (theo_num / max(1e-12, theo_den)) if theo_k is not None else 1.0
+        rng = np.random.default_rng(seed)
+        brr = []
+        for _ in range(300):
+            mult = rng.multinomial(G, np.full(G, 1.0 / G))
+            bn = bd = 0.0
+            for i1, h1a, n1a, i0, h0a, n0a in packed:
+                bh1 = float(np.dot(mult[i1], h1a))
+                bn1 = float(np.dot(mult[i1], n1a))
+                bh0 = float(np.dot(mult[i0], h0a))
+                bn0 = float(np.dot(mult[i0], n0a))
+                if bn1 > 0 and bn0 > 0:
+                    bn += bh1 * bn0 / (bn1 + bn0)
+                    bd += bh0 * bn1 / (bn1 + bn0)
+            if bd > 0:
+                brr.append(bn / bd)
+        brr_arr = np.array(brr)
+        se = float(np.std(brr_arr, ddof=1))
+        ci = [float(np.percentile(brr_arr, 2.5)), float(np.percentile(brr_arr, 97.5))]
+        return {
+            "n_matches": G,
+            "n_strata": len(valid),
+            "hits": int(tot_h1),
+            "slot_opps": int(tot_n1),
+            "rr": round(rr, 4),
+            "pct_change": round((rr - 1.0) * 100.0, 2),
+            "ci95_pct_change": [round((ci[0] - 1.0) * 100.0, 2), round((ci[1] - 1.0) * 100.0, 2)],
+            "se_pct": round(se * 100.0, 2),
+            "theory_copyweighted_pct_change": round((theo_rr - 1.0) * 100.0, 2),
+            "p_vs_theory": round(float(2.0 * stats.norm.sf(abs((rr - theo_rr) / max(1e-9, se)))), 4),
+            "p_vs_zero_depletion": round(float(2.0 * stats.norm.sf(abs((rr - 1.0) / max(1e-9, se)))), 4),
+        }
+
+    out = {
+        "n_purchases_aligned": int(len(p)),
+        "n_matches_with_purchases": int(p["match_id"].nunique()),
+        "n_ban_solved_matches": int(len(ban_map)),
+        "groups": {},
+    }
+    for glbl, tlist in [("T1_T4", [1, 2, 3, 4]), ("T3_T4", [3, 4]), ("T5_T6", [5, 6])]:
+        grp_res = {}
+        for st_name, tk in [
+            ("k1_all", 1), ("k2_all", 2), ("k3_all", 3),
+            ("k1_fresh", 1), ("k1_stale", 1),
+            ("k2_fresh", 2), ("k2_stale", 2),
+            ("k3_fresh", 3), ("k3_stale", 3),
+        ]:
+            grp_res[st_name] = eval_mh(tlist, st_name, "k0", theo_k=tk, seed=2026 + len(st_name) * 7 + tlist[0])
+        out["groups"][glbl] = grp_res
+
+    args.out_path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"[SAVED] {args.out_path}")
+    for glbl in ("T1_T4", "T5_T6"):
+        print(f"  [{glbl}] k1_fresh={out['groups'][glbl]['k1_fresh']['pct_change']:+.1f}% (p_theo={out['groups'][glbl]['k1_fresh']['p_vs_theory']}) | k2_fresh={out['groups'][glbl]['k2_fresh']['pct_change']:+.1f}% (p_theo={out['groups'][glbl]['k2_fresh']['p_vs_theory']}) | k3_fresh={out['groups'][glbl]['k3_fresh']['pct_change']:+.1f}% (p_theo={out['groups'][glbl]['k3_fresh']['p_vs_theory']}) | k3_stale={out['groups'][glbl]['k3_stale']['pct_change']:+.1f}%")
+
+
+if __name__ == "__main__":
+    main()

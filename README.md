@@ -54,11 +54,12 @@
 ├── LICENSE                                         # 代码 MIT / 数据与文档 CC-BY-4.0
 ├── requirements.txt
 ├── data/
-│   ├── dataset_mega_v3/                            # 清洗后最终结构化数据集（14.4 MB）
+│   ├── dataset_mega_v3/                            # 清洗后最终结构化数据集（14.7 MB）
 │   │   ├── rolls_raw_clean.parquet                 # 71,987 次干净刷新主表（103 列，含各类混淆源标记）
 │   │   ├── card_draws_clean.parquet                # 330,177 次干员卡槽明细表
 │   │   ├── all_transitions_clean.parquet           # 77,556 次去重界面转换表（覆盖全部 1,009 过审视频）
 │   │   ├── reward_offers_clean.parquet             # 15,867 条碰牌三选一弹窗原始表
+│   │   ├── purchases_clean.parquet                 # 34,417 条确认页内干员购买事件表（覆盖 951 有效录像）
 │   │   ├── matches_summary.csv                     # 1,009 过审录像元数据与质检汇总（含 BV、UP、日期）
 │   │   └── cleaning_report.json                    # 清洗报告与理论基线核对摘要
 │   ├── discovery/
@@ -68,31 +69,58 @@
 │       ├── act3autochess-v3_1/                     # 12-02 改版前静态卡池表 (config/bonds/chess/items/bands)
 │       └── act3autochess-v3_1_1/                   # 12-02 改版后静态卡池表 (config/bonds/chess/items/bands)
 ├── scripts/
-│   ├── pipeline/                                   # 视频发现、OCR 提取、调度清洗与理论基线源码
+│   ├── pipeline/                                   # 视频发现、OCR 提取、调度清洗、多视角检测与测试源码
 │   │   ├── discover_vods.py                        # Wave 1 发现脚本
 │   │   ├── discover_wave2.py                       # Wave 2 补扫与长录播发现
 │   │   ├── discover_s3_v31.py                      # 三期改版前全量发现脚本
-│   │   ├── extract_shop_rolls_fast.py              # RapidOCR 商店刷新提取引擎（含补位干员盟约区分）
+│   │   ├── extract_shop_rolls.py                   # RapidOCR 商店刷新提取引擎（初版）
+│   │   ├── extract_shop_rolls_fast.py              # RapidOCR 商店刷新提取引擎（加速生产版，含补位干员盟约区分）
 │   │   ├── extract_rewards_clean_v3.py             # 碰牌三选一弹窗提取脚本
 │   │   ├── run_pipeline.py                         # 自适应 480p/720p 多进程调度与主播画像缓存
 │   │   ├── recover_abyss_2f.py                     # 离线关键帧模式复核回收脚本
 │   │   ├── clean_dataset.py                        # 双版本清洗、混淆源显式分层与质检导出
-│   │   └── theoretical_baseline.py                 # 官方 copyWeighted 理论基线计算器
-│   └── analysis/                                   # 正式统计假设检验与专项分析源码（均可一键复现）
-│       ├── hypothesis_tests_video.py               # 主假设检验引擎（PC1–PC4 + H1–H4 + 25,000 次蒙特卡洛）
-│       ├── compute_contest_cost.py                 # 官方 732 份 6 本装备池审计 + 1~4 人抢牌刷新成本仿真
-│       ├── compute_near20_curve.py                 # 1~20 抽累计独立干员种数曲线（无过滤主口径 + 敏感性对照）
-│       └── compute_comment_tests.py                # 社区质疑专项检验（早中晚回合、短回合、PRNG 阶位反转、各阶实测表）
-└── results/                                        # 由 scripts/analysis/* 一键生成的统计产物
-    ├── video_stats_bundle.json                     # 全三期主检验完整 JSON
-    ├── statistical_audit_appendix.md               # 全三期主检验摘要附录
-    ├── video_stats_bundle_post1202.json            # 12-02 改版后纯 v3.1.1 敏感性检验 JSON
-    ├── statistical_audit_appendix_post1202.md      # 12-02 改版后纯 v3.1.1 摘要附录
-    ├── contest_cost_v311.json                      # 6 本装备池 (732 份) 全空率表 + 1~4 人抢牌成本
-    ├── near20_curve.json                           # 1~20 抽累计种数曲线数据
-    ├── comment_challenge_checks.json               # 全三期社区质疑专项检验结果
-    ├── comment_challenge_checks_post1202.json      # 12-02 改版后社区质疑专项检验结果
-    └── astra_video_audit_report.md                 # 独立发布前统计审校报告（记录各方法边界与审校项）
+│   │   ├── theoretical_baseline.py                 # 官方 copyWeighted 理论基线计算器
+│   │   ├── analyze_hud_multipov.py                 # 侧边栏头像/多视角同房检测脚本
+│   │   └── test_pipeline_and_cleaner.py            # 清洗与提取回归测试
+│   ├── analysis/                                   # 正式统计假设检验、V5 全套审计与过往购买/对子卡听源码
+│   │   ├── hypothesis_tests_video.py               # 主假设检验引擎（PC1–PC4 + H1–H4 + 25,000 次蒙特卡洛）
+│   │   ├── compute_contest_cost.py                 # 官方 732 份 6 本装备池审计 + 1~4 人抢牌刷新成本仿真
+│   │   ├── compute_near20_curve.py                 # 1~20 抽累计独立干员种数曲线（无过滤主口径 + 敏感性对照）
+│   │   ├── compute_comment_tests.py                # 社区质疑专项检验（早中晚回合、短回合、PRNG 阶位反转、各阶实测表）
+│   │   ├── analyze_purchases_fresh_vs_stale.py     # 基于 purchases_clean.parquet 的刚买(dr≤1) vs 久买(dr≥4)对子卡听检验
+│   │   ├── run_pair_hold_analysis.py               # 快照级对子卡听与购买质检完整分析脚本
+│   │   ├── audit_p_lt_005.py                       # V5 全部 p<0.05 子项法医审计（含相邻回合离散度与 6 阶碰牌检验）
+│   │   ├── compute_excl1_6x6.py                    # 6×6 商店/阶位「每轮屏蔽 1 名干员」拒绝矩阵
+│   │   ├── compute_n_roll_x_prob.py                # N 刷出 x 次概率分布实测 vs 理论
+│   │   ├── compute_v5_extras.py                    # V5 双口径附加统计
+│   │   └── check_single_rnd_n10.py                 # 单回合 10 刷分布专项复核
+│   └── astra_archive/                              # 早期一/二期 Astra 独立验证脚本归档
+│       ├── astra_analysis.py
+│       ├── astra_mega_cardwave.py
+│       ├── astra_mega_verify.py
+│       ├── astra_shop_events.py
+│       └── astra_shop_pool.py
+├── results/                                        # 由 scripts/analysis/* 生成的全部结构化统计结果与审计报告
+│   ├── video_stats_bundle.json                     # 全三期主检验完整 JSON
+│   ├── statistical_audit_appendix.md               # 全三期主检验摘要附录
+│   ├── video_stats_bundle_post1202.json            # 12-02 改版后纯 v3.1.1 敏感性检验 JSON
+│   ├── statistical_audit_appendix_post1202.md      # 12-02 改版后纯 v3.1.1 摘要附录
+│   ├── contest_cost_v311.json                      # 6 本装备池 (732 份) 全空率表 + 1~4 人抢牌成本
+│   ├── near20_curve.json                           # 1~20 抽累计种数曲线数据
+│   ├── comment_challenge_checks.json               # 全三期社区质疑专项检验结果
+│   ├── comment_challenge_checks_post1202.json      # 12-02 改版后社区质疑专项检验结果
+│   ├── purchases_fresh_vs_stale.json               # 34,417 次购买对子卡听（刚买 dr≤1 洗掉卖出 vs 久买 dr≥4）结果
+│   ├── pair_hold_purchase_test.json                # 快照级过往购买质检与对子卡听多口径检验结果
+│   ├── v5_canonical_p_audit.json                   # V5 全部 p<0.05 子项法医审计 JSON
+│   ├── v5_p_lt_005_report.md                       # V5 全部 p<0.05 子项法医审计中文报告
+│   ├── excl1_matrix_6x6.json                       # 6×6 屏蔽 1 名干员拒绝矩阵
+│   ├── n_roll_x_prob.json                          # 10 刷出 x 次概率分布实测与理论
+│   ├── v5_dual_era_extras.json                     # V5 双口径附加统计
+│   └── astra_video_audit_report.md                 # 独立发布前统计审校报告
+└── docs/                                           # V5 视频逐字稿分镜与历史深度审计报告
+    ├── 配音逐字稿_分镜脚本_v5.md                   # V5 16 幕口播逐字稿与分镜脚本
+    ├── astra_shop_law_report.md                    # 一期 160 局商店底层规律独立审计报告
+    └── astra_mega_cardwave_report.md               # 二期 731 局牌浪/牌包独立审计报告
 ```
 
 ---
@@ -117,6 +145,9 @@ python scripts/analysis/compute_near20_curve.py
 # 4. 社区常见质疑专项检验（全三期 & 12-02 改版后）
 python scripts/analysis/compute_comment_tests.py --era all --out-path results/comment_challenge_checks.json
 python scripts/analysis/compute_comment_tests.py --era post1202 --out-path results/comment_challenge_checks_post1202.json
+
+# 5. 34,417 次真实购买记录：手握对子/卡听（刚买 dr≤1 洗掉卖出 vs 久买 dr≥4）检验
+python scripts/analysis/analyze_purchases_fresh_vs_stale.py
 ```
 
 ---
@@ -139,6 +170,7 @@ python scripts/analysis/compute_comment_tests.py --era post1202 --out-path resul
 | **H4 碰牌-商店跨源联动（真实回合 + 剔除「确买」覆层）** | `-2.164 pp [-6.221, +2.137]`, `p=0.299` | `-2.453 pp [-8.728, +3.935]`, `p=0.465` |
 | **社区质疑：前期 R1–R5 / 短回合 3–5D（真实回合 Lag-1）** | R1–R5 **`-0.212 pp (p=0.195)`** · 短回合 **`-0.052 pp (p=0.160)`** | R1–R5 **`-0.292 pp (p=0.364)`** · 短回合 **`-0.063 pp (p=0.335)`** |
 | **社区质疑：PRNG 高阶后低阶反转（`Slots 0..3` 干净槽）** | L5 **`+0.054 pp (p=0.847)`** · L6 `-0.885 pp (p=0.088)`（全 5 槽 L5 `+0.405 pp, p=0.062` 主要受 Slot 4 漏标奇迹影响） | L5 `+0.692 pp (p=0.163)` · L6 `-0.469 pp (p=0.656)` |
+| **手握对子/卡听（34,417 次真实购买，`dr ≤ 1` 刚买洗掉卖出，T1–T4）** | `k=1` 实测 `-5.7%` vs 理论 `-3.4%` (`p_vs_theory = 0.436`)；**`k=2` 对子实测 `-7.3%` vs 理论 `-6.7%` (`p_vs_theory = 0.869`)**；`k=3+` 刚买 `-13.7%` vs 理论 `-9.4%` (`p_vs_theory = 0.480`) | 详见 `results/pair_hold_purchase_test.json` 与 `results/purchases_fresh_vs_stale.json` |
 
 ### 方法局限与公开前已修复的代码问题
 1. **公开前修复的关键 Bug**（详见代码注释与 commit 记录）：

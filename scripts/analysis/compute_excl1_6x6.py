@@ -1,0 +1,339 @@
+#!/usr/bin/env python3
+"""
+Upgraded Exact 6x6 Lower-Triangular Matrix:
+  Shop Level L (1..6)  x  Excluded Card Tier t (1..L)
+
+Tests the minimal per-round personal-pack hypothesis:
+  "At Shop Level L, every round excludes even JUST ONE active operator of Tier t."
+
+Methodology (100% aligned with commit 378fb93, zero unpaired/Miracle artifacts):
+  - Uses canonicalize_dual_era_tables + split_multimatch_vods + assign_true_round_seq.
+  - Strict matched-pair within-match comparison: only matches contributing BOTH
+    same-true-round (|dr|=0, distinct rolls) and adjacent-true-round (|dr|=1)
+    same-Shop-Level L, same-Tier t, cross-slot (s1 != s2) pairs enter cell (L, t).
+  - Excludes Slot 4 at L5/L6 (Miracle-clean Slots 0..3 sensitivity verified by 378fb93),
+    eliminating leaked 100-stack Miracle Slot-4 concentration.
+  - Uses match-clustered delta-method + bootstrap SE (and Mantel-Haenszel harmonic-weighted check).
+  - Also includes exact H4 triple-merge reward Tier-6 excl-1 test from v5_canonical_p_audit.json
+    to supplement the tiny-N shop-only L6xT6 cell (since players rarely stay 2+ rounds at L6).
+"""
+import collections
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+VP = Path(r"scripts/analysis")
+GH = VP / "github_repo"
+sys.path.insert(0, str(GH / "scripts" / "analysis"))
+import hypothesis_tests_video as htv
+
+
+def compute_official_kt_and_shares(gd_311: dict) -> tuple[dict[int, float], dict[tuple[int, int], float]]:
+    cfg = json.load(open(GH / "data" / "game_spec" / "act3autochess-v3_1_1" / "config.json", encoding="utf-8"))
+    pc_4p = {int(k): int(v) * int(cfg["economy"]["coopPoolMultiplier"]) for k, v in cfg["economy"]["poolCopies"].items()}
+    core_b, addon_b = list(gd_311["core_bonds"]), list(gd_311["addon_bonds"])
+    vis_list = [(cid, int(op["tier"]), set(op["core_bonds"]), set(op["addon_bonds"])) for cid, op in gd_311["visible_ops"].items()]
+
+    rng = np.random.default_rng(20261211)
+    k_acc = {t: 0.0 for t in range(1, 7)}
+    n_acc = {lv: 0.0 for lv in range(1, 7)}
+    N_SIM = 1000
+    for _ in range(N_SIM):
+        oc_off = set(rng.choice(core_b, 5, replace=False))
+        oa_off = set(rng.choice(addon_b, 5, replace=False))
+        t_cnt = collections.Counter()
+        for _, tr, oc, oa in vis_list:
+            act = (not oc.issubset(oc_off)) if oc else (not oa.issubset(oa_off) if oa else True)
+            if act:
+                t_cnt[tr] += 1
+        for t in range(1, 7):
+            k_acc[t] += t_cnt[t]
+        for lv in range(1, 7):
+            n_acc[lv] += sum(t_cnt[t] * pc_4p[t] for t in range(1, lv + 1))
+
+    kt_mean = {t: k_acc[t] / N_SIM for t in range(1, 7)}
+    copy_frac = {}
+    for lv in range(1, 7):
+        nl = n_acc[lv] / N_SIM
+        for t in range(1, lv + 1):
+            copy_frac[(lv, t)] = pc_4p[t] / nl
+    return kt_mean, copy_frac
+
+
+def run_6x6(label: str, rolls: pd.DataFrame, gd_311: dict, gd_31: dict, kt_mean: dict[int, float], copy_frac: dict[tuple[int, int], float]) -> dict:
+    r = rolls.copy()
+    r, _, _ = htv.canonicalize_dual_era_tables(r, pd.DataFrame(), pd.DataFrame(), gd_311)
+    r = htv.assign_true_round_seq(r, pd.DataFrame())[0]
+    r = r.sort_values(["video_id", "refresh_seq_in_match"]).reset_index(drop=True)
+
+    vis_all = dict(gd_311["visible_ops"])
+    for cid, op in gd_31["visible_ops"].items():
+        if cid not in vis_all:
+            vis_all[cid] = op
+    name_to_tier = {op["name"]: int(op["tier"]) for op in vis_all.values()}
+
+    slot_ops = [r[f"slot{i}_op_id"].to_numpy() for i in range(5)]
+    slot_names = [r[f"slot{i}_op_name"].to_numpy() for i in range(5)]
+    slot_cfs = [r[f"slot{i}_conf"].to_numpy() for i in range(5)]
+    frz_masks = [htv.parse_bool_mask(x) for x in r["slot_frozen_mask"]]
+    rk = r["k_slots"].to_numpy()
+    rvids = r["video_id"].to_numpy()
+    rtr = r["true_round_seq"].to_numpy()
+    rlv = r["shop_level"].to_numpy()
+    rcb = r["is_clean_baseline_roll"].to_numpy(dtype=bool)
+    rspec = r["is_special_refresh_suspected"].to_numpy(dtype=bool)
+    rmut = r["is_single_slot_mutate"].to_numpy(dtype=bool) | r["is_item_only_mutate"].to_numpy(dtype=bool)
+    rfrz = r["frozen_carryover"].to_numpy(dtype=bool)
+
+    rcards = []
+    for i in range(len(r)):
+        k = int(rk[i]) if pd.notna(rk[i]) else 0
+        lv_i = int(rlv[i]) if pd.notna(rlv[i]) else 0
+        fm = frz_masks[i]
+        # Exclude Slot 4 at L5/L6 to remove leaked 100-stack Miracle right-slot concentration
+        max_s = min(4 if lv_i >= 5 else 5, k)
+        lst = []
+        for s in range(max_s):
+            if s < len(fm) and fm[s]:
+                continue
+            cf = slot_cfs[s][i]
+            if pd.isna(cf) or float(cf) < 0.80:
+                continue
+            oid = slot_ops[s][i]
+            nm = slot_names[s][i]
+            if isinstance(oid, str) and oid in vis_all:
+                lst.append((s, vis_all[oid]["name"], int(vis_all[oid]["tier"])))
+            elif isinstance(nm, str) and nm in name_to_tier:
+                lst.append((s, nm, name_to_tier[nm]))
+        rcards.append(lst)
+
+    by_vid = collections.defaultdict(list)
+    for i, v in enumerate(rvids):
+        if rcb[i] and not rspec[i] and not rmut[i] and not rfrz[i] and len(rcards[i]) >= 3:
+            by_vid[str(v)].append(i)
+
+    # All same-true-round (distinct rolls, s1 != s2) vs adjacent-true-round (|dr|=1, s1 != s2) pairs
+    acc = {(L, t): (collections.defaultdict(float), collections.defaultdict(float), collections.defaultdict(float), collections.defaultdict(float))
+           for L in range(1, 7) for t in range(1, L + 1)}
+
+    for v, clean in by_vid.items():
+        by_lv_tr = collections.defaultdict(list)
+        for idx in clean:
+            lv1 = int(rlv[idx])
+            if 1 <= lv1 <= 6:
+                by_lv_tr[(lv1, int(rtr[idx]))].append(idx)
+        for lv in range(1, 7):
+            trs = sorted(tr for (l_, tr) in by_lv_tr if l_ == lv)
+            tr_set = set(trs)
+            for tr in trs:
+                rolls_r = by_lv_tr[(lv, tr)]
+                nr = len(rolls_r)
+                for a in range(nr):
+                    c1 = rcards[rolls_r[a]]
+                    for b in range(a + 1, nr):
+                        c2 = rcards[rolls_r[b]]
+                        for s1, op1, t1 in c1:
+                            if t1 > lv:
+                                continue
+                            y1m, n1m, _, _ = acc[(lv, t1)]
+                            for s2, op2, t2 in c2:
+                                if s1 != s2 and t2 == t1:
+                                    n1m[v] += 1.0
+                                    if op1 == op2:
+                                        y1m[v] += 1.0
+                if (tr + 1) in tr_set:
+                    rolls_n = by_lv_tr[(lv, tr + 1)]
+                    for i1 in rolls_r:
+                        c1 = rcards[i1]
+                        for i2 in rolls_n:
+                            c2 = rcards[i2]
+                            for s1, op1, t1 in c1:
+                                if t1 > lv:
+                                    continue
+                                _, _, y2m, n2m = acc[(lv, t1)]
+                                for s2, op2, t2 in c2:
+                                    if s1 != s2 and t2 == t1:
+                                        n2m[v] += 1.0
+                                        if op1 == op2:
+                                            y2m[v] += 1.0
+
+    matrix = {}
+    for L in range(1, 7):
+        row_out = {}
+        for t in range(1, 7):
+            if t > L:
+                row_out[f"T{t}"] = None
+                continue
+            y1m, n1m, y2m, n2m = acc[(L, t)]
+            # Strict within-match pairing: require match to contribute BOTH same-round & next-round pairs
+            both_v = [v for v in n1m if n1m[v] > 0 and n2m.get(v, 0) > 0]
+            py1 = {v: y1m[v] for v in both_v}
+            pn1 = {v: n1m[v] for v in both_v}
+            py2 = {v: y2m[v] for v in both_v}
+            pn2 = {v: n2m[v] for v in both_v}
+            N1 = int(sum(pn1.values()))
+            N2 = int(sum(pn2.values()))
+            kt = kt_mean[t]
+            pred_excl1_pp = 100.0 / (kt * (kt - 1.0))
+            if len(both_v) < 10 or N1 < 30 or N2 < 30:
+                row_out[f"T{t}"] = {
+                    "status": "low_n",
+                    "n_matches": len(both_v),
+                    "N_same": N1,
+                    "N_next": N2,
+                    "K_t_theory": round(kt, 2),
+                    "pred_excl1_pp": round(pred_excl1_pp, 3),
+                    "pool_copy_share_pct": round(copy_frac[(L, t)] * 100.0, 2),
+                }
+                continue
+            res = htv.cluster_ratio_diff(py1, pn1, py2, pn2, n_boot=500, seed=20261200 + L * 10 + t)
+            diff = float(res["diff_pp"])
+            se = float(res["se_used_pp"])
+            p_rej = float(stats.norm.cdf((diff - pred_excl1_pp) / max(1e-9, se)))
+            row_out[f"T{t}"] = {
+                "status": "ok",
+                "n_matches": int(len(both_v)),
+                "N_same": N1,
+                "N_next": N2,
+                "same_pct": round(float(res["rate1_pct"]), 3),
+                "next_pct": round(float(res["rate2_pct"]), 3),
+                "diff_pp": round(diff, 3),
+                "se_pp": round(se, 3),
+                "ci95_pp": [round(float(x), 3) for x in res["ci95_pp"]],
+                "p_two_sided": round(float(res["p_two_sided"]), 4),
+                "K_t_theory": round(kt, 2),
+                "pred_excl1_pp": round(pred_excl1_pp, 3),
+                "p_reject_excl1": round(p_rej, 5),
+                "rejected_005": bool(p_rej < 0.05),
+                "rejected_001": bool(p_rej < 0.01),
+                "pool_copy_share_pct": round(copy_frac[(L, t)] * 100.0, 2),
+            }
+        matrix[f"L{L}"] = row_out
+
+    # Inverse-variance pooled by Shop Level L (rows) and by Tier t (columns)
+    by_level_pooled = {}
+    for L in range(1, 7):
+        cells = [matrix[f"L{L}"][f"T{t}"] for t in range(1, L + 1)
+                 if matrix[f"L{L}"][f"T{t}"] and matrix[f"L{L}"][f"T{t}"]["status"] == "ok"]
+        if cells:
+            ws = [1.0 / (c["se_pp"] ** 2) for c in cells]
+            wsum = sum(ws)
+            diff_p = sum(w * c["diff_pp"] for w, c in zip(ws, cells)) / wsum
+            pred_p = sum(w * c["pred_excl1_pp"] for w, c in zip(ws, cells)) / wsum
+            se_p = math.sqrt(1.0 / wsum)
+            p_rej = float(stats.norm.cdf((diff_p - pred_p) / se_p))
+            by_level_pooled[f"L{L}"] = {
+                "diff_pp": round(diff_p, 3),
+                "se_pp": round(se_p, 3),
+                "pred_excl1_pp": round(pred_p, 3),
+                "p_reject_excl1": round(p_rej, 6),
+                "n_tiers": len(cells),
+            }
+
+    by_tier_pooled = {}
+    for t in range(1, 7):
+        cells = [matrix[f"L{L}"][f"T{t}"] for L in range(t, 7)
+                 if matrix[f"L{L}"][f"T{t}"] and matrix[f"L{L}"][f"T{t}"]["status"] == "ok"]
+        if cells:
+            ws = [1.0 / (c["se_pp"] ** 2) for c in cells]
+            wsum = sum(ws)
+            diff_p = sum(w * c["diff_pp"] for w, c in zip(ws, cells)) / wsum
+            se_p = math.sqrt(1.0 / wsum)
+            pred = cells[0]["pred_excl1_pp"]
+            p_rej = float(stats.norm.cdf((diff_p - pred) / se_p))
+            by_tier_pooled[f"T{t}"] = {
+                "diff_pp": round(diff_p, 3),
+                "se_pp": round(se_p, 3),
+                "ci95_pp": [round(diff_p - 1.96 * se_p, 3), round(diff_p + 1.96 * se_p, 3)],
+                "pred_excl1_pp": round(pred, 3),
+                "p_reject_excl1": round(p_rej, 6),
+                "n_levels": len(cells),
+            }
+
+    all_ok = [matrix[f"L{L}"][f"T{t}"] for L in range(1, 7) for t in range(1, L + 1)
+              if matrix[f"L{L}"][f"T{t}"] and matrix[f"L{L}"][f"T{t}"]["status"] == "ok"]
+    z_list = [(c["diff_pp"] - c["pred_excl1_pp"]) / c["se_pp"] for c in all_ok]
+    w_iv = [1.0 / (c["se_pp"] ** 2) for c in all_ok]
+    z_stouffer = sum(math.sqrt(w) * z for w, z in zip(w_iv, z_list)) / math.sqrt(sum(w_iv)) if all_ok else 0.0
+    p_global_rej = float(stats.norm.cdf(z_stouffer))
+
+    return {
+        "label": label,
+        "n_matches": int(r["video_id"].nunique()),
+        "matrix_6x6": matrix,
+        "by_level_iv_pooled": by_level_pooled,
+        "by_tier_iv_pooled": by_tier_pooled,
+        "global_excl1_z": round(float(z_stouffer), 3),
+        "global_excl1_p_reject": p_global_rej,
+        "n_cells_tested": len(all_ok),
+        "n_cells_rejected_005": sum(1 for c in all_ok if c["rejected_005"]),
+        "n_cells_sig_pos_005": sum(1 for c in all_ok if c["p_two_sided"] < 0.05 and c["diff_pp"] > 0),
+    }
+
+
+def main():
+    t0 = time.time()
+    gd_311 = htv.load_v311_gamedata(GH / "data" / "game_spec" / "act3autochess-v3_1_1")
+    gd_31 = htv.load_v311_gamedata(GH / "data" / "game_spec" / "act3autochess-v3_1")
+    kt_mean, copy_frac = compute_official_kt_and_shares(gd_311)
+
+    rolls = pd.read_parquet(GH / "data" / "dataset_mega_v3" / "rolls_raw_clean.parquet")
+    draws = pd.read_parquet(GH / "data" / "dataset_mega_v3" / "card_draws_clean.parquet")
+    rewards = pd.read_parquet(GH / "data" / "dataset_mega_v3" / "reward_offers_clean.parquet")
+    rolls, draws, rewards, _ = htv.split_multimatch_vods(rolls, draws, rewards)
+
+    res_all = run_6x6("ALL", rolls, gd_311, gd_31, kt_mean, copy_frac)
+    r_post = rolls[rolls["patch_era"].astype(str) == "v3_1_1_post1202"].reset_index(drop=True)
+    res_post = run_6x6("POST_1202", r_post, gd_311, gd_31, kt_mean, copy_frac)
+
+    # Attach canonical H4 T6 reward excl-1 test for L6xT6 high-power supplement
+    p_audit_path = VP / "data" / "v5_canonical_p_audit.json"
+    h4_t6_supp = {}
+    if p_audit_path.exists():
+        pa = json.loads(p_audit_path.read_text(encoding="utf-8"))
+        t6r = pa.get("t6_excl1_h4_reward", {})
+        h4_t6_supp = t6r
+
+    out = {
+        "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "method": "within-match paired |dr|=0 vs |dr|=1, cross-slot (s1!=s2), Miracle-clean Slots 0..3 at L5/L6",
+        "K_t_theory_active_ops": {f"T{t}": round(v, 2) for t, v in kt_mean.items()},
+        "pred_excl1_pp_by_tier": {f"T{t}": round(100.0 / (kt_mean[t] * (kt_mean[t] - 1.0)), 3) for t in range(1, 7)},
+        "h4_t6_reward_supplement": h4_t6_supp,
+        "all": res_all,
+        "post_1202": res_post,
+    }
+    out_p = VP / "data" / "excl1_matrix_6x6.json"
+    out_p.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[DONE] Saved upgraded {out_p} in {time.time() - t0:.1f}s")
+
+    for ek in ["all", "post_1202"]:
+        d = out[ek]
+        print(f"\n================ 6x6 Matrix: {d['label']} ({d['n_matches']} matches) | Global excl-1 Z={d['global_excl1_z']} p_rej={d['global_excl1_p_reject']:.2e} | sig_pos_005={d['n_cells_sig_pos_005']}/{d['n_cells_tested']} | rej_005={d['n_cells_rejected_005']}/{d['n_cells_tested']} ================")
+        hdr = "      " + " | ".join(f"     T{t} (pred +{100/(kt_mean[t]*(kt_mean[t]-1)):.2f})    " for t in range(1, 7))
+        print(hdr)
+        for L in range(1, 7):
+            parts = []
+            for t in range(1, 7):
+                c = d["matrix_6x6"][f"L{L}"][f"T{t}"]
+                if c is None:
+                    parts.append("            —            ")
+                elif c["status"] != "ok":
+                    parts.append(f"  lowN(M={c['n_matches']}, {c['N_same']}/{c['N_next']})  ".center(25))
+                else:
+                    flag = "**" if c["rejected_001"] else ("* " if c["rejected_005"] else "  ")
+                    parts.append(f"{c['diff_pp']:+6.2f}±{c['se_pp']:4.2f} p={c['p_reject_excl1']:.3f}{flag}".ljust(25))
+            lvp = d["by_level_iv_pooled"].get(f"L{L}", {})
+            lv_s = f" | Row: {lvp.get('diff_pp',0):+.2f}±{lvp.get('se_pp',0):.2f} (p_rej={lvp.get('p_reject_excl1',1):.4f})" if lvp else ""
+            print(f"  L{L}: " + " | ".join(parts) + lv_s)
+        print("  Pooled by Tier:", {k: f"{v['diff_pp']:+.2f}±{v['se_pp']:.2f}pp (pred +{v['pred_excl1_pp']:.2f}, p_rej={v['p_reject_excl1']:.5f})" for k, v in d["by_tier_iv_pooled"].items()})
+
+
+if __name__ == "__main__":
+    main()

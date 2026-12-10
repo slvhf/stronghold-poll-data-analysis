@@ -1,0 +1,1239 @@
+{
+  "generated_at": "2026-12-11 00:20:01",
+  "all": {
+    "label": "ALL",
+    "n10_L4_L6_5slot_unfiltered": {
+      "n_rolls_window": 10,
+      "n_sequences": 464,
+      "level_mix": {
+        "4": 138,
+        "5": 255,
+        "6": 71
+      },
+      "mean_slots_per_window": 50.0,
+      "per_active_card_prob": [
+        {
+          "x_label": "0次",
+          "obs_pct": 51.5,
+          "shuf_pct": 50.984,
+          "theory_pct": 49.651,
+          "diff_obs_vs_shuf_pp": 0.515,
+          "se_pp": 0.084,
+          "p_obs_vs_shuf": 0.0
+        },
+        {
+          "x_label": "1次",
+          "obs_pct": 31.475,
+          "shuf_pct": 32.212,
+          "theory_pct": 34.025,
+          "diff_obs_vs_shuf_pp": -0.738,
+          "se_pp": 0.131,
+          "p_obs_vs_shuf": 0.0
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 12.46,
+          "shuf_pct": 12.46,
+          "theory_pct": 12.447,
+          "diff_obs_vs_shuf_pp": -0.001,
+          "se_pp": 0.073,
+          "p_obs_vs_shuf": 0.99
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 3.575,
+          "shuf_pct": 3.401,
+          "theory_pct": 3.16,
+          "diff_obs_vs_shuf_pp": 0.174,
+          "se_pp": 0.044,
+          "p_obs_vs_shuf": 0.0001
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 0.808,
+          "shuf_pct": 0.771,
+          "theory_pct": 0.609,
+          "diff_obs_vs_shuf_pp": 0.036,
+          "se_pp": 0.021,
+          "p_obs_vs_shuf": 0.0906
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 0.184,
+          "shuf_pct": 0.17,
+          "theory_pct": 0.108,
+          "diff_obs_vs_shuf_pp": 0.013,
+          "se_pp": 0.011,
+          "p_obs_vs_shuf": 0.2366
+        }
+      ],
+      "max_card_exact_prob": [
+        {
+          "x_label": "1次",
+          "obs_pct": 0.0,
+          "shuf_pct": 0.0,
+          "theory_pct": 0.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 1.0
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 2.503,
+          "shuf_pct": 2.881,
+          "theory_pct": 4.258,
+          "diff_obs_vs_shuf_pp": -0.378,
+          "se_pp": 0.274,
+          "p_obs_vs_shuf": 0.1681
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 46.251,
+          "shuf_pct": 48.069,
+          "theory_pct": 55.865,
+          "diff_obs_vs_shuf_pp": -1.818,
+          "se_pp": 1.051,
+          "p_obs_vs_shuf": 0.0845
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 39.296,
+          "shuf_pct": 37.989,
+          "theory_pct": 32.785,
+          "diff_obs_vs_shuf_pp": 1.307,
+          "se_pp": 0.995,
+          "p_obs_vs_shuf": 0.1896
+        },
+        {
+          "x_label": "5次",
+          "obs_pct": 9.678,
+          "shuf_pct": 9.282,
+          "theory_pct": 6.145,
+          "diff_obs_vs_shuf_pp": 0.396,
+          "se_pp": 0.646,
+          "p_obs_vs_shuf": 0.5404
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 2.271,
+          "shuf_pct": 1.778,
+          "theory_pct": 0.947,
+          "diff_obs_vs_shuf_pp": 0.493,
+          "se_pp": 0.32,
+          "p_obs_vs_shuf": 0.1245
+        }
+      ],
+      "max_card_tail_prob": [
+        {
+          "x_label": "≥2次",
+          "obs_pct": 100.0,
+          "shuf_pct": 100.0,
+          "theory_pct": 100.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 0.814
+        },
+        {
+          "x_label": "≥3次",
+          "obs_pct": 97.497,
+          "shuf_pct": 97.119,
+          "theory_pct": 95.742,
+          "diff_obs_vs_shuf_pp": 0.378,
+          "se_pp": 0.274,
+          "p_obs_vs_shuf": 0.1681
+        },
+        {
+          "x_label": "≥4次",
+          "obs_pct": 51.245,
+          "shuf_pct": 49.05,
+          "theory_pct": 39.877,
+          "diff_obs_vs_shuf_pp": 2.196,
+          "se_pp": 1.055,
+          "p_obs_vs_shuf": 0.038
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 11.949,
+          "shuf_pct": 11.06,
+          "theory_pct": 7.092,
+          "diff_obs_vs_shuf_pp": 0.889,
+          "se_pp": 0.717,
+          "p_obs_vs_shuf": 0.2154
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 2.271,
+          "shuf_pct": 1.778,
+          "theory_pct": 0.947,
+          "diff_obs_vs_shuf_pp": 0.493,
+          "se_pp": 0.32,
+          "p_obs_vs_shuf": 0.1245
+        }
+      ]
+    },
+    "n10_L4_L6_5slot_filtered": {
+      "n_rolls_window": 10,
+      "n_sequences": 452,
+      "level_mix": {
+        "4": 131,
+        "5": 251,
+        "6": 70
+      },
+      "mean_slots_per_window": 50.0,
+      "per_active_card_prob": [
+        {
+          "x_label": "0次",
+          "obs_pct": 50.986,
+          "shuf_pct": 50.735,
+          "theory_pct": 49.729,
+          "diff_obs_vs_shuf_pp": 0.25,
+          "se_pp": 0.079,
+          "p_obs_vs_shuf": 0.0016
+        },
+        {
+          "x_label": "1次",
+          "obs_pct": 32.233,
+          "shuf_pct": 32.625,
+          "theory_pct": 33.999,
+          "diff_obs_vs_shuf_pp": -0.392,
+          "se_pp": 0.125,
+          "p_obs_vs_shuf": 0.0018
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 12.476,
+          "shuf_pct": 12.426,
+          "theory_pct": 12.413,
+          "diff_obs_vs_shuf_pp": 0.05,
+          "se_pp": 0.074,
+          "p_obs_vs_shuf": 0.5051
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 3.427,
+          "shuf_pct": 3.348,
+          "theory_pct": 3.146,
+          "diff_obs_vs_shuf_pp": 0.078,
+          "se_pp": 0.043,
+          "p_obs_vs_shuf": 0.0715
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 0.733,
+          "shuf_pct": 0.72,
+          "theory_pct": 0.605,
+          "diff_obs_vs_shuf_pp": 0.013,
+          "se_pp": 0.021,
+          "p_obs_vs_shuf": 0.5548
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 0.146,
+          "shuf_pct": 0.145,
+          "theory_pct": 0.107,
+          "diff_obs_vs_shuf_pp": 0.001,
+          "se_pp": 0.01,
+          "p_obs_vs_shuf": 0.9048
+        }
+      ],
+      "max_card_exact_prob": [
+        {
+          "x_label": "1次",
+          "obs_pct": 0.0,
+          "shuf_pct": 0.0,
+          "theory_pct": 0.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 1.0
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 2.862,
+          "shuf_pct": 3.009,
+          "theory_pct": 4.29,
+          "diff_obs_vs_shuf_pp": -0.146,
+          "se_pp": 0.292,
+          "p_obs_vs_shuf": 0.6165
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 50.075,
+          "shuf_pct": 50.323,
+          "theory_pct": 55.941,
+          "diff_obs_vs_shuf_pp": -0.248,
+          "se_pp": 1.079,
+          "p_obs_vs_shuf": 0.8183
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 37.267,
+          "shuf_pct": 37.08,
+          "theory_pct": 32.712,
+          "diff_obs_vs_shuf_pp": 0.188,
+          "se_pp": 1.007,
+          "p_obs_vs_shuf": 0.8521
+        },
+        {
+          "x_label": "5次",
+          "obs_pct": 8.31,
+          "shuf_pct": 8.075,
+          "theory_pct": 6.117,
+          "diff_obs_vs_shuf_pp": 0.235,
+          "se_pp": 0.605,
+          "p_obs_vs_shuf": 0.6974
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 1.485,
+          "shuf_pct": 1.513,
+          "theory_pct": 0.94,
+          "diff_obs_vs_shuf_pp": -0.029,
+          "se_pp": 0.258,
+          "p_obs_vs_shuf": 0.9117
+        }
+      ],
+      "max_card_tail_prob": [
+        {
+          "x_label": "≥2次",
+          "obs_pct": 100.0,
+          "shuf_pct": 100.0,
+          "theory_pct": 100.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 0.123
+        },
+        {
+          "x_label": "≥3次",
+          "obs_pct": 97.138,
+          "shuf_pct": 96.991,
+          "theory_pct": 95.71,
+          "diff_obs_vs_shuf_pp": 0.146,
+          "se_pp": 0.292,
+          "p_obs_vs_shuf": 0.6165
+        },
+        {
+          "x_label": "≥4次",
+          "obs_pct": 47.063,
+          "shuf_pct": 46.668,
+          "theory_pct": 39.769,
+          "diff_obs_vs_shuf_pp": 0.394,
+          "se_pp": 1.084,
+          "p_obs_vs_shuf": 0.716
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 9.795,
+          "shuf_pct": 9.588,
+          "theory_pct": 7.057,
+          "diff_obs_vs_shuf_pp": 0.207,
+          "se_pp": 0.659,
+          "p_obs_vs_shuf": 0.7541
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 1.485,
+          "shuf_pct": 1.513,
+          "theory_pct": 0.94,
+          "diff_obs_vs_shuf_pp": -0.029,
+          "se_pp": 0.258,
+          "p_obs_vs_shuf": 0.9117
+        }
+      ]
+    },
+    "n20_L4_L6_5slot_unfiltered": {
+      "n_rolls_window": 20,
+      "n_sequences": 141,
+      "level_mix": {
+        "4": 43,
+        "5": 82,
+        "6": 16
+      },
+      "mean_slots_per_window": 100.0,
+      "per_active_card_prob": [
+        {
+          "x_label": "0次",
+          "obs_pct": 27.86,
+          "shuf_pct": 27.224,
+          "theory_pct": 25.352,
+          "diff_obs_vs_shuf_pp": 0.637,
+          "se_pp": 0.227,
+          "p_obs_vs_shuf": 0.0058
+        },
+        {
+          "x_label": "1次",
+          "obs_pct": 31.244,
+          "shuf_pct": 31.794,
+          "theory_pct": 32.992,
+          "diff_obs_vs_shuf_pp": -0.549,
+          "se_pp": 0.317,
+          "p_obs_vs_shuf": 0.0856
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 21.566,
+          "shuf_pct": 21.982,
+          "theory_pct": 23.345,
+          "diff_obs_vs_shuf_pp": -0.416,
+          "se_pp": 0.215,
+          "p_obs_vs_shuf": 0.0551
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 11.759,
+          "shuf_pct": 11.532,
+          "theory_pct": 11.7,
+          "diff_obs_vs_shuf_pp": 0.227,
+          "se_pp": 0.159,
+          "p_obs_vs_shuf": 0.1563
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 4.923,
+          "shuf_pct": 5.011,
+          "theory_pct": 4.622,
+          "diff_obs_vs_shuf_pp": -0.088,
+          "se_pp": 0.106,
+          "p_obs_vs_shuf": 0.4085
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 2.648,
+          "shuf_pct": 2.465,
+          "theory_pct": 1.989,
+          "diff_obs_vs_shuf_pp": 0.182,
+          "se_pp": 0.075,
+          "p_obs_vs_shuf": 0.0158
+        }
+      ],
+      "max_card_exact_prob": [
+        {
+          "x_label": "1次",
+          "obs_pct": 0.0,
+          "shuf_pct": 0.0,
+          "theory_pct": 0.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 1.0
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 0.0,
+          "shuf_pct": 0.0,
+          "theory_pct": 0.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 1.0
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 0.821,
+          "shuf_pct": 0.333,
+          "theory_pct": 0.447,
+          "diff_obs_vs_shuf_pp": 0.488,
+          "se_pp": 0.379,
+          "p_obs_vs_shuf": 0.2005
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 16.124,
+          "shuf_pct": 16.695,
+          "theory_pct": 23.777,
+          "diff_obs_vs_shuf_pp": -0.571,
+          "se_pp": 1.388,
+          "p_obs_vs_shuf": 0.6814
+        },
+        {
+          "x_label": "5次",
+          "obs_pct": 41.124,
+          "shuf_pct": 44.61,
+          "theory_pct": 46.449,
+          "diff_obs_vs_shuf_pp": -3.486,
+          "se_pp": 1.942,
+          "p_obs_vs_shuf": 0.0748
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 41.931,
+          "shuf_pct": 38.362,
+          "theory_pct": 29.327,
+          "diff_obs_vs_shuf_pp": 3.569,
+          "se_pp": 1.89,
+          "p_obs_vs_shuf": 0.061
+        }
+      ],
+      "max_card_tail_prob": [
+        {
+          "x_label": "≥2次",
+          "obs_pct": 100.0,
+          "shuf_pct": 100.0,
+          "theory_pct": 100.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 1.0
+        },
+        {
+          "x_label": "≥3次",
+          "obs_pct": 100.0,
+          "shuf_pct": 100.0,
+          "theory_pct": 100.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 1.0
+        },
+        {
+          "x_label": "≥4次",
+          "obs_pct": 99.179,
+          "shuf_pct": 99.667,
+          "theory_pct": 99.553,
+          "diff_obs_vs_shuf_pp": -0.488,
+          "se_pp": 0.379,
+          "p_obs_vs_shuf": 0.2005
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 83.055,
+          "shuf_pct": 82.972,
+          "theory_pct": 75.777,
+          "diff_obs_vs_shuf_pp": 0.083,
+          "se_pp": 1.356,
+          "p_obs_vs_shuf": 0.9511
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 41.931,
+          "shuf_pct": 38.362,
+          "theory_pct": 29.327,
+          "diff_obs_vs_shuf_pp": 3.569,
+          "se_pp": 1.89,
+          "p_obs_vs_shuf": 0.061
+        }
+      ]
+    },
+    "n10_single_true_round_L4_L6": {
+      "n_sequences": 29,
+      "level_mix": {
+        "4": 2,
+        "5": 14,
+        "6": 13
+      },
+      "per_active_card_prob": [
+        {
+          "x_label": "0次",
+          "obs_pct": 54.871,
+          "shuf_pct": 54.926,
+          "theory_pct": 53.431,
+          "diff_obs_vs_shuf_pp": -0.055,
+          "p_obs_vs_shuf": 0.8254
+        },
+        {
+          "x_label": "1次",
+          "obs_pct": 30.271,
+          "shuf_pct": 30.375,
+          "theory_pct": 32.505,
+          "diff_obs_vs_shuf_pp": -0.104,
+          "p_obs_vs_shuf": 0.7962
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 11.309,
+          "shuf_pct": 11.103,
+          "theory_pct": 10.9,
+          "diff_obs_vs_shuf_pp": 0.205,
+          "p_obs_vs_shuf": 0.4829
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 2.842,
+          "shuf_pct": 2.798,
+          "theory_pct": 2.615,
+          "diff_obs_vs_shuf_pp": 0.043,
+          "p_obs_vs_shuf": 0.821
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 0.605,
+          "shuf_pct": 0.635,
+          "theory_pct": 0.473,
+          "diff_obs_vs_shuf_pp": -0.03,
+          "p_obs_vs_shuf": 0.7208
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 0.103,
+          "shuf_pct": 0.162,
+          "theory_pct": 0.075,
+          "diff_obs_vs_shuf_pp": -0.06,
+          "p_obs_vs_shuf": 0.2266
+        }
+      ],
+      "max_card_exact_prob": [
+        {
+          "x_label": "1次",
+          "obs_pct": 0.0,
+          "shuf_pct": 0.0,
+          "theory_pct": 0.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "p_obs_vs_shuf": 1.0
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 4.659,
+          "shuf_pct": 4.23,
+          "theory_pct": 5.588,
+          "diff_obs_vs_shuf_pp": 0.429,
+          "p_obs_vs_shuf": 0.8576
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 54.645,
+          "shuf_pct": 52.414,
+          "theory_pct": 59.11,
+          "diff_obs_vs_shuf_pp": 2.232,
+          "p_obs_vs_shuf": 0.6563
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 33.604,
+          "shuf_pct": 33.517,
+          "theory_pct": 29.79,
+          "diff_obs_vs_shuf_pp": 0.086,
+          "p_obs_vs_shuf": 0.9841
+        },
+        {
+          "x_label": "5次",
+          "obs_pct": 6.25,
+          "shuf_pct": 8.092,
+          "theory_pct": 4.92,
+          "diff_obs_vs_shuf_pp": -1.842,
+          "p_obs_vs_shuf": 0.4013
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 0.842,
+          "shuf_pct": 1.747,
+          "theory_pct": 0.592,
+          "diff_obs_vs_shuf_pp": -0.905,
+          "p_obs_vs_shuf": 0.3934
+        }
+      ]
+    }
+  },
+  "post_1202": {
+    "label": "POST_1202",
+    "n10_L4_L6_5slot_unfiltered": {
+      "n_rolls_window": 10,
+      "n_sequences": 155,
+      "level_mix": {
+        "4": 49,
+        "5": 78,
+        "6": 28
+      },
+      "mean_slots_per_window": 50.0,
+      "per_active_card_prob": [
+        {
+          "x_label": "0次",
+          "obs_pct": 51.225,
+          "shuf_pct": 50.218,
+          "theory_pct": 49.66,
+          "diff_obs_vs_shuf_pp": 1.007,
+          "se_pp": 0.141,
+          "p_obs_vs_shuf": 0.0
+        },
+        {
+          "x_label": "1次",
+          "obs_pct": 31.875,
+          "shuf_pct": 33.329,
+          "theory_pct": 33.993,
+          "diff_obs_vs_shuf_pp": -1.454,
+          "se_pp": 0.216,
+          "p_obs_vs_shuf": 0.0
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 12.41,
+          "shuf_pct": 12.366,
+          "theory_pct": 12.455,
+          "diff_obs_vs_shuf_pp": 0.043,
+          "se_pp": 0.114,
+          "p_obs_vs_shuf": 0.7058
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 3.539,
+          "shuf_pct": 3.251,
+          "theory_pct": 3.171,
+          "diff_obs_vs_shuf_pp": 0.288,
+          "se_pp": 0.073,
+          "p_obs_vs_shuf": 0.0001
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 0.77,
+          "shuf_pct": 0.685,
+          "theory_pct": 0.612,
+          "diff_obs_vs_shuf_pp": 0.085,
+          "se_pp": 0.035,
+          "p_obs_vs_shuf": 0.0154
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 0.181,
+          "shuf_pct": 0.151,
+          "theory_pct": 0.109,
+          "diff_obs_vs_shuf_pp": 0.03,
+          "se_pp": 0.018,
+          "p_obs_vs_shuf": 0.0964
+        }
+      ],
+      "max_card_exact_prob": [
+        {
+          "x_label": "1次",
+          "obs_pct": 0.0,
+          "shuf_pct": 0.0,
+          "theory_pct": 0.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 1.0
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 2.778,
+          "shuf_pct": 3.6,
+          "theory_pct": 4.261,
+          "diff_obs_vs_shuf_pp": -0.822,
+          "se_pp": 0.435,
+          "p_obs_vs_shuf": 0.0606
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 47.978,
+          "shuf_pct": 50.91,
+          "theory_pct": 55.763,
+          "diff_obs_vs_shuf_pp": -2.932,
+          "se_pp": 1.741,
+          "p_obs_vs_shuf": 0.0941
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 37.119,
+          "shuf_pct": 35.561,
+          "theory_pct": 32.819,
+          "diff_obs_vs_shuf_pp": 1.558,
+          "se_pp": 1.625,
+          "p_obs_vs_shuf": 0.3393
+        },
+        {
+          "x_label": "5次",
+          "obs_pct": 10.074,
+          "shuf_pct": 8.181,
+          "theory_pct": 6.194,
+          "diff_obs_vs_shuf_pp": 1.894,
+          "se_pp": 1.079,
+          "p_obs_vs_shuf": 0.0812
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 2.051,
+          "shuf_pct": 1.748,
+          "theory_pct": 0.962,
+          "diff_obs_vs_shuf_pp": 0.303,
+          "se_pp": 0.467,
+          "p_obs_vs_shuf": 0.5178
+        }
+      ],
+      "max_card_tail_prob": [
+        {
+          "x_label": "≥2次",
+          "obs_pct": 100.0,
+          "shuf_pct": 100.0,
+          "theory_pct": 100.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 0.3674
+        },
+        {
+          "x_label": "≥3次",
+          "obs_pct": 97.222,
+          "shuf_pct": 96.4,
+          "theory_pct": 95.739,
+          "diff_obs_vs_shuf_pp": 0.822,
+          "se_pp": 0.435,
+          "p_obs_vs_shuf": 0.0606
+        },
+        {
+          "x_label": "≥4次",
+          "obs_pct": 49.244,
+          "shuf_pct": 45.49,
+          "theory_pct": 39.976,
+          "diff_obs_vs_shuf_pp": 3.754,
+          "se_pp": 1.73,
+          "p_obs_vs_shuf": 0.0316
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 12.125,
+          "shuf_pct": 9.929,
+          "theory_pct": 7.157,
+          "diff_obs_vs_shuf_pp": 2.196,
+          "se_pp": 1.219,
+          "p_obs_vs_shuf": 0.0736
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 2.051,
+          "shuf_pct": 1.748,
+          "theory_pct": 0.962,
+          "diff_obs_vs_shuf_pp": 0.303,
+          "se_pp": 0.467,
+          "p_obs_vs_shuf": 0.5178
+        }
+      ]
+    },
+    "n10_L4_L6_5slot_filtered": {
+      "n_rolls_window": 10,
+      "n_sequences": 154,
+      "level_mix": {
+        "4": 48,
+        "5": 78,
+        "6": 28
+      },
+      "mean_slots_per_window": 50.0,
+      "per_active_card_prob": [
+        {
+          "x_label": "0次",
+          "obs_pct": 50.777,
+          "shuf_pct": 49.992,
+          "theory_pct": 49.706,
+          "diff_obs_vs_shuf_pp": 0.785,
+          "se_pp": 0.127,
+          "p_obs_vs_shuf": 0.0
+        },
+        {
+          "x_label": "1次",
+          "obs_pct": 32.518,
+          "shuf_pct": 33.685,
+          "theory_pct": 33.977,
+          "diff_obs_vs_shuf_pp": -1.167,
+          "se_pp": 0.197,
+          "p_obs_vs_shuf": 0.0
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 12.441,
+          "shuf_pct": 12.356,
+          "theory_pct": 12.435,
+          "diff_obs_vs_shuf_pp": 0.084,
+          "se_pp": 0.112,
+          "p_obs_vs_shuf": 0.4517
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 3.399,
+          "shuf_pct": 3.178,
+          "theory_pct": 3.163,
+          "diff_obs_vs_shuf_pp": 0.221,
+          "se_pp": 0.072,
+          "p_obs_vs_shuf": 0.0026
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 0.712,
+          "shuf_pct": 0.653,
+          "theory_pct": 0.61,
+          "diff_obs_vs_shuf_pp": 0.058,
+          "se_pp": 0.033,
+          "p_obs_vs_shuf": 0.077
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 0.153,
+          "shuf_pct": 0.135,
+          "theory_pct": 0.109,
+          "diff_obs_vs_shuf_pp": 0.018,
+          "se_pp": 0.017,
+          "p_obs_vs_shuf": 0.2778
+        }
+      ],
+      "max_card_exact_prob": [
+        {
+          "x_label": "1次",
+          "obs_pct": 0.0,
+          "shuf_pct": 0.0,
+          "theory_pct": 0.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 1.0
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 3.076,
+          "shuf_pct": 3.864,
+          "theory_pct": 4.28,
+          "diff_obs_vs_shuf_pp": -0.788,
+          "se_pp": 0.522,
+          "p_obs_vs_shuf": 0.1333
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 50.617,
+          "shuf_pct": 52.24,
+          "theory_pct": 55.808,
+          "diff_obs_vs_shuf_pp": -1.623,
+          "se_pp": 1.732,
+          "p_obs_vs_shuf": 0.3502
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 35.944,
+          "shuf_pct": 34.883,
+          "theory_pct": 32.776,
+          "diff_obs_vs_shuf_pp": 1.061,
+          "se_pp": 1.576,
+          "p_obs_vs_shuf": 0.5017
+        },
+        {
+          "x_label": "5次",
+          "obs_pct": 8.704,
+          "shuf_pct": 7.526,
+          "theory_pct": 6.178,
+          "diff_obs_vs_shuf_pp": 1.178,
+          "se_pp": 0.987,
+          "p_obs_vs_shuf": 0.2346
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 1.659,
+          "shuf_pct": 1.487,
+          "theory_pct": 0.958,
+          "diff_obs_vs_shuf_pp": 0.172,
+          "se_pp": 0.463,
+          "p_obs_vs_shuf": 0.7109
+        }
+      ],
+      "max_card_tail_prob": [
+        {
+          "x_label": "≥2次",
+          "obs_pct": 100.0,
+          "shuf_pct": 100.0,
+          "theory_pct": 100.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 0.467
+        },
+        {
+          "x_label": "≥3次",
+          "obs_pct": 96.924,
+          "shuf_pct": 96.136,
+          "theory_pct": 95.72,
+          "diff_obs_vs_shuf_pp": 0.788,
+          "se_pp": 0.522,
+          "p_obs_vs_shuf": 0.1333
+        },
+        {
+          "x_label": "≥4次",
+          "obs_pct": 46.307,
+          "shuf_pct": 43.896,
+          "theory_pct": 39.912,
+          "diff_obs_vs_shuf_pp": 2.411,
+          "se_pp": 1.671,
+          "p_obs_vs_shuf": 0.1511
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 10.363,
+          "shuf_pct": 9.013,
+          "theory_pct": 7.136,
+          "diff_obs_vs_shuf_pp": 1.35,
+          "se_pp": 1.151,
+          "p_obs_vs_shuf": 0.2426
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 1.659,
+          "shuf_pct": 1.487,
+          "theory_pct": 0.958,
+          "diff_obs_vs_shuf_pp": 0.172,
+          "se_pp": 0.463,
+          "p_obs_vs_shuf": 0.7109
+        }
+      ]
+    },
+    "n20_L4_L6_5slot_unfiltered": {
+      "n_rolls_window": 20,
+      "n_sequences": 55,
+      "level_mix": {
+        "4": 17,
+        "5": 30,
+        "6": 8
+      },
+      "mean_slots_per_window": 100.0,
+      "per_active_card_prob": [
+        {
+          "x_label": "0次",
+          "obs_pct": 26.502,
+          "shuf_pct": 25.573,
+          "theory_pct": 25.564,
+          "diff_obs_vs_shuf_pp": 0.929,
+          "se_pp": 0.397,
+          "p_obs_vs_shuf": 0.0231
+        },
+        {
+          "x_label": "1次",
+          "obs_pct": 32.54,
+          "shuf_pct": 33.71,
+          "theory_pct": 32.971,
+          "diff_obs_vs_shuf_pp": -1.17,
+          "se_pp": 0.532,
+          "p_obs_vs_shuf": 0.0323
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 22.39,
+          "shuf_pct": 22.575,
+          "theory_pct": 23.253,
+          "diff_obs_vs_shuf_pp": -0.185,
+          "se_pp": 0.366,
+          "p_obs_vs_shuf": 0.615
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 11.554,
+          "shuf_pct": 11.363,
+          "theory_pct": 11.639,
+          "diff_obs_vs_shuf_pp": 0.191,
+          "se_pp": 0.271,
+          "p_obs_vs_shuf": 0.4834
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 4.8,
+          "shuf_pct": 4.597,
+          "theory_pct": 4.595,
+          "diff_obs_vs_shuf_pp": 0.204,
+          "se_pp": 0.152,
+          "p_obs_vs_shuf": 0.1858
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 2.214,
+          "shuf_pct": 2.197,
+          "theory_pct": 1.978,
+          "diff_obs_vs_shuf_pp": 0.016,
+          "se_pp": 0.106,
+          "p_obs_vs_shuf": 0.8783
+        }
+      ],
+      "max_card_exact_prob": [
+        {
+          "x_label": "1次",
+          "obs_pct": 0.0,
+          "shuf_pct": 0.0,
+          "theory_pct": 0.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 1.0
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 0.0,
+          "shuf_pct": 0.0,
+          "theory_pct": 0.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 1.0
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 1.271,
+          "shuf_pct": 0.636,
+          "theory_pct": 0.482,
+          "diff_obs_vs_shuf_pp": 0.635,
+          "se_pp": 0.714,
+          "p_obs_vs_shuf": 0.3778
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 22.97,
+          "shuf_pct": 19.527,
+          "theory_pct": 23.968,
+          "diff_obs_vs_shuf_pp": 3.442,
+          "se_pp": 2.166,
+          "p_obs_vs_shuf": 0.1178
+        },
+        {
+          "x_label": "5次",
+          "obs_pct": 38.712,
+          "shuf_pct": 42.964,
+          "theory_pct": 46.364,
+          "diff_obs_vs_shuf_pp": -4.251,
+          "se_pp": 2.713,
+          "p_obs_vs_shuf": 0.1229
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 37.047,
+          "shuf_pct": 36.873,
+          "theory_pct": 29.186,
+          "diff_obs_vs_shuf_pp": 0.174,
+          "se_pp": 2.763,
+          "p_obs_vs_shuf": 0.95
+        }
+      ],
+      "max_card_tail_prob": [
+        {
+          "x_label": "≥2次",
+          "obs_pct": 100.0,
+          "shuf_pct": 100.0,
+          "theory_pct": 100.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 0.2606
+        },
+        {
+          "x_label": "≥3次",
+          "obs_pct": 100.0,
+          "shuf_pct": 100.0,
+          "theory_pct": 100.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "se_pp": 0.0,
+          "p_obs_vs_shuf": 0.2606
+        },
+        {
+          "x_label": "≥4次",
+          "obs_pct": 98.729,
+          "shuf_pct": 99.364,
+          "theory_pct": 99.518,
+          "diff_obs_vs_shuf_pp": -0.635,
+          "se_pp": 0.714,
+          "p_obs_vs_shuf": 0.3778
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 75.759,
+          "shuf_pct": 79.836,
+          "theory_pct": 75.55,
+          "diff_obs_vs_shuf_pp": -4.077,
+          "se_pp": 2.042,
+          "p_obs_vs_shuf": 0.0509
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 37.047,
+          "shuf_pct": 36.873,
+          "theory_pct": 29.186,
+          "diff_obs_vs_shuf_pp": 0.174,
+          "se_pp": 2.763,
+          "p_obs_vs_shuf": 0.95
+        }
+      ]
+    },
+    "n10_single_true_round_L4_L6": {
+      "n_sequences": 18,
+      "level_mix": {
+        "4": 1,
+        "5": 8,
+        "6": 9
+      },
+      "per_active_card_prob": [
+        {
+          "x_label": "0次",
+          "obs_pct": 55.304,
+          "shuf_pct": 55.249,
+          "theory_pct": 53.879,
+          "diff_obs_vs_shuf_pp": 0.055,
+          "p_obs_vs_shuf": 0.853
+        },
+        {
+          "x_label": "1次",
+          "obs_pct": 29.935,
+          "shuf_pct": 30.142,
+          "theory_pct": 32.31,
+          "diff_obs_vs_shuf_pp": -0.206,
+          "p_obs_vs_shuf": 0.6967
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 11.467,
+          "shuf_pct": 11.156,
+          "theory_pct": 10.726,
+          "diff_obs_vs_shuf_pp": 0.311,
+          "p_obs_vs_shuf": 0.4126
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 2.607,
+          "shuf_pct": 2.819,
+          "theory_pct": 2.553,
+          "diff_obs_vs_shuf_pp": -0.213,
+          "p_obs_vs_shuf": 0.2821
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 0.575,
+          "shuf_pct": 0.527,
+          "theory_pct": 0.459,
+          "diff_obs_vs_shuf_pp": 0.048,
+          "p_obs_vs_shuf": 0.6309
+        },
+        {
+          "x_label": "≥5次",
+          "obs_pct": 0.112,
+          "shuf_pct": 0.107,
+          "theory_pct": 0.072,
+          "diff_obs_vs_shuf_pp": 0.005,
+          "p_obs_vs_shuf": 0.9076
+        }
+      ],
+      "max_card_exact_prob": [
+        {
+          "x_label": "1次",
+          "obs_pct": 0.0,
+          "shuf_pct": 0.0,
+          "theory_pct": 0.0,
+          "diff_obs_vs_shuf_pp": 0.0,
+          "p_obs_vs_shuf": 1.0
+        },
+        {
+          "x_label": "2次",
+          "obs_pct": 2.646,
+          "shuf_pct": 2.926,
+          "theory_pct": 5.793,
+          "diff_obs_vs_shuf_pp": -0.28,
+          "p_obs_vs_shuf": 0.8744
+        },
+        {
+          "x_label": "3次",
+          "obs_pct": 59.097,
+          "shuf_pct": 58.296,
+          "theory_pct": 59.407,
+          "diff_obs_vs_shuf_pp": 0.801,
+          "p_obs_vs_shuf": 0.8843
+        },
+        {
+          "x_label": "4次",
+          "obs_pct": 30.224,
+          "shuf_pct": 31.0,
+          "theory_pct": 29.401,
+          "diff_obs_vs_shuf_pp": -0.776,
+          "p_obs_vs_shuf": 0.8913
+        },
+        {
+          "x_label": "5次",
+          "obs_pct": 7.262,
+          "shuf_pct": 7.37,
+          "theory_pct": 4.829,
+          "diff_obs_vs_shuf_pp": -0.108,
+          "p_obs_vs_shuf": 0.9699
+        },
+        {
+          "x_label": "≥6次",
+          "obs_pct": 0.772,
+          "shuf_pct": 0.407,
+          "theory_pct": 0.57,
+          "diff_obs_vs_shuf_pp": 0.364,
+          "p_obs_vs_shuf": 0.4727
+        }
+      ]
+    }
+  }
+}

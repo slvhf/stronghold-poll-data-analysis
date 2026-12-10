@@ -2335,7 +2335,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--archive-videos-dir",
         default="",
-        help="Optional cold-archive directory (e.g. F:\\arknights_shop_vod_archive): moves finished temp videos here (<accepted|rejected>/<480p|720p>/) instead of deleting",
+        help="Optional cold-archive directory (e.g. archive): moves finished temp videos here (<accepted|rejected>/<480p|720p>/) instead of deleting",
     )
     p.add_argument("--fps", type=float, default=3.5, help="Sampling FPS passed to extract_shop_rolls.py")
     p.add_argument("--extract-threads", type=int, default=2, help="Decoder/worker threads passed as --threads to extract_shop_rolls.py")
