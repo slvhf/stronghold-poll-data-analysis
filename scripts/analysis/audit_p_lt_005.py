@@ -1119,9 +1119,14 @@ def run_378fb93_residual_diagnostics(ctx: dict[str, Any], gd: dict[str, Any], th
             "obs_mean": float(oa.mean()),
             "null_mean": float(na.mean()),
             "diff_mean": float((oa - na).mean()),
-            "p_paired": float(stats.ttest_rel(oa, na)[1]),
-            "p_match_clustered": p_blk_mc,
+            "p_paired": None if drop_same_pos else float(stats.ttest_rel(oa, na)[1]),
+            "p_match_clustered": None if drop_same_pos else p_blk_mc,
         }
+        if drop_same_pos:
+            out["descriptive_only_note"] = (
+                "Order-dependent within-round same-slot duplicate removal applied prior to slot-level permutation "
+                "without re-applying slot removal during permutation; diff_mean is a descriptive sensitivity diagnostic only (p omitted)."
+            )
         if len(adj_o) >= 3:
             G_a, se_a, p_a_mc = _match_cluster_t(adj_o, adj_n, adj_vids)
             out["adjacent_dr1_pairs"] = {
@@ -1485,7 +1490,7 @@ def build_p_audit_summary(
                 "post_378fb93": rc_post["h3_multi_round_dispersion_378fb93"]["default_378fb93_true_round"],
                 "post_clean_span_drop_frozen": rc_post["h3_multi_round_dispersion_378fb93"]["clean_span_le2400s_and_drop_frozen"],
                 "pure_random_4p_mc": rc_all["h3_multi_round_dispersion_378fb93"].get("pure_random_4p_mc_no_personal_pack"),
-                "root_cause": "Sensitivity diagnostics dropping span >2,400s blocks and suspected frozen slots shrink excess dispersion to non-significance (51 ALL / 19 Post blocks); adjacent rounds (|dr|=1) show no detected excess whereas |dr|>=3 shows excess (no formal difference-of-p test performed).",
+                "root_cause": "Descriptive sensitivity diagnostics restricting span <=2,400s and dropping order-dependent within-round same-slot duplicates shrink excess dispersion to +0.0291 (51 ALL blocks) / +0.0409 (19 Post blocks) while altering the sample (p omitted on drop_same_pos branches because slot-level permutation does not re-apply order-dependent removal); adjacent rounds (|dr|=1) show no detected excess whereas |dr|>=3 shows excess (no formal difference-of-p test performed).",
             },
             "h1_within_level_vs_within_round": {
                 "within_level_pooled_1_3_all": compact_stat(b_all["hypotheses"]["h1_card_wave"]["within_level"]["pooled_lag_1_3"]),
@@ -1579,7 +1584,7 @@ def main() -> None:
             print(f"    {tk}: N1={v['N_same_rnd']:5d} N2={v['N_diff_rnd']:5d} | diff={v['diff_pp']:+.3f}pp CI={v['ci95_pp']} | pred1=+{v['predicted_excl1_op_pp']:.3f}pp p_rej1={v['p_reject_excl1_op']:.5f}")
         rc = out["root_cause_diagnostics"][ek]
         hd = rc["h3_multi_round_dispersion_378fb93"]
-        print(f"  H3 Disp 378fb93: orig={hd['default_378fb93_true_round']['obs_mean']:.4f} vs {hd['default_378fb93_true_round']['null_mean']:.4f} (p={hd['default_378fb93_true_round']['p_paired']:.4f}, n={hd['default_378fb93_true_round']['n_blocks']}) -> clean+drop_frz={hd['clean_span_le2400s_and_drop_frozen']['obs_mean']:.4f} vs {hd['clean_span_le2400s_and_drop_frozen']['null_mean']:.4f} (p={hd['clean_span_le2400s_and_drop_frozen']['p_paired']:.4f}, n={hd['clean_span_le2400s_and_drop_frozen']['n_blocks']})")
+        print(f"  H3 Disp 378fb93: orig={hd['default_378fb93_true_round']['obs_mean']:.4f} vs {hd['default_378fb93_true_round']['null_mean']:.4f} (p={hd['default_378fb93_true_round']['p_paired']:.4f}, n={hd['default_378fb93_true_round']['n_blocks']}) -> clean+drop_frz={hd['clean_span_le2400s_and_drop_frozen']['obs_mean']:.4f} vs {hd['clean_span_le2400s_and_drop_frozen']['null_mean']:.4f} (desc_only, n={hd['clean_span_le2400s_and_drop_frozen']['n_blocks']})")
         if "adjacent_dr1_pairs" in hd["clean_single_match_span_le2400s"]:
             a1 = hd["clean_single_match_span_le2400s"]["adjacent_dr1_pairs"]
             f3 = hd["clean_single_match_span_le2400s"]["far_dr_ge3_pairs"]

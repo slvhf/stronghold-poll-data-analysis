@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-11 03:32:08",
-  "elapsed_sec": 12.54,
+  "generated_at": "2026-12-11 04:14:14",
+  "elapsed_sec": 16.43,
   "canonical_repo": "slvhf/stronghold-poll-data-analysis",
-  "canonical_commit": "7f14a8d",
+  "canonical_commit": "62e14df",
   "canonical_data_baseline": "378fb93",
   "all": {
     "era": "all",
@@ -3189,7 +3189,7 @@
     }
   },
   "p_audit_summary": {
-    "canonical_commit": "7f14a8d",
+    "canonical_commit": "62e14df",
     "canonical_data_baseline": "378fb93",
     "multiple_testing_counts_378fb93": {
       "all_core_n_tests": 72,
@@ -3278,8 +3278,9 @@
           "obs_mean": 1.0387023224601089,
           "null_mean": 1.0096168461119432,
           "diff_mean": 0.029085476348165558,
-          "p_paired": 0.1992791022215179,
-          "p_match_clustered": 0.19927910222151785
+          "p_paired": null,
+          "p_match_clustered": null,
+          "descriptive_only_note": "Order-dependent within-round same-slot duplicate removal applied prior to slot-level permutation without re-applying slot removal during permutation; diff_mean is a descriptive sensitivity diagnostic only (p omitted)."
         },
         "all_adj_dr1_vs_far_dr_ge3": {
           "adj_dr1": {
@@ -3318,8 +3319,9 @@
           "obs_mean": 1.0537010955813546,
           "null_mean": 1.0127515323508338,
           "diff_mean": 0.040949563230520555,
-          "p_paired": 0.27960351841231607,
-          "p_match_clustered": 0.27960351841231607
+          "p_paired": null,
+          "p_match_clustered": null,
+          "descriptive_only_note": "Order-dependent within-round same-slot duplicate removal applied prior to slot-level permutation without re-applying slot removal during permutation; diff_mean is a descriptive sensitivity diagnostic only (p omitted)."
         },
         "pure_random_4p_mc": {
           "static_pool": {
@@ -3347,7 +3349,7 @@
             "excess": 0.060989251083604534
           }
         },
-        "root_cause": "Sensitivity diagnostics dropping span >2,400s blocks and suspected frozen slots shrink excess dispersion to non-significance (51 ALL / 19 Post blocks); adjacent rounds (|dr|=1) show no detected excess whereas |dr|>=3 shows excess (no formal difference-of-p test performed)."
+        "root_cause": "Descriptive sensitivity diagnostics restricting span <=2,400s and dropping order-dependent within-round same-slot duplicates shrink excess dispersion to +0.0291 (51 ALL blocks) / +0.0409 (19 Post blocks) while altering the sample (p omitted on drop_same_pos branches because slot-level permutation does not re-apply order-dependent removal); adjacent rounds (|dr|=1) show no detected excess whereas |dr|>=3 shows excess (no formal difference-of-p test performed)."
       },
       "h1_within_level_vs_within_round": {
         "within_level_pooled_1_3_all": {
@@ -4210,8 +4212,9 @@
           "obs_mean": 1.05568,
           "null_mean": 1.01004,
           "diff_mean": 0.04564,
-          "p_paired": 0.03528663203153089,
-          "p_match_clustered": 0.03755067238669731
+          "p_paired": null,
+          "p_match_clustered": null,
+          "descriptive_only_note": "Order-dependent within-round same-slot duplicate removal applied prior to slot-level permutation without re-applying slot removal during permutation; diff_mean is a descriptive sensitivity diagnostic only (p omitted)."
         },
         "clean_span_le2400s_and_drop_frozen": {
           "n_blocks": 51,
@@ -4219,8 +4222,9 @@
           "obs_mean": 1.0387,
           "null_mean": 1.00962,
           "diff_mean": 0.02909,
-          "p_paired": 0.1992791022215179,
-          "p_match_clustered": 0.19927910222151785
+          "p_paired": null,
+          "p_match_clustered": null,
+          "descriptive_only_note": "Order-dependent within-round same-slot duplicate removal applied prior to slot-level permutation without re-applying slot removal during permutation; diff_mean is a descriptive sensitivity diagnostic only (p omitted)."
         },
         "pure_random_4p_mc_no_personal_pack": {
           "static_pool": {
@@ -4501,8 +4505,9 @@
           "obs_mean": 1.06689,
           "null_mean": 1.00831,
           "diff_mean": 0.05858,
-          "p_paired": 0.05580563173429003,
-          "p_match_clustered": 0.06227620572482875
+          "p_paired": null,
+          "p_match_clustered": null,
+          "descriptive_only_note": "Order-dependent within-round same-slot duplicate removal applied prior to slot-level permutation without re-applying slot removal during permutation; diff_mean is a descriptive sensitivity diagnostic only (p omitted)."
         },
         "clean_span_le2400s_and_drop_frozen": {
           "n_blocks": 19,
@@ -4510,8 +4515,9 @@
           "obs_mean": 1.0537,
           "null_mean": 1.01275,
           "diff_mean": 0.04095,
-          "p_paired": 0.27960351841231607,
-          "p_match_clustered": 0.27960351841231607
+          "p_paired": null,
+          "p_match_clustered": null,
+          "descriptive_only_note": "Order-dependent within-round same-slot duplicate removal applied prior to slot-level permutation without re-applying slot removal during permutation; diff_mean is a descriptive sensitivity diagnostic only (p omitted)."
         }
       },
       "h2_same_page_without_replacement": {

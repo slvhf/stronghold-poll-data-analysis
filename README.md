@@ -107,8 +107,8 @@
 │   ├── statistical_audit_appendix_post1202.md      # 12-02 改版后纯 v3.1.1 摘要附录
 │   ├── contest_cost_v311.json                      # 6 本装备池 (732 份) 全空率表 + 1~4 人抢牌成本
 │   ├── near20_curve.json                           # 1~20 刷累计种数曲线数据
-│   ├── comment_challenge_checks.json               # 全三期社区质疑专项检验结果
-│   ├── comment_challenge_checks_post1202.json      # 12-02 改版后社区质疑专项检验结果
+│   ├── comment_challenge_checks.json               # 全三期社区质疑专项检验结果（注：同页重数含待复核候选，核验后见 v5_canonical_p_audit.json）
+│   ├── comment_challenge_checks_post1202.json      # 12-02 改版后社区质疑专项检验结果（同上）
 │   ├── purchases_fresh_vs_stale.json               # 34,417 次公开购买表（按刚买 dr≤1 / 久买 dr≥4 分层，各比未买 k=0）结果
 │   ├── pair_hold_purchase_test.json                # 独立逐帧快照 QC 购买检验结果（33,628 次接受购买，需原始 snapshots.jsonl 重跑）
 │   ├── v5_canonical_p_audit.json                   # 旧五份结果选定探索性字段名义 p 值清单与 V5 专项核查 JSON（不含阳性对照/top5/同槽诊断/TOST）
