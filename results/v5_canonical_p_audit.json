@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-11 04:22:43",
-  "elapsed_sec": 15.36,
+  "generated_at": "2026-12-11 04:31:26",
+  "elapsed_sec": 15.06,
   "canonical_repo": "slvhf/stronghold-poll-data-analysis",
-  "canonical_commit": "1442beb",
+  "canonical_commit": "7a1a8fa",
   "canonical_data_baseline": "378fb93",
   "all": {
     "era": "all",
@@ -3189,7 +3189,7 @@
     }
   },
   "p_audit_summary": {
-    "canonical_commit": "1442beb",
+    "canonical_commit": "7a1a8fa",
     "canonical_data_baseline": "378fb93",
     "multiple_testing_counts_378fb93": {
       "all_core_n_tests": 72,
@@ -3417,10 +3417,9 @@
             ],
             "z": -1.8429822306130663,
             "p_two_sided": null,
-            "p_tost_025": 3.4930710329637303e-15,
-            "p_tost_050": 3.3193440213282824e-68,
+            "p_tost_025": null,
+            "p_tost_050": null,
             "bf01_pos_050": null,
-            "tost_025_p": null,
             "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
           },
           "lag3_378fb93_orig": {
@@ -3453,10 +3452,9 @@
             ],
             "z": 2.2338556660068267,
             "p_two_sided": null,
-            "p_tost_025": 0.001332642051459463,
-            "p_tost_050": 8.489837688803345e-17,
+            "p_tost_025": null,
+            "p_tost_050": null,
             "bf01_pos_050": null,
-            "tost_025_p": null,
             "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
           }
         },
@@ -3491,10 +3489,9 @@
             ],
             "z": -1.3994745374847697,
             "p_two_sided": null,
-            "p_tost_025": 4.870639885820394e-06,
-            "p_tost_050": 6.221555475278833e-25,
+            "p_tost_025": null,
+            "p_tost_050": null,
             "bf01_pos_050": null,
-            "tost_025_p": null,
             "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
           },
           "lag3_378fb93_orig": {
@@ -3527,10 +3524,9 @@
             ],
             "z": 2.4762100172620687,
             "p_two_sided": null,
-            "p_tost_025": 0.3547430553447275,
-            "p_tost_050": 0.0006380464277744611,
+            "p_tost_025": null,
+            "p_tost_050": null,
             "bf01_pos_050": null,
-            "tost_025_p": null,
             "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
           }
         },
@@ -4111,25 +4107,25 @@
   "theoretical_pool_benchmarks": {
     "theo_mult_norep_5slot": {
       "4": [
-        0.84142,
-        0.15586,
-        0.00271,
-        2e-05,
-        0.0
+        0.8414152462953637,
+        0.15585515174315367,
+        0.002706907555936386,
+        2.261987319677588e-05,
+        7.453234998414032e-08
       ],
       "5": [
-        0.86738,
-        0.13069,
-        0.00192,
-        1e-05,
-        0.0
+        0.8673751551594839,
+        0.13069348807118006,
+        0.0019174869265939972,
+        1.3830145601079624e-05,
+        3.9697141055091e-08
       ],
       "6": [
-        0.88098,
-        0.11743,
-        0.00158,
-        1e-05,
-        0.0
+        0.8809790984020293,
+        0.11743135652542215,
+        0.0015789370316266857,
+        1.0579733625780645e-05,
+        2.8307295605897012e-08
       ]
     },
     "norep_same_page_shift_pp": {
@@ -4427,10 +4423,9 @@
           ],
           "z": -1.84298,
           "p_two_sided": null,
-          "p_tost_025": 3.4930710329637303e-15,
-          "p_tost_050": 3.3193440213282824e-68,
+          "p_tost_025": null,
+          "p_tost_050": null,
           "bf01_pos_050": null,
-          "tost_025_p": null,
           "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
         },
         "lag3_378fb93_orig": {
@@ -4463,10 +4458,9 @@
           ],
           "z": 2.23386,
           "p_two_sided": null,
-          "p_tost_025": 0.001332642051459463,
-          "p_tost_050": 8.489837688803345e-17,
+          "p_tost_025": null,
+          "p_tost_050": null,
           "bf01_pos_050": null,
-          "tost_025_p": null,
           "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
         }
       }
@@ -4698,10 +4692,9 @@
           ],
           "z": -1.39947,
           "p_two_sided": null,
-          "p_tost_025": 4.870639885820394e-06,
-          "p_tost_050": 6.221555475278833e-25,
+          "p_tost_025": null,
+          "p_tost_050": null,
           "bf01_pos_050": null,
-          "tost_025_p": null,
           "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
         },
         "lag3_378fb93_orig": {
@@ -4734,10 +4727,9 @@
           ],
           "z": 2.47621,
           "p_two_sided": null,
-          "p_tost_025": 0.3547430553447275,
-          "p_tost_050": 0.0006380464277744611,
+          "p_tost_025": null,
+          "p_tost_050": null,
           "bf01_pos_050": null,
-          "tost_025_p": null,
           "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
         }
       }

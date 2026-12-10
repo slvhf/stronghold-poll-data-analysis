@@ -60,6 +60,7 @@ def _is_full_precision_key(key: str) -> bool:
         or "tost" in lk
         or "theory_expected_n" in lk
         or "theory_pct" in lk
+        or "theo_mult_norep" in lk
     )
 
 
@@ -1377,7 +1378,8 @@ def run_378fb93_residual_diagnostics(ctx: dict[str, Any], gd: dict[str, Any], th
         st = compact_stat(htv.cluster_mean_diff(ms, n_boot=500, seed=seed))
         if max_sp < 99:
             st["p_two_sided"] = None
-            st["tost_025_p"] = None
+            st["p_tost_025"] = None
+            st["p_tost_050"] = None
             st["bf01_pos_050"] = None
             st["descriptive_only_note"] = (
                 "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under "

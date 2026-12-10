@@ -399,6 +399,8 @@ def main() -> None:
         def _fmt_cell(c):
             if not c or c.get("pct_change") is None:
                 return "N/A"
+            if c.get("inference_status") != "ok":
+                return f"{c.get('hits', 0)}/{c.get('slot_opps', 0)} ({c.get('inference_status')})"
             return f"{c['pct_change']:+.1f}% (p_theo={c['p_vs_theory']})"
         print(f"  [{glbl}] k1_fresh={_fmt_cell(out['groups'][glbl]['k1_fresh'])} | k2_fresh={_fmt_cell(out['groups'][glbl]['k2_fresh'])} | k3_fresh={_fmt_cell(out['groups'][glbl]['k3_fresh'])} | k3_stale={_fmt_cell(out['groups'][glbl]['k3_stale'])}")
 
