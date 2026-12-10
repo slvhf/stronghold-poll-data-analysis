@@ -109,8 +109,8 @@ def main() -> None:
     canon_ids = []
     n_name_matched = n_era_fb_v31 = n_era_fb_v311 = n_fb_conflict_or_unmatched = 0
     for row in p.itertuples(index=False):
-        nm = str(row.op_name)
-        raw_id = str(row.op_id)
+        nm = "" if pd.isna(row.op_name) else str(row.op_name).strip()
+        raw_id = "" if pd.isna(row.op_id) else str(row.op_id).strip()
         if nm in uniq_nm:
             canon_ids.append(uniq_nm[nm])
             n_name_matched += 1
@@ -141,11 +141,14 @@ def main() -> None:
         round_ivs[str(vid)] = ivs
 
     buys_by_match: dict[str, list[tuple[float, int, str]]] = collections.defaultdict(list)
+    n_time_aligned = 0
+    n_missing_round_ivs = 0
     for row in p.sort_values("ts_sec").itertuples(index=False):
         mid = str(row.match_id)
         tv = float(row.ts_sec)
         ivs = round_ivs.get(mid)
         if not ivs:
+            n_missing_round_ivs += 1
             continue
         tr_b = ivs[-1][2]
         for idx_i, (lo, hi, trv) in enumerate(ivs):
@@ -154,6 +157,7 @@ def main() -> None:
                 tr_b = trv
                 break
         buys_by_match[mid].append((tv, tr_b, row.op_id_canon))
+        n_time_aligned += 1
 
     slot_ops = [r[f"slot{i}_op_id"].to_numpy() for i in range(5)]
     slot_cfs = [r[f"slot{i}_conf"].to_numpy() for i in range(5)]
@@ -387,6 +391,9 @@ def main() -> None:
 
     out = {
         "n_purchases_aligned": int(len(p)),
+        "n_purchases_id_aligned": int(len(p)),
+        "n_purchases_time_aligned": int(n_time_aligned),
+        "n_purchases_missing_round_intervals": int(n_missing_round_ivs),
         "purchase_id_resolution_audit": {
             "n_raw_purchases": int(len(p_raw)),
             "n_unique_name_matched": n_name_matched,

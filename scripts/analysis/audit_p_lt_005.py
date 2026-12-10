@@ -632,13 +632,27 @@ def compute_era_v5_block(
             pred_excl2 = r_pool * 2.0 / max(1.0, k_eff - 2.0)
             se = float(res["se_used_pp"])
             diff = float(res["diff_pp"])
-            p_rej1 = float(stats.norm.cdf((diff - pred_excl1) / max(1e-9, se)))
-            p_rej2 = float(stats.norm.cdf((diff - pred_excl2) / max(1e-9, se)))
+            if not math.isfinite(se) or se <= 1e-12:
+                tier_out[f"T{tr_t}"] = {
+                    "status": "degenerate_se",
+                    "n_matches": int(res["n_matches"]),
+                    "N_same_rnd": N1_v,
+                    "N_next_rnd": N2_v,
+                    "diff_pp": round(diff, 3),
+                    "se_used_pp": None,
+                    "p_reject_excl1_op": None,
+                    "rejected_excl1_at_005": False,
+                    "underpowered_low_N2": True,
+                }
+                continue
+            p_rej1 = float(stats.norm.cdf((diff - pred_excl1) / se))
+            p_rej2 = float(stats.norm.cdf((diff - pred_excl2) / se))
             ci95_hi = float(res["ci95_pp"][1])
             k_u95 = max(0.0, k_eff * ci95_hi / max(1e-9, r_pool + ci95_hi)) if ci95_hi > 0 else 0.0
-            power_1 = float(stats.norm.sf(1.6448536 - pred_excl1 / max(1e-9, se)))
+            power_1 = float(stats.norm.sf(1.6448536 - pred_excl1 / se))
 
             tier_out[f"T{tr_t}"] = {
+                "status": "ok",
                 "n_matches": int(res["n_matches"]),
                 "N_same_rnd": N1_v,
                 "N_next_rnd": N2_v,
@@ -667,17 +681,23 @@ def compute_era_v5_block(
                 iv_den += w_iv
                 pred_iv_num += w_iv * pred_excl1
 
-        comb_se = math.sqrt(1.0 / iv_den) if iv_den > 0 else 1.0
-        comb_diff_minus_excl1 = iv_num / iv_den if iv_den > 0 else 0.0
-        comb_pred = pred_iv_num / iv_den if iv_den > 0 else 0.0
-        comb_z = comb_diff_minus_excl1 / comb_se
-        comb_p = float(stats.norm.cdf(comb_z))
+        if iv_den > 0:
+            comb_se = math.sqrt(1.0 / iv_den)
+            comb_diff_minus_excl1 = iv_num / iv_den
+            comb_pred = pred_iv_num / iv_den
+            comb_z = comb_diff_minus_excl1 / comb_se
+            comb_p = float(stats.norm.cdf(comb_z))
+            meta_status = "ok"
+        else:
+            comb_se = comb_diff_minus_excl1 = comb_pred = comb_z = comb_p = None
+            meta_status = "no_valid_tiers"
         meta = {
-            "tiers_included": [tk for tk, tv in tier_out.items() if isinstance(tv, dict) and not tv.get("underpowered_low_N2")],
-            "iv_weighted_pred_excl1_pp": round(comb_pred, 3),
-            "iv_weighted_obs_minus_excl1_pp": round(comb_diff_minus_excl1, 3),
-            "se_pp": round(comb_se, 3),
-            "z_vs_excl1": round(comb_z, 3),
+            "status": meta_status,
+            "tiers_included": [tk for tk, tv in tier_out.items() if isinstance(tv, dict) and tv.get("status") == "ok" and not tv.get("underpowered_low_N2")],
+            "iv_weighted_pred_excl1_pp": round(comb_pred, 3) if comb_pred is not None else None,
+            "iv_weighted_obs_minus_excl1_pp": round(comb_diff_minus_excl1, 3) if comb_diff_minus_excl1 is not None else None,
+            "se_pp": round(comb_se, 3) if comb_se is not None else None,
+            "z_vs_excl1": round(comb_z, 3) if comb_z is not None else None,
             "p_reject_excl1_every_tier": comb_p,
             "method_note": "exploratory inverse-variance independent approximation across tiers (ignores cross-tier match overlap covariance and estimation uncertainty in r_pool)",
             "n_tiers_individually_rejecting_excl1_at_005": sum(
@@ -1387,13 +1407,15 @@ def run_378fb93_residual_diagnostics(ctx: dict[str, Any], gd: dict[str, Any], th
                 ms[vid] = [mo, mn, mw]
         st = compact_stat(htv.cluster_mean_diff(ms, n_boot=500, seed=seed))
         if max_sp < 99:
+            st["ci95_pp"] = None
+            st["z"] = None
             st["p_two_sided"] = None
             st["p_tost_025"] = None
             st["p_tost_050"] = None
             st["bf01_pos_050"] = None
             st["descriptive_only_note"] = (
                 "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under "
-                "random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
+                "random page order; diff_pp is a descriptive sensitivity diagnostic only (CI/z/p/TOST/BF omitted)."
             )
         return st
 

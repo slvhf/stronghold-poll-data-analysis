@@ -1,5 +1,8 @@
 {
   "n_purchases_aligned": 34399,
+  "n_purchases_id_aligned": 34399,
+  "n_purchases_time_aligned": 34399,
+  "n_purchases_missing_round_intervals": 0,
   "purchase_id_resolution_audit": {
     "n_raw_purchases": 34417,
     "n_unique_name_matched": 34399,
