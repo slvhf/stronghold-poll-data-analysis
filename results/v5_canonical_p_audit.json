@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-11 04:14:14",
-  "elapsed_sec": 16.43,
+  "generated_at": "2026-12-11 04:22:43",
+  "elapsed_sec": 15.36,
   "canonical_repo": "slvhf/stronghold-poll-data-analysis",
-  "canonical_commit": "62e14df",
+  "canonical_commit": "1442beb",
   "canonical_data_baseline": "378fb93",
   "all": {
     "era": "all",
@@ -3189,7 +3189,7 @@
     }
   },
   "p_audit_summary": {
-    "canonical_commit": "62e14df",
+    "canonical_commit": "1442beb",
     "canonical_data_baseline": "378fb93",
     "multiple_testing_counts_378fb93": {
       "all_core_n_tests": 72,
@@ -3416,10 +3416,12 @@
               0.0024277933350092306
             ],
             "z": -1.8429822306130663,
-            "p_two_sided": 0.06533160494201616,
+            "p_two_sided": null,
             "p_tost_025": 3.4930710329637303e-15,
             "p_tost_050": 3.3193440213282824e-68,
-            "bf01_pos_050": 53.955241451076915
+            "bf01_pos_050": null,
+            "tost_025_p": null,
+            "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
           },
           "lag3_378fb93_orig": {
             "n_matches": 611,
@@ -3450,10 +3452,12 @@
               0.18830562649939192
             ],
             "z": 2.2338556660068267,
-            "p_two_sided": 0.02549257144687746,
+            "p_two_sided": null,
             "p_tost_025": 0.001332642051459463,
             "p_tost_050": 8.489837688803345e-17,
-            "bf01_pos_050": 0.44981308312629414
+            "bf01_pos_050": null,
+            "tost_025_p": null,
+            "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
           }
         },
         "within_round_lag1_sp_diag_post": {
@@ -3486,10 +3490,12 @@
               0.01986734536299367
             ],
             "z": -1.3994745374847697,
-            "p_two_sided": 0.16167072869380605,
+            "p_two_sided": null,
             "p_tost_025": 4.870639885820394e-06,
             "p_tost_050": 6.221555475278833e-25,
-            "bf01_pos_050": 27.088651317488686
+            "bf01_pos_050": null,
+            "tost_025_p": null,
+            "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
           },
           "lag3_378fb93_orig": {
             "n_matches": 188,
@@ -3520,10 +3526,12 @@
               0.3890310990889234
             ],
             "z": 2.4762100172620687,
-            "p_two_sided": 0.013278544341115833,
+            "p_two_sided": null,
             "p_tost_025": 0.3547430553447275,
             "p_tost_050": 0.0006380464277744611,
-            "bf01_pos_050": 0.14886120082064613
+            "bf01_pos_050": null,
+            "tost_025_p": null,
+            "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
           }
         },
         "root_cause": "Restricting to the same reconstructed round shrinks Lag 1-3 pooled diff to +0.001 pp (ALL, p=0.941) / +0.022 pp (Post, p=0.359); shared-pool drift is a candidate explanation. The 10 lags reuse overlapping pages and individual lags show nominal fluctuations while Lag 1-3 passes +-0.25 pp equivalence."
@@ -4418,10 +4426,12 @@
             0.00243
           ],
           "z": -1.84298,
-          "p_two_sided": 0.06533160494201616,
+          "p_two_sided": null,
           "p_tost_025": 3.4930710329637303e-15,
           "p_tost_050": 3.3193440213282824e-68,
-          "bf01_pos_050": 53.95524
+          "bf01_pos_050": null,
+          "tost_025_p": null,
+          "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
         },
         "lag3_378fb93_orig": {
           "n_matches": 611,
@@ -4452,10 +4462,12 @@
             0.18831
           ],
           "z": 2.23386,
-          "p_two_sided": 0.02549257144687746,
+          "p_two_sided": null,
           "p_tost_025": 0.001332642051459463,
           "p_tost_050": 8.489837688803345e-17,
-          "bf01_pos_050": 0.44981
+          "bf01_pos_050": null,
+          "tost_025_p": null,
+          "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
         }
       }
     },
@@ -4685,10 +4697,12 @@
             0.01987
           ],
           "z": -1.39947,
-          "p_two_sided": 0.16167072869380605,
+          "p_two_sided": null,
           "p_tost_025": 4.870639885820394e-06,
           "p_tost_050": 6.221555475278833e-25,
-          "bf01_pos_050": 27.08865
+          "bf01_pos_050": null,
+          "tost_025_p": null,
+          "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
         },
         "lag3_378fb93_orig": {
           "n_matches": 188,
@@ -4719,10 +4733,12 @@
             0.38903
           ],
           "z": 2.47621,
-          "p_two_sided": 0.013278544341115833,
+          "p_two_sided": null,
           "p_tost_025": 0.3547430553447275,
           "p_tost_050": 0.0006380464277744611,
-          "bf01_pos_050": 0.14886
+          "bf01_pos_050": null,
+          "tost_025_p": null,
+          "descriptive_only_note": "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
         }
       }
     }

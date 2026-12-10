@@ -1374,7 +1374,16 @@ def run_378fb93_residual_diagnostics(ctx: dict[str, Any], gd: dict[str, Any], th
                         mw += o
             if mw > 0:
                 ms[vid] = [mo, mn, mw]
-        return compact_stat(htv.cluster_mean_diff(ms, n_boot=500, seed=seed))
+        st = compact_stat(htv.cluster_mean_diff(ms, n_boot=500, seed=seed))
+        if max_sp < 99:
+            st["p_two_sided"] = None
+            st["tost_025_p"] = None
+            st["bf01_pos_050"] = None
+            st["descriptive_only_note"] = (
+                "Order-dependent sp>=3 page removal applied prior to baseline pairing without re-filtering under "
+                "random page order; diff_pp is a descriptive sensitivity diagnostic only (p/TOST/BF omitted)."
+            )
+        return st
 
     h1_sp_diag = {
         "lag1_378fb93_orig": eval_lag_378(1, 99, 611),
@@ -1590,7 +1599,7 @@ def main() -> None:
             f3 = hd["clean_single_match_span_le2400s"]["far_dr_ge3_pairs"]
             print(f"    adj |dr|==1 (n={a1['n_pairs']}): {a1['obs_mean']:.4f} vs {a1['null_mean']:.4f} (p={a1['p_paired']:.4f}) | far |dr|>=3 (n={f3['n_pairs']}): {f3['obs_mean']:.4f} vs {f3['null_mean']:.4f} (p={f3['p_paired']:.4f})")
         hs = rc["h1_within_round_sp_lock_sensitivity"]
-        print(f"  H1 sp<3 378fb93: Lag1 {hs['lag1_378fb93_orig']['diff_pp']:+.3f}(p={hs['lag1_378fb93_orig']['p_two_sided']:.4f}) -> {hs['lag1_378fb93_sp_lt3']['diff_pp']:+.3f}(p={hs['lag1_378fb93_sp_lt3']['p_two_sided']:.4f}) | Lag3 {hs['lag3_378fb93_orig']['diff_pp']:+.3f}(p={hs['lag3_378fb93_orig']['p_two_sided']:.4f}) -> {hs['lag3_378fb93_sp_lt3']['diff_pp']:+.3f}(p={hs['lag3_378fb93_sp_lt3']['p_two_sided']:.4f})")
+        print(f"  H1 sp<3 378fb93: Lag1 {hs['lag1_378fb93_orig']['diff_pp']:+.3f}(p={hs['lag1_378fb93_orig']['p_two_sided']:.4f}) -> {hs['lag1_378fb93_sp_lt3']['diff_pp']:+.3f}(desc) | Lag3 {hs['lag3_378fb93_orig']['diff_pp']:+.3f}(p={hs['lag3_378fb93_orig']['p_two_sided']:.4f}) -> {hs['lag3_378fb93_sp_lt3']['diff_pp']:+.3f}(desc)")
         n20 = d["near20_curve"]
         for k_n in ("primary_unbiased", "sensitivity_same_pos_filtered", "clean_single_match_span_le1200s_sp_lt2", "single_round_ge20d_unfiltered"):
             if n20[k_n]["n_sequences"] > 0:

@@ -2239,7 +2239,7 @@ def run_full_analysis(
         "## 一、对照与识别诊断（检验工具灵敏度验证与暴露诊断）",
         f"1. **未控 Ban 位伪牌浪 vs 控大盟约 Ban 位归零（5本 3~4阶，5×槽率差）**: 未控 Ban 时前2刷出现1次抬升 `{pc1_unadj_t34['diff_1_vs_0_per_roll5']['diff_pp']:+.2f}` 百分点（`p = {pc1_unadj_t34['diff_1_vs_0_per_roll5']['p_two_sided']:.2e}`）；控死 5 大 Ban 后归零至 `{pc1_exact_t34['diff_1_vs_0_per_roll5']['diff_pp']:+.2f}` 百分点（`p = {pc1_exact_t34['diff_1_vs_0_per_roll5']['p_two_sided']:.3f}`）。",
         f"2. **五阶活跃暴露与六阶装备识别频数诊断（原生720p）**: 5阶干员活跃暴露校正 `Chi2({df_t5}) = {chi2_t5:.2f}`, `p = {p_t5_depl:.4f}`；6阶装备观察频数（5 件满池同为 6 份）`Chi2 = {chi2_t6:.2f}`, `p = {p_t6_depl:.2e}`（仅检出识别频数不均，不单独归因于共享池耗池）。",
-        f"3. **4阶装备单件上限 6 vs 8**: 实测均值比 `{obs_ratio_6_8:.3f}`（理论 `0.750`），拒绝均等假设 `p = {p_cap6_vs_unif:.2e}`。",
+        f"3. **4阶装备两组单人配置上限 6 vs 8（四人池 12 vs 16 份）**: 实测均值比 `{obs_ratio_6_8:.3f}`（理论 `0.750`），拒绝均等假设 `p = {p_cap6_vs_unif:.2e}`。",
         f"4. **奇迹 ≥100 层末槽保底**: 主动刷新 `{pc4_mira['manual_refresh']['mira100_pct']:.1f}%` vs 基线 `{pc4_mira['manual_refresh']['baseline_pct']:.1f}%` (`{_fmt_fisher(pc4_mira['manual_refresh']['p_fisher'])}`)；免费刷新 `{pc4_mira['free_refresh']['mira100_pct']:.1f}%` vs `{pc4_mira['free_refresh']['baseline_pct']:.1f}%` (`{_fmt_fisher(pc4_mira['free_refresh']['p_fisher'])}`)；回合自动刷新 `{pc4_mira['round_start']['mira100_pct']:.1f}%` vs `{pc4_mira['round_start']['baseline_pct']:.1f}%` (`{_fmt_fisher(pc4_mira['round_start']['p_fisher'])}`)。",
         "",
         "## 二、四大玄学假说正规检验（单局聚类SE + TOST等效性检验 + 贝叶斯因子 BF_01）",
