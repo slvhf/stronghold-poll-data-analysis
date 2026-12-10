@@ -128,7 +128,7 @@ def compute_curve(
             "shuf": round(mean_sh, 3),
             "diff": round(mean_diff, 4),
             "se": round(se, 4),
-            "p": round(p, 4),
+            "p": p,
         })
 
     return {

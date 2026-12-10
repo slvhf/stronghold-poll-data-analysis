@@ -644,7 +644,7 @@ def compute_era_v5_block(
                 "predicted_excl2_op_pp": round(pred_excl2, 3),
                 "p_reject_excl2_op": p_rej2,
                 "upper95_max_excluded_ops_in_tier": round(k_u95, 2),
-                "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+                "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
                 "power_to_detect_excl1_alpha05": round(power_1, 3),
                 "underpowered_low_N2": bool(N2_v < 250),
             }

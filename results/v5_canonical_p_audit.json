@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-11 02:43:15",
-  "elapsed_sec": 11.9,
+  "generated_at": "2026-12-11 02:54:38",
+  "elapsed_sec": 12.45,
   "canonical_repo": "slvhf/stronghold-poll-data-analysis",
-  "canonical_commit": "806a11f",
+  "canonical_commit": "fb16e53",
   "canonical_data_baseline": "378fb93",
   "all": {
     "era": "all",
@@ -37,7 +37,7 @@
         "predicted_excl2_op_pp": 2.341,
         "p_reject_excl2_op": 3.180928856213007e-16,
         "upper95_max_excluded_ops_in_tier": 0.49,
-        "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+        "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
         "power_to_detect_excl1_alpha05": 0.969,
         "underpowered_low_N2": false
       },
@@ -63,7 +63,7 @@
         "predicted_excl2_op_pp": 1.172,
         "p_reject_excl2_op": 1.5810471421913794e-13,
         "upper95_max_excluded_ops_in_tier": 0.49,
-        "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+        "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
         "power_to_detect_excl1_alpha05": 0.933,
         "underpowered_low_N2": false
       },
@@ -89,7 +89,7 @@
         "predicted_excl2_op_pp": 1.229,
         "p_reject_excl2_op": 3.844781016831963e-12,
         "upper95_max_excluded_ops_in_tier": 0.59,
-        "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+        "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
         "power_to_detect_excl1_alpha05": 0.925,
         "underpowered_low_N2": false
       },
@@ -115,7 +115,7 @@
         "predicted_excl2_op_pp": 0.988,
         "p_reject_excl2_op": 1.2814080588125566e-12,
         "upper95_max_excluded_ops_in_tier": 0.0,
-        "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+        "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
         "power_to_detect_excl1_alpha05": 0.762,
         "underpowered_low_N2": false
       },
@@ -141,7 +141,7 @@
         "predicted_excl2_op_pp": 1.295,
         "p_reject_excl2_op": 0.11421939647429452,
         "upper95_max_excluded_ops_in_tier": 2.47,
-        "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+        "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
         "power_to_detect_excl1_alpha05": 0.267,
         "underpowered_low_N2": false
       },
@@ -167,7 +167,7 @@
         "predicted_excl2_op_pp": 1.727,
         "p_reject_excl2_op": 0.9858817256100922,
         "upper95_max_excluded_ops_in_tier": 6.57,
-        "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+        "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
         "power_to_detect_excl1_alpha05": 0.099,
         "underpowered_low_N2": true
       }
@@ -212,7 +212,7 @@
           "predicted_excl2_op_pp": 2.333,
           "p_reject_excl2_op": 1.7743664979011366e-13,
           "upper95_max_excluded_ops_in_tier": 0.39,
-          "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+          "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
           "power_to_detect_excl1_alpha05": 0.894,
           "underpowered_low_N2": false
         },
@@ -238,7 +238,7 @@
           "predicted_excl2_op_pp": 1.229,
           "p_reject_excl2_op": 1.70992821239563e-09,
           "upper95_max_excluded_ops_in_tier": 0.44,
-          "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+          "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
           "power_to_detect_excl1_alpha05": 0.728,
           "underpowered_low_N2": false
         },
@@ -264,7 +264,7 @@
           "predicted_excl2_op_pp": 1.253,
           "p_reject_excl2_op": 2.401188990512771e-05,
           "upper95_max_excluded_ops_in_tier": 1.16,
-          "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+          "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
           "power_to_detect_excl1_alpha05": 0.709,
           "underpowered_low_N2": false
         },
@@ -290,7 +290,7 @@
           "predicted_excl2_op_pp": 0.961,
           "p_reject_excl2_op": 0.004155338967769271,
           "upper95_max_excluded_ops_in_tier": 1.67,
-          "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+          "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
           "power_to_detect_excl1_alpha05": 0.473,
           "underpowered_low_N2": false
         },
@@ -316,7 +316,7 @@
           "predicted_excl2_op_pp": 1.32,
           "p_reject_excl2_op": 0.7157525868867154,
           "upper95_max_excluded_ops_in_tier": 4.25,
-          "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+          "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
           "power_to_detect_excl1_alpha05": 0.174,
           "underpowered_low_N2": false
         },
@@ -342,7 +342,7 @@
           "predicted_excl2_op_pp": 2.93,
           "p_reject_excl2_op": 0.9999974327302894,
           "upper95_max_excluded_ops_in_tier": 5.65,
-          "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+          "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
           "power_to_detect_excl1_alpha05": 0.151,
           "underpowered_low_N2": true
         }
@@ -1634,7 +1634,7 @@
         "predicted_excl2_op_pp": 2.124,
         "p_reject_excl2_op": 5.451964673130055e-06,
         "upper95_max_excluded_ops_in_tier": 0.95,
-        "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+        "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
         "power_to_detect_excl1_alpha05": 0.565,
         "underpowered_low_N2": false
       },
@@ -1660,7 +1660,7 @@
         "predicted_excl2_op_pp": 1.229,
         "p_reject_excl2_op": 6.2163282584139695e-06,
         "upper95_max_excluded_ops_in_tier": 0.74,
-        "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+        "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
         "power_to_detect_excl1_alpha05": 0.505,
         "underpowered_low_N2": false
       },
@@ -1686,7 +1686,7 @@
         "predicted_excl2_op_pp": 1.213,
         "p_reject_excl2_op": 0.00884020238654611,
         "upper95_max_excluded_ops_in_tier": 1.73,
-        "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+        "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
         "power_to_detect_excl1_alpha05": 0.559,
         "underpowered_low_N2": false
       },
@@ -1712,7 +1712,7 @@
         "predicted_excl2_op_pp": 0.983,
         "p_reject_excl2_op": 5.6555760331238595e-09,
         "upper95_max_excluded_ops_in_tier": 0.0,
-        "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+        "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
         "power_to_detect_excl1_alpha05": 0.404,
         "underpowered_low_N2": false
       },
@@ -1738,7 +1738,7 @@
         "predicted_excl2_op_pp": 1.372,
         "p_reject_excl2_op": 0.0479507373296275,
         "upper95_max_excluded_ops_in_tier": 2.24,
-        "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+        "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
         "power_to_detect_excl1_alpha05": 0.162,
         "underpowered_low_N2": false
       },
@@ -1764,7 +1764,7 @@
         "predicted_excl2_op_pp": 1.71,
         "p_reject_excl2_op": 0.9583876100017343,
         "upper95_max_excluded_ops_in_tier": 7.14,
-        "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+        "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
         "power_to_detect_excl1_alpha05": 0.083,
         "underpowered_low_N2": true
       }
@@ -1809,7 +1809,7 @@
           "predicted_excl2_op_pp": 2.18,
           "p_reject_excl2_op": 9.943919290027297e-05,
           "upper95_max_excluded_ops_in_tier": 0.86,
-          "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+          "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
           "power_to_detect_excl1_alpha05": 0.395,
           "underpowered_low_N2": false
         },
@@ -1835,7 +1835,7 @@
           "predicted_excl2_op_pp": 1.183,
           "p_reject_excl2_op": 0.0010891821028612015,
           "upper95_max_excluded_ops_in_tier": 1.15,
-          "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+          "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
           "power_to_detect_excl1_alpha05": 0.3,
           "underpowered_low_N2": false
         },
@@ -1861,7 +1861,7 @@
           "predicted_excl2_op_pp": 1.278,
           "p_reject_excl2_op": 0.11860433762743872,
           "upper95_max_excluded_ops_in_tier": 2.43,
-          "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+          "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
           "power_to_detect_excl1_alpha05": 0.375,
           "underpowered_low_N2": false
         },
@@ -1887,7 +1887,7 @@
           "predicted_excl2_op_pp": 0.966,
           "p_reject_excl2_op": 0.03739432906030388,
           "upper95_max_excluded_ops_in_tier": 2.09,
-          "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+          "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
           "power_to_detect_excl1_alpha05": 0.206,
           "underpowered_low_N2": false
         },
@@ -1913,7 +1913,7 @@
           "predicted_excl2_op_pp": 1.444,
           "p_reject_excl2_op": 0.4589144864201579,
           "upper95_max_excluded_ops_in_tier": 4.29,
-          "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+          "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
           "power_to_detect_excl1_alpha05": 0.112,
           "underpowered_low_N2": false
         },
@@ -1939,7 +1939,7 @@
           "predicted_excl2_op_pp": 2.996,
           "p_reject_excl2_op": 0.9997165176380053,
           "upper95_max_excluded_ops_in_tier": 5.91,
-          "upper95_note": "derived from upper endpoint of two-sided 95% CI, clipped at 0 when negative",
+          "upper95_note": "conditional fixed-baseline model conversion plugging the upper 95% CI endpoint into K_eff*U/(r_pool+U) (clipped at 0 when U<0; not an unconditional 95% confidence bound on hidden counts)",
           "power_to_detect_excl1_alpha05": 0.119,
           "underpowered_low_N2": true
         }
@@ -3164,7 +3164,7 @@
     }
   },
   "p_audit_summary": {
-    "canonical_commit": "806a11f",
+    "canonical_commit": "fb16e53",
     "canonical_data_baseline": "378fb93",
     "multiple_testing_counts_378fb93": {
       "all_core_n_tests": 72,
@@ -3893,7 +3893,7 @@
       "hits_p_lt_006_excl_sameslot_diag": [
         {
           "metric_path": "primary_unbiased.points[k2].p",
-          "p_value": 0.0001,
+          "p_value": 0.00013350801070541516,
           "diff": -0.1095,
           "se": 0.0287,
           "obs": 8.647,
@@ -3902,7 +3902,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k3].p",
-          "p_value": 0.0001,
+          "p_value": 7.007133039455107e-05,
           "diff": -0.1597,
           "se": 0.0402,
           "obs": 12.486,
@@ -3911,7 +3911,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k4].p",
-          "p_value": 0.0,
+          "p_value": 3.1039489067337286e-05,
           "diff": -0.199,
           "se": 0.0478,
           "obs": 16.04,
@@ -3920,7 +3920,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k5].p",
-          "p_value": 0.0001,
+          "p_value": 9.543569160131112e-05,
           "diff": -0.2274,
           "se": 0.0583,
           "obs": 19.349,
@@ -3929,7 +3929,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k6].p",
-          "p_value": 0.0,
+          "p_value": 3.547832918276345e-05,
           "diff": -0.2756,
           "se": 0.0667,
           "obs": 22.4,
@@ -3938,7 +3938,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k7].p",
-          "p_value": 0.0001,
+          "p_value": 0.00010052257274891956,
           "diff": -0.2875,
           "se": 0.0739,
           "obs": 25.255,
@@ -3947,7 +3947,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k8].p",
-          "p_value": 0.0,
+          "p_value": 9.023242698239406e-06,
           "diff": -0.3519,
           "se": 0.0793,
           "obs": 27.847,
@@ -3956,7 +3956,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k9].p",
-          "p_value": 0.0,
+          "p_value": 3.100120501348213e-05,
           "diff": -0.3568,
           "se": 0.0856,
           "obs": 30.309,
@@ -3965,7 +3965,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k10].p",
-          "p_value": 0.0002,
+          "p_value": 0.00021146455463215226,
           "diff": -0.3295,
           "se": 0.0889,
           "obs": 32.626,
@@ -3974,7 +3974,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k11].p",
-          "p_value": 0.0,
+          "p_value": 3.728518631221563e-05,
           "diff": -0.374,
           "se": 0.0907,
           "obs": 34.708,
@@ -3983,7 +3983,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k12].p",
-          "p_value": 0.0,
+          "p_value": 4.060560683621248e-06,
           "diff": -0.4235,
           "se": 0.0919,
           "obs": 36.635,
@@ -3992,7 +3992,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k13].p",
-          "p_value": 0.0,
+          "p_value": 4.639973107301271e-06,
           "diff": -0.423,
           "se": 0.0924,
           "obs": 38.474,
@@ -4001,7 +4001,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k14].p",
-          "p_value": 0.0,
+          "p_value": 1.549154301564784e-05,
           "diff": -0.4042,
           "se": 0.0935,
           "obs": 40.203,
@@ -4010,7 +4010,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k15].p",
-          "p_value": 0.0001,
+          "p_value": 5.279415256484657e-05,
           "diff": -0.3825,
           "se": 0.0946,
           "obs": 41.818,
@@ -4019,7 +4019,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k16].p",
-          "p_value": 0.0002,
+          "p_value": 0.0001885561903115772,
           "diff": -0.3559,
           "se": 0.0953,
           "obs": 43.329,
@@ -4028,7 +4028,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k17].p",
-          "p_value": 0.0002,
+          "p_value": 0.000196501934700424,
           "diff": -0.3452,
           "se": 0.0927,
           "obs": 44.724,
@@ -4037,7 +4037,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k18].p",
-          "p_value": 0.0002,
+          "p_value": 0.00016308407247653402,
           "diff": -0.3363,
           "se": 0.0892,
           "obs": 46.025,
@@ -4046,7 +4046,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k19].p",
-          "p_value": 0.0002,
+          "p_value": 0.00021003034415494875,
           "diff": -0.3183,
           "se": 0.0859,
           "obs": 47.249,
@@ -4055,7 +4055,7 @@
         },
         {
           "metric_path": "primary_unbiased.points[k20].p",
-          "p_value": 0.0001,
+          "p_value": 5.828316390703169e-05,
           "diff": -0.3297,
           "se": 0.082,
           "obs": 48.367,
@@ -4064,7 +4064,7 @@
         },
         {
           "metric_path": "sensitivity_same_pos_filtered.points[k12].p",
-          "p_value": 0.0305,
+          "p_value": 0.030507522600717308,
           "diff": -0.1849,
           "se": 0.0855,
           "obs": 37.185,
@@ -4073,7 +4073,7 @@
         },
         {
           "metric_path": "sensitivity_same_pos_filtered.points[k13].p",
-          "p_value": 0.0232,
+          "p_value": 0.023181003038719773,
           "diff": -0.1973,
           "se": 0.0869,
           "obs": 39.043,
@@ -4082,7 +4082,7 @@
         },
         {
           "metric_path": "sensitivity_same_pos_filtered.points[k14].p",
-          "p_value": 0.0346,
+          "p_value": 0.034627760420391826,
           "diff": -0.1901,
           "se": 0.09,
           "obs": 40.793,
@@ -4091,7 +4091,7 @@
         },
         {
           "metric_path": "sensitivity_same_pos_filtered.points[k15].p",
-          "p_value": 0.0268,
+          "p_value": 0.0268126830881784,
           "diff": -0.202,
           "se": 0.0912,
           "obs": 42.396,
@@ -4100,7 +4100,7 @@
         },
         {
           "metric_path": "sensitivity_same_pos_filtered.points[k16].p",
-          "p_value": 0.0445,
+          "p_value": 0.044479857236370046,
           "diff": -0.1848,
           "se": 0.092,
           "obs": 43.928,
@@ -4109,7 +4109,7 @@
         },
         {
           "metric_path": "sensitivity_same_pos_filtered.points[k17].p",
-          "p_value": 0.0141,
+          "p_value": 0.014140222572223563,
           "diff": -0.2191,
           "se": 0.0893,
           "obs": 45.308,
@@ -4118,7 +4118,7 @@
         },
         {
           "metric_path": "sensitivity_same_pos_filtered.points[k18].p",
-          "p_value": 0.0084,
+          "p_value": 0.00838219639279861,
           "diff": -0.2269,
           "se": 0.0861,
           "obs": 46.615,
@@ -4127,7 +4127,7 @@
         },
         {
           "metric_path": "sensitivity_same_pos_filtered.points[k19].p",
-          "p_value": 0.0102,
+          "p_value": 0.010160919955617832,
           "diff": -0.2111,
           "se": 0.0821,
           "obs": 47.853,
@@ -4136,7 +4136,7 @@
         },
         {
           "metric_path": "sensitivity_same_pos_filtered.points[k20].p",
-          "p_value": 0.0031,
+          "p_value": 0.0030634423581905987,
           "diff": -0.2305,
           "se": 0.0778,
           "obs": 48.979,
