@@ -1,0 +1,224 @@
+{
+  "official_rules": {
+    "pool_copies_4p": {
+      "1": 24,
+      "2": 28,
+      "3": 36,
+      "4": 32,
+      "5": 16,
+      "6": 10
+    },
+    "refresh_price_gold": 1,
+    "l6_chess_slots": 5,
+    "l6_mean_active_pool_copies_after_10ban": 2157.3,
+    "l6_pool_p10_p90": [
+      2064.0,
+      2248.0
+    ],
+    "l6_item_pool_total_copies": 732,
+    "l6_item_tier_counts": {
+      "1": 7,
+      "2": 9,
+      "3": 14,
+      "4": 13,
+      "5": 11,
+      "6": 5
+    },
+    "l6_item_tier_copies": {
+      "1": 56,
+      "2": 106,
+      "3": 196,
+      "4": 190,
+      "5": 154,
+      "6": 30
+    },
+    "l6_item_cap_breakdown": {
+      "T1_cap8": 7,
+      "T2_cap10": 1,
+      "T2_cap12": 8,
+      "T3_cap14": 14,
+      "T4_cap12": 4,
+      "T4_cap14": 1,
+      "T4_cap16": 8,
+      "T5_cap14": 11,
+      "T6_cap6": 5
+    }
+  },
+  "l6_item_miss_probabilities": [
+    {
+      "case": "T6_depleted_2left",
+      "remaining_copies": 2,
+      "pool_total_copies": 732,
+      "miss_50d_fixed_pct": 87.21,
+      "miss_100d_fixed_pct": 76.06,
+      "miss_50d_wor_pct": 86.8,
+      "miss_100d_wor_pct": 74.53
+    },
+    {
+      "case": "T6_full_cap6",
+      "remaining_copies": 6,
+      "pool_total_copies": 732,
+      "miss_50d_fixed_pct": 66.26,
+      "miss_100d_fixed_pct": 43.91,
+      "miss_50d_wor_pct": 65.31,
+      "miss_100d_wor_pct": 41.29
+    },
+    {
+      "case": "T1_full_cap8",
+      "remaining_copies": 8,
+      "pool_total_copies": 732,
+      "miss_50d_fixed_pct": 57.73,
+      "miss_100d_fixed_pct": 33.32,
+      "miss_50d_wor_pct": 56.62,
+      "miss_100d_wor_pct": 30.69
+    },
+    {
+      "case": "T2_comm_cap10",
+      "remaining_copies": 10,
+      "pool_total_copies": 732,
+      "miss_50d_fixed_pct": 50.27,
+      "miss_100d_fixed_pct": 25.27,
+      "miss_50d_wor_pct": 49.06,
+      "miss_100d_wor_pct": 22.79
+    },
+    {
+      "case": "T2_or_T4_cap12",
+      "remaining_copies": 12,
+      "pool_total_copies": 732,
+      "miss_50d_fixed_pct": 43.76,
+      "miss_100d_fixed_pct": 19.15,
+      "miss_50d_wor_pct": 42.5,
+      "miss_100d_wor_pct": 16.91
+    },
+    {
+      "case": "T3_T5_or_T4_pager_cap14",
+      "remaining_copies": 14,
+      "pool_total_copies": 732,
+      "miss_50d_fixed_pct": 38.08,
+      "miss_100d_fixed_pct": 14.5,
+      "miss_50d_wor_pct": 36.8,
+      "miss_100d_wor_pct": 12.54
+    },
+    {
+      "case": "T4_full_cap16",
+      "remaining_copies": 16,
+      "pool_total_copies": 732,
+      "miss_50d_fixed_pct": 33.12,
+      "miss_100d_fixed_pct": 10.97,
+      "miss_50d_wor_pct": 31.85,
+      "miss_100d_wor_pct": 9.29
+    }
+  ],
+  "contest_cost_scenarios": {
+    "1p_no_teammate_thin": {
+      "k_contest": 1,
+      "non_contest_teammates": 3,
+      "pool_other_copies": 2111,
+      "core_copies_start": 20,
+      "core_copies_end": 16,
+      "mean_cum_rolls": [
+        21.51,
+        43.9,
+        67.65,
+        96.56
+      ],
+      "marginal_rolls": [
+        21.51,
+        22.39,
+        23.75,
+        28.91
+      ],
+      "median_total_rolls": 87.0,
+      "p90_total_rolls": 163.0,
+      "mean_total_gold": 96.56
+    },
+    "1p_contest": {
+      "k_contest": 1,
+      "non_contest_teammates": 3,
+      "pool_other_copies": 2021,
+      "core_copies_start": 20,
+      "core_copies_end": 16,
+      "mean_cum_rolls": [
+        20.38,
+        42.04,
+        64.93,
+        92.7
+      ],
+      "marginal_rolls": [
+        20.38,
+        21.66,
+        22.89,
+        27.77
+      ],
+      "median_total_rolls": 84.0,
+      "p90_total_rolls": 157.0,
+      "mean_total_gold": 92.7
+    },
+    "2p_contest": {
+      "k_contest": 2,
+      "non_contest_teammates": 2,
+      "pool_other_copies": 2025,
+      "core_copies_start": 20,
+      "core_copies_end": 12,
+      "mean_cum_rolls": [
+        22.09,
+        45.87,
+        72.58,
+        106.54
+      ],
+      "marginal_rolls": [
+        22.09,
+        23.78,
+        26.71,
+        33.96
+      ],
+      "median_total_rolls": 94.0,
+      "p90_total_rolls": 186.0,
+      "mean_total_gold": 106.54
+    },
+    "3p_contest": {
+      "k_contest": 3,
+      "non_contest_teammates": 1,
+      "pool_other_copies": 2029,
+      "core_copies_start": 20,
+      "core_copies_end": 8,
+      "mean_cum_rolls": [
+        23.44,
+        50.46,
+        82.48,
+        125.78
+      ],
+      "marginal_rolls": [
+        23.44,
+        27.02,
+        32.02,
+        43.31
+      ],
+      "median_total_rolls": 108.0,
+      "p90_total_rolls": 230.0,
+      "mean_total_gold": 125.78
+    },
+    "4p_contest": {
+      "k_contest": 4,
+      "non_contest_teammates": 0,
+      "pool_other_copies": 2033,
+      "core_copies_start": 20,
+      "core_copies_end": 4,
+      "mean_cum_rolls": [
+        25.01,
+        57.14,
+        98.65,
+        164.88
+      ],
+      "marginal_rolls": [
+        25.01,
+        32.13,
+        41.52,
+        66.23
+      ],
+      "median_total_rolls": 128.0,
+      "p90_total_rolls": 330.0,
+      "mean_total_gold": 164.88
+    }
+  }
+}
