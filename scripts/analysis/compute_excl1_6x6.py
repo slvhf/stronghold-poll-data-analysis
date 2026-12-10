@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """
-Upgraded Exact 6x6 Lower-Triangular Matrix:
-  Shop Level L (1..6)  x  Excluded Card Tier t (1..L)
+6x6 Lower-Triangular Matrix:
+  Shop Level L (1..6)  x  Card Tier t (1..L)
 
-Tests the minimal per-round personal-pack hypothesis:
-  "At Shop Level L, every round excludes even JUST ONE active operator of Tier t."
+Compares observed within-match same-round vs next-round cross-slot repeat rate differences
+against a simplified reference model:
+  "At Shop Level L, every round independently excludes 1 equal-weight operator from a fixed
+   v3.1.1 random 5+5 Ban average tier active pool K_t (pred = 100 / [K_t * (K_t - 1)])."
 
-Methodology (100% aligned with commit 378fb93, zero unpaired/Miracle artifacts):
+Methodology (aligned with canonical 378fb93+ pipeline):
   - Uses canonicalize_dual_era_tables + split_multimatch_vods + assign_true_round_seq.
-  - Strict matched-pair within-match comparison: only matches contributing BOTH
-    same-true-round (|dr|=0, distinct rolls) and adjacent-true-round (|dr|=1)
-    same-Shop-Level L, same-Tier t, cross-slot (s1 != s2) pairs enter cell (L, t).
-  - Excludes Slot 4 at L5/L6 (Miracle-clean Slots 0..3 sensitivity verified by 378fb93),
-    eliminating leaked 100-stack Miracle Slot-4 concentration.
-  - Uses match-clustered delta-method + bootstrap SE (and Mantel-Haenszel harmonic-weighted check).
-  - Also includes exact H4 triple-merge reward Tier-6 excl-1 test from v5_canonical_p_audit.json
-    to supplement the tiny-N shop-only L6xT6 cell (since players rarely stay 2+ rounds at L6).
+  - Within-match paired comparison: only matches contributing BOTH same-true-round (|dr|=0,
+    distinct rolls) and adjacent-true-round (|dr|=1) same-Shop-Level L, same-Tier t, cross-slot
+    (s1 != s2) pairs enter cell (L, t), aggregated via opportunity-weighted ratio-of-sums.
+  - Excludes Slot 4 at L5/L6 (Miracle-clean Slots 0..3) to remove leaked Miracle Slot-4 concentration.
+  - Cell-level SEs use max(match-clustered delta-method SE, match-block bootstrap SE); full-matrix
+    joint inference uses simultaneous match-block bootstrap (B=500) across all tested cells plus
+    Holm-Bonferroni 5% adjustment across the 21 cells per era.
+  - Attaches H4 triple-merge reward Tier-6 summary from v5_canonical_p_audit.json strictly as a
+    descriptive reference (uncalibrated for within-round exact-frozenset dedup).
 """
 import collections
 import json

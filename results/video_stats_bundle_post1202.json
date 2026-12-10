@@ -10313,7 +10313,7 @@
     },
     "multiple_testing_trap": {
       "n_pairs_tested": 432,
-      "raw_false_positives_at_005": 4,
+      "n_raw_p_lt_005_pos": 4,
       "expected_false_positives_under_null": 21.6,
       "surviving_after_fdr": 0
     }

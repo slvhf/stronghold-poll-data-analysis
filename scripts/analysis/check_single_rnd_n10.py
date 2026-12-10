@@ -3,7 +3,8 @@
 Verify n=10 time-adjacent qualified 5-slot refreshes P(x times) WITHIN A SINGLE RECONSTRUCTED TRUE ROUND
 (strictly requiring `htv.assign_true_round_seq`; note: non-qualified/filtered pages are skipped before sliding
 the 10-page window, and groups require >=14 qualified 5-slot pages).
-Inference is clustered at the match (`video_id`) level (N_PERM = 150 permutations).
+Weighting & inference: windows are averaged within each qualified (match, round, level) sequence, all qualified
+sequences receive equal weight in the point estimate, and SEs are clustered at the match (`video_id`) level (N_PERM = 150).
 """
 import collections
 import json
@@ -194,6 +195,7 @@ def run_single_true_round_n10(label: str, rolls: pd.DataFrame, gd_311: dict, gd_
         "n_matches": G_matches,
         "n_permutations": 150,
         "window_definition": "time-adjacent 10 qualified 5-slot pages within a single reconstructed round (>=14 qualified pages; filtered pages skipped)",
+        "weighting_note": "equal weight per qualified (match, round, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
         "level_mix": dict(sorted(lv_w.items())),
         "per_active_card_prob": rows_c,
         "max_card_exact_prob": rows_m,

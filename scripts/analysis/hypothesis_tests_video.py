@@ -2144,7 +2144,7 @@ def run_full_analysis(
         },
         "multiple_testing_trap": {
             "n_pairs_tested": n_pairs_tested,
-            "raw_false_positives_at_005": n_raw_lt05_pos,
+            "n_raw_p_lt_005_pos": n_raw_lt05_pos,
             "expected_false_positives_under_null": round(n_pairs_tested * 0.05, 1),
             "surviving_after_fdr": n_fdr_lt05_pos,
         },

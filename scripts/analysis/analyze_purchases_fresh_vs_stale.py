@@ -9,8 +9,10 @@ Methodology:
      comparing each operator strictly against ITSELF at k = 0 in the same shop level & round stage.
   2. Stratifies by recency since last buy (FRESH dr <= 1 round vs STALE dr >= 4 rounds)
      to separate recent purchases from old ones (note: bench sell-back state is not directly observed).
-  3. Reports BOTH p_vs_zero (positive control confirming shared-pool depletion exists) AND
-     p_vs_theory (testing whether observed drop matches exact official copyWeighted 1 - k/cap).
+  3. Reports BOTH p_vs_zero_depletion (comparing against RR = 1.0) AND p_vs_theory
+     (comparing against a fixed-denominator copy-weighted depletion reference 1 - k_eff/cap,
+      conditional on the plug-in exposure-weighted reference; unobserved bench sell-backs and
+      total pool inventory variation N/(N-k) are not directly observed).
 """
 from __future__ import annotations
 

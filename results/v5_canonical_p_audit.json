@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-11 02:21:42",
-  "elapsed_sec": 13.71,
+  "generated_at": "2026-12-11 02:43:15",
+  "elapsed_sec": 11.9,
   "canonical_repo": "slvhf/stronghold-poll-data-analysis",
-  "canonical_commit": "6ed3eee",
+  "canonical_commit": "806a11f",
   "canonical_data_baseline": "378fb93",
   "all": {
     "era": "all",
@@ -3164,7 +3164,7 @@
     }
   },
   "p_audit_summary": {
-    "canonical_commit": "6ed3eee",
+    "canonical_commit": "806a11f",
     "canonical_data_baseline": "378fb93",
     "multiple_testing_counts_378fb93": {
       "all_core_n_tests": 72,
@@ -3174,7 +3174,7 @@
       "post1202_core_p_lt_005": 7,
       "post1202_core_expected_at_005": 3.55
     },
-    "headline_verdict": "On the 378fb93+ canonical pipeline, all formerly significant comment-challenge tests are p > 0.05 (0/9 in ALL, 0/9 in Post-12.2), and H4 same-vs-diff and H4 shop-cross-link are non-significant (p=0.982 / 0.299 ALL; p=0.755 / 0.465 Post-12.2). Remaining raw p < 0.05 items in the selected exploratory bundle reflect opposite-direction/negative fluctuations, cross-round pool drift and measurement sensitivity residuals, or nominal multiple-testing fluctuations, and do not support fixed per-round personal card packs or short-term positive card waves.",
+    "headline_verdict": "On the 378fb93+ canonical pipeline, all formerly significant comment-challenge tests are p > 0.05 (0/9 in ALL, 0/9 in Post-12.2), and H4 same-vs-diff and H4 shop-cross-link are non-significant (p=0.982 / 0.299 ALL; p=0.755 / 0.465 Post-12.2). Remaining raw p < 0.05 items in the selected exploratory fields of the five legacy result files are compatible with opposite-direction/negative fluctuations, cross-round pool drift and measurement sensitivity residuals, or nominal multiple-testing fluctuations (without decomposing individual causal contributions), and do not support fixed per-round personal card packs or short-term positive card waves.",
     "resolved_in_378fb93": {
       "early_r1_r5_lag1": {
         "before_2496696": "ALL -0.165 pp (p=0.0051); Post-12.2 -0.231 pp (p=0.0129)",

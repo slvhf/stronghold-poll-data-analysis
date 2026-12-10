@@ -80,7 +80,8 @@ def round_floats(obj: Any, nd: int = 5, preserve_full: bool = False) -> Any:
 
 
 # ---------------------------------------------------------------------------
-# 1. Exhaustive scan of every p-value in 378fb93 github_repo/results/*.json
+# 1. Selected-field nominal p-value inventory across the 5 legacy result files
+#    (excludes positive controls, top5 lists, same-slot diagnostics, and TOST)
 # ---------------------------------------------------------------------------
 
 def walk_pvals(obj: Any, path: str = ""):
@@ -1389,9 +1390,10 @@ def build_p_audit_summary(
             "On the 378fb93+ canonical pipeline, all formerly significant comment-challenge tests are p > 0.05 "
             "(0/9 in ALL, 0/9 in Post-12.2), and H4 same-vs-diff and H4 shop-cross-link are non-significant "
             "(p=0.982 / 0.299 ALL; p=0.755 / 0.465 Post-12.2). Remaining raw p < 0.05 items in the selected "
-            "exploratory bundle reflect opposite-direction/negative fluctuations, cross-round pool drift and "
-            "measurement sensitivity residuals, or nominal multiple-testing fluctuations, and do not support "
-            "fixed per-round personal card packs or short-term positive card waves."
+            "exploratory fields of the five legacy result files are compatible with opposite-direction/negative "
+            "fluctuations, cross-round pool drift and measurement sensitivity residuals, or nominal multiple-testing "
+            "fluctuations (without decomposing individual causal contributions), and do not support fixed per-round "
+            "personal card packs or short-term positive card waves."
         ),
         "resolved_in_378fb93": {
             "early_r1_r5_lag1": {

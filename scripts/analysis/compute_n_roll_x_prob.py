@@ -13,7 +13,8 @@ Outputs THREE tables for each window configuration (both ALL 1,074 matches and P
      - Official untouched 4P copyWeighted MC theory (level-weighted to match dataset L4..L6 mix)
   2) max_card_exact_prob: P(max count of ANY card in window == x, for x = 1, 2, 3, 4, 5, >=6)
   3) max_card_tail_prob: Cumulative tail P(max count >= x, for x = 2..6)
-Inference is clustered at the match (`video_id`) level (averaging sequence diffs within each match first).
+Weighting & inference: windows are averaged within each qualified sequence, all qualified sequences
+receive equal weight in the point estimate, and standard errors are clustered at the match (`video_id`) level.
 """
 import collections
 import json
@@ -266,6 +267,7 @@ def compute_for_era(label: str, rolls: pd.DataFrame, draws: pd.DataFrame, gd_v31
             "n_matches": G_matches,
             "n_permutations": N_PERM,
             "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+            "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
             "level_mix": dict(sorted(lv_weights.items())),
             "mean_slots_per_window": round(float(obs_slots_mean.mean()), 2),
             "per_active_card_prob": summarize(obs_card_hist, shuf_card_hist, th_card, ["0次", "1次", "2次", "3次", "4次", "≥5次"]),

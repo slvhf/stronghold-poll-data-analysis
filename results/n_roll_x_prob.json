@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11 02:26:24",
+  "generated_at": "2026-12-11 02:43:45",
   "all": {
     "label": "ALL",
     "n10_L4_L6_5slot_unfiltered": {
@@ -8,6 +8,7 @@
       "n_matches": 405,
       "n_permutations": 100,
       "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+      "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 138,
         "5": 255,
@@ -197,6 +198,7 @@
       "n_matches": 396,
       "n_permutations": 100,
       "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+      "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 131,
         "5": 251,
@@ -386,6 +388,7 @@
       "n_matches": 134,
       "n_permutations": 100,
       "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+      "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 43,
         "5": 82,
@@ -574,6 +577,7 @@
       "n_matches": 26,
       "n_permutations": 150,
       "window_definition": "time-adjacent 10 qualified 5-slot pages within a single reconstructed round (>=14 qualified pages; filtered pages skipped)",
+      "weighting_note": "equal weight per qualified (match, round, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 2,
         "5": 14,
@@ -713,6 +717,7 @@
       "n_matches": 124,
       "n_permutations": 100,
       "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+      "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 49,
         "5": 78,
@@ -902,6 +907,7 @@
       "n_matches": 124,
       "n_permutations": 100,
       "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+      "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 48,
         "5": 78,
@@ -1091,6 +1097,7 @@
       "n_matches": 51,
       "n_permutations": 100,
       "window_definition": "time-adjacent qualified 5-slot pages (non-qualified/filtered pages skipped before sliding window)",
+      "weighting_note": "equal weight per qualified (match, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 17,
         "5": 30,
@@ -1279,6 +1286,7 @@
       "n_matches": 15,
       "n_permutations": 150,
       "window_definition": "time-adjacent 10 qualified 5-slot pages within a single reconstructed round (>=14 qualified pages; filtered pages skipped)",
+      "weighting_note": "equal weight per qualified (match, round, level) sequence (windows averaged within sequence); SE clustered at match (video_id) level",
       "level_mix": {
         "4": 1,
         "5": 8,

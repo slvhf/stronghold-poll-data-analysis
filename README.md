@@ -89,9 +89,9 @@
 │   │   ├── compute_comment_tests.py                # 社区质疑专项检验（早中晚回合、短回合、PRNG 阶位反转、各阶实测表）
 │   │   ├── analyze_purchases_fresh_vs_stale.py     # 基于 purchases_clean.parquet 按刚买(dr≤1)/久买(dr≥4)分层、各比未买(k=0)对子卡听检验
 │   │   ├── run_pair_hold_analysis.py               # 快照级对子卡听与购买质检完整分析脚本
-│   │   ├── audit_p_lt_005.py                       # V5 全部 p<0.05 子项法医审计（含按局聚类离散度与按页配对末槽检验）
+│   │   ├── audit_p_lt_005.py                       # 旧五份结果选定探索性字段名义 p 值清单与专项核查（含按局聚类离散度与按页配对末槽检验）
 │   │   ├── compute_excl1_6x6.py                    # 6×6 商店/阶位参考检验矩阵（含整局联合 Bootstrap 与 Holm 校正）
-│   │   ├── compute_n_roll_x_prob.py                # 按时间相邻的 10/20 个合格刷新页出 x 次分布（按局聚类 SE，含单回合子表）
+│   │   ├── compute_n_roll_x_prob.py                # 按时间相邻的 10/20 个合格刷新页出 x 次分布（各序列等权、按局聚类 SE，含单回合子表）
 │   │   └── check_single_rnd_n10.py                 # 重建单回合 10 合格刷新页分布专项模块（由上脚本自动调用）
 │   └── astra_archive/                              # 早期一/二期 Astra 独立验证脚本归档
 │       ├── astra_analysis.py
@@ -110,10 +110,10 @@
 │   ├── comment_challenge_checks_post1202.json      # 12-02 改版后社区质疑专项检验结果
 │   ├── purchases_fresh_vs_stale.json               # 34,417 次公开购买表（按刚买 dr≤1 / 久买 dr≥4 分层，各比未买 k=0）结果
 │   ├── pair_hold_purchase_test.json                # 独立逐帧快照 QC 购买检验结果（33,628 次接受购买，需原始 snapshots.jsonl 重跑）
-│   ├── v5_canonical_p_audit.json                   # V5 全部 p<0.05 子项法医审计 JSON
-│   ├── v5_p_lt_005_report.md                       # V5 全部 p<0.05 子项法医审计中文报告
+│   ├── v5_canonical_p_audit.json                   # 旧五份结果选定探索性字段名义 p 值清单与 V5 专项核查 JSON（不含阳性对照/top5/同槽诊断/TOST）
+│   ├── v5_p_lt_005_report.md                       # 旧五份结果选定探索性字段名义 p 值清单与 V5 专项核查中文报告
 │   ├── excl1_matrix_6x6.json                       # 6×6 参考检验矩阵（含整局联合 Bootstrap、Holm 校正与 H4 T6 描述性参考）
-│   └── n_roll_x_prob.json                          # 10/20 个合格刷新页出 x 次分布实测与理论（含单回合子表与按局聚类 SE）
+│   └── n_roll_x_prob.json                          # 10/20 个合格刷新页出 x 次分布实测与理论（各合格序列等权、按局聚类 SE，含单回合子表）
 └── docs/                                           # V5 视频逐字稿与分镜脚本
     └── script_storyboard_v5.md                     # V5 16 幕口播逐字稿与分镜脚本
 ```
@@ -154,7 +154,7 @@ python scripts/analysis/compute_n_roll_x_prob.py
 
 ## 五、核心统计检验结果速览（全三期 ALL vs 12-02 改版后子集 POST-12.2）
 
-> **统计推断方法与抽样说明**（各模块对应精确方法，并非全库统一单一种方法）：本样本来自公开 B 站投稿录屏的便利抽样（951 期有效分 P 来自 175 位 UP 主），统计推断以自动切分后的重建对局段为工作聚类单元（主率差与均值差 H1–H4 取解析聚类稳健 SE 与整局 Bootstrap SE〔主合并 `2,000` 次、分层内 `500` 次〕之较大者构造 Wald 检验、双单侧等效性检验 TOST `±0.25 pp` 与正向半正态贝叶斯因子 `BF₀₁+`, `τ = 0.50 pp`）；社区专项检验（`compute_comment_tests.py`）重抽 `1,000` 次；公开购买分层检验（`analyze_purchases_fresh_vs_stale.py`）重抽 `300` 次；6×6 矩阵联合检验采用 `500` 次整局联合 Bootstrap；10/20 合格页分布（`compute_n_roll_x_prob.py`）与末槽对比（`audit_p_lt_005.py`）均采用按局聚类 SE；PC4 奇迹采用 Fisher 精确检验；H3 多回合离散度采用块间配对及按局聚类 t 检验；H2 卡对采用 Ban 分层 CMH 渐近检验 + BH-FDR。注：`POST-12.2`（346 局段）包含于 `ALL`（1,074 局段）内，属改版后子集敏感性分析而非独立新样本。
+> **统计推断方法与抽样说明**（各模块对应精确方法，并非全库统一单一种方法）：本样本来自公开 B 站投稿录屏的便利抽样（951 期有效分 P 来自 175 位 UP 主），统计区间以自动切分后的重建对局段为工作独立聚类单元（主率差与均值差 H1–H4 取解析聚类稳健 SE 与整局 Bootstrap SE〔主合并 `2,000` 次、分层内 `500` 次〕之较大者构造 Wald 检验、双单侧等效性检验 TOST `±0.25 pp` 与正向半正态贝叶斯因子 `BF₀₁+`, `τ = 0.50 pp`）；社区专项检验（`compute_comment_tests.py`）重抽 `1,000` 次；公开购买分层检验（`analyze_purchases_fresh_vs_stale.py`）重抽 `300` 次；6×6 矩阵联合检验采用 `500` 次整局联合 Bootstrap；10/20 合格页分布（`compute_n_roll_x_prob.py`）对各合格序列等权（序列内平均窗口）并按对局段聚类计算 SE；1~20 刷累计曲线（`near20_curve.json`）的 `k` 为合格 20 页窗口的前 `k` 页；末槽对比（`audit_p_lt_005.py`）采用按页配对、按局聚类 SE；PC4 奇迹采用 Fisher 精确检验；H3 多回合离散度采用块间配对及按局聚类 t 检验；H2 卡对采用 Ban 分层 CMH 渐近检验 + BH-FDR。注：`POST-12.2`（346 局段）包含于 `ALL`（1,074 局段）内，属改版后子集敏感性分析而非独立新样本。
 
 | 检验项 | 全三期合并 (`ALL`, 1,074 局段) | 12-02 改版后子集 (`POST-12.2`, 346 局段) |
 | --- | --- | --- |
