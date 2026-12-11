@@ -70,10 +70,9 @@ def main() -> None:
     print(f"  TOTAL L6 item pool copies = {total_item_copies}")
     print("  Cap breakdown:", dict(sorted(cap_breakdown.items())))
 
-    # Compute exact L6 50D / 100D miss-rate table under the true shop-eligible pool (732 copies)
+    # Compute exact L6 50D / 100D miss-rate table under the 6 official full-pool tiers (732 copies)
     l6_item_miss_table = []
     for label, k_rem in [
-        ("T6_depleted_2left", 2),
         ("T6_full_cap6", 6),
         ("T1_full_cap8", 8),
         ("T2_comm_cap10", 10),

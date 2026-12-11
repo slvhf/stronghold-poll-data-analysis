@@ -46,15 +46,6 @@
   },
   "l6_item_miss_probabilities": [
     {
-      "case": "T6_depleted_2left",
-      "remaining_copies": 2,
-      "pool_total_copies": 732,
-      "miss_50d_fixed_pct": 87.21,
-      "miss_100d_fixed_pct": 76.06,
-      "miss_50d_wor_pct": 86.8,
-      "miss_100d_wor_pct": 74.53
-    },
-    {
       "case": "T6_full_cap6",
       "remaining_copies": 6,
       "pool_total_copies": 732,
