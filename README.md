@@ -28,7 +28,8 @@
 
 - **卡对伴生与个人牌包**　全期 2,530 对达到检验门槛，BH 校正后显著正向绑定为 0 对（双侧另有 1 对负向过线）；6×6 矩阵 21 格中显著偏高为 0 格，整局联合检验加权差 `+0.014 pp`（95% 区间 `[-0.090, +0.107] pp`），显著低于排除 1 人理论预测 `+0.514 pp`（`p = 2.6×10⁻²²`）。
 - **碰牌三选一**　三选一弹窗之间、弹窗与普通商店之间均未检出显著的同轮重合增幅。
-- **末槽与买二追三**　未满百层奇迹下五槽分布均匀，六本末槽与前四槽相差 `+0.05 pp`（95% 区间 `[-0.86, +0.97] pp`，`p = 0.908`），未见显著偏向；买二追三相对出率 `0.8916`（95% 区间 `[0.833, 0.952]`），与自然扣池基线 `0.9338` 相容（`p = 0.172`）。详细分期、敏感性及边界分析见[方法与分期/敏感性说明](docs/AUDIT_AND_SENSITIVITY_NOTES.md)。
+- **末槽与买二追三**　未满百层奇迹下五槽未检出位置差异，六本末槽与前四槽相差 `+0.05 pp`（95% 区间 `[-0.86, +0.97] pp`，`p = 0.908`）；买二追三相对出率 `0.8916`（95% 区间 `[0.833, 0.952]`），未检出超出自然扣池参考 `0.9338` 的额外压低（`p = 0.172`）。详细分期、敏感性及边界分析见[方法与分期/敏感性说明](docs/AUDIT_AND_SENSITIVITY_NOTES.md)。
+- **低置信与空槽人工全核（9,602 槽）**　在冻结 `v3.2` 主表不变的前提下，对全部四张核心表中置信度 `<0.85` 的 **5,537 个槽位**与 **4,065 个非沿用/非 DIY 空槽**完成了 100% 逐图人工复核：`<0.85` 尾部实测准确率装备 **99.93%**（1,393/1,394）、普通商店干员 **99.79%**（3,329/3,336）、三选一碰牌 **99.50%**（803/807），合并 **99.78%**；将全部人工纠偏代入复算后，H1/H2/H3 差值变动均 `< 0.0001 pp`、BH 正向仍为 `0` 对、H4 与装备对照结论零翻转。逐槽人工标注已随附开源，详情见[方法与分期/敏感性说明](docs/AUDIT_AND_SENSITIVITY_NOTES.md)。
 - **与旧版样本量差异**　早期初筛版本曾纳入 1,100+ 段候选录像；v3.2 经过全库独立终极四人模式门禁（剔除非终极、非四人及模式证据不足时段）、改店/干预隔离与跨分 P 去重后，正式主样本锁定为严格可证的 **912 个终极四人干净局段（41,308 页）**，全部提取与拒收轨迹均可在 [extraction_qc_v32.csv](data/extraction_qc_v32.csv) 与[未复核拒收附表](data/unreviewed_qc_rejected/README.md)中逐 P 查证。
 
 ## 文件与连接键
@@ -43,9 +44,11 @@
 | [mode_intervals_v32.csv](data/mode_intervals_v32.csv) | 模式核验时段或缺片占位 | 分 P 加 `mode_segment` 定位，秒数左闭右开。只用允许读取且通过的时段 |
 | [purchase_binding_v32.parquet](data/purchase_binding_v32.parquet) | 购买候选及去向 | `used` 标识全期方案 B 入选，`ts_sec` 是交易时刻。未覆盖来源不可当成零购买 |
 | [later_page_evidence_v32.parquet](data/later_page_evidence_v32.parquet) | 逐页百层敏感性证据 | `strict_witness` 是后页证据，`strict_supported` 是据此补充的早期未知页 |
+| [manual_audit_equip_v32.csv](data/manual_audit_equip_v32.csv) | 装备 `<0.85` 与空槽全量人工核验表（1,756 行） | `clean_roll_id` 关联 `rolls_v32`，含 `bucket / verdict / final_item_*` 逐页真值 |
+| [manual_audit_ops_rewards_v32.csv](data/manual_audit_ops_rewards_v32.csv) | 干员/碰牌 `<0.85` 与空槽全量人工核验表（7,846 行） | `table_source + clean_roll_id + slot_idx / draw_key` 关联主表，含逐槽人工裁定真值 |
 | [未复核拒收附表](data/unreviewed_qc_rejected/) | 台账每次拒收一行，原始表每次提取的每刷一行 | `rejection_id` 关联，`source_row` 为原行号。只看当前拒收用 `selected_rejection=True` |
 
-`patch_era` 区分改版前后，同名或同 ID 干员应按时期查[静态游戏表](data/game_spec/)。同段内用 `true_round_seq` 和 `observed_refresh_seq` 排序，不要把筛掉的页当作连续刷新。[逐对结果与回归输入](results/tables/) 按时期分目录，`zero_*.parquet` 中一行为局段与干员的组合，`rate` 是外部购买率，`excess` 是实际零出现指示量减理论概率。
+`patch_era` 区分改版前后；注意 `draws_v32.parquet` 与 `rewards_v32.parquet` 中的 `op_id` 已做跨版本规范化（优先对齐 `v3_1_1` 同名干员 ID，旧版独有干员加 `v31:` 前缀），若与旧版 `act3autochess-v3_1/chess.json` 关联请按 `op_name` 匹配，勿按 `op_id` 字面直连。同段内用 `true_round_seq` 和 `observed_refresh_seq` 排序，不要把筛掉的页当作连续刷新。[逐对结果与回归输入](results/tables/) 按时期分目录，`zero_*.parquet` 中一行为局段与干员的组合，`rate` 是外部购买率，`excess` 是实际零出现指示量减理论概率。
 
 ## 校验与复算
 
