@@ -1,0 +1,96 @@
+{
+  "version": "3.2",
+  "built_at": "2026-12-13T09:07:27+08:00",
+  "sha256": {
+    "data/draws_v32.parquet": "d10c1d136942c22579ec6e462e897ef3f9621ffce0bcdd9b44b359428718d607",
+    "data/matches_v32.csv": "9ff927143b84785e15f1d72587d5288958065fb63070b4e8af0fdf4750e4a33a",
+    "data/rewards_v32.parquet": "3d18f70ba6193d32f9e27112a8d596d1c8013d004075c23760e132581cf02203",
+    "data/rolls_v32.parquet": "891861f872ed8021657de3f85e927be7f3b17e4ebcffc3cb710dc7e412bc479b",
+    "results/REPORT_v32.md": "c921f94a4bd5fe82f56b751aacdd0068c698944d7a25d8f705ea841ddcf8b508",
+    "results/metrics_v32.json": "aa3c43b78d33e7d55eb067ea0e415ff4394eaaa14fbb315a53cbf56ff72e9622"
+  },
+  "source_manifest_sha256": "df0b8ea2696f07ea619d07af16e33065ac9fd7054526b1a78bfe981f62c373a8",
+  "upstream_appendix_index_sha256": "537606f470b2025aba291b23f4dd4fd7307dade44f33f1c05a56e6b9a702f9a4",
+  "projection_inputs_sha256": {
+    "full_mode_gate_results.parquet": "ed9e25c7e93421f751ff200f49be0b196add78c1bf9c766b1ef4d7ac786e4d95",
+    "sources.csv": "e70926ceabf6b77555567bca225f35484bf3f268f8a340f9108448cb865ea9ce",
+    "receipt_decisions.csv": "75203dbd07121466ec17689a119f42b617a88e70093a1aaebe2d91a18d237ba0",
+    "rescue147.csv": "b8eb99812d6611e07ec6eb3f4524af616d8545ac608aedf1afb090a54f79f471",
+    "lane31_coverage.csv": "92d60153741307da5c9c9194810fbe9162e9dd97dc175188716e44bd406001be",
+    "lane27_sources.csv": "b8493cc336e24cc2ee0e7c51b2744d6e9667c88ee4f5ae2ae8c151c814b40040"
+  },
+  "release_checks": {
+    "parts": 772,
+    "segments": 912,
+    "pages": 41308,
+    "slots": 186369,
+    "rewards": 6299,
+    "mode_mismatch": 0,
+    "unmatched_rewards": 0,
+    "original_rewards_used": 0,
+    "overlap_rejected": 0,
+    "unresolved_gates": 0,
+    "active_gate_checks": 1303,
+    "rescue_admissions": 108,
+    "admitted_rescue_clocks": 7898
+  },
+  "mode_gate": {
+    "parts": 1270,
+    "part_veto": 80,
+    "part_positive": 1045,
+    "pages": {
+      "abyss_4p": 74602,
+      "unverified_mode": 13061,
+      "normal_or_solo": 1530,
+      "hard_non_abyss": 826,
+      "risk_non_abyss": 102
+    },
+    "rewards": {
+      "abyss_4p": 10894,
+      "unverified_mode": 1031,
+      "normal_or_solo": 187,
+      "hard_non_abyss": 85,
+      "risk_non_abyss": 13
+    },
+    "kept_before_screen": 74602,
+    "eligible_rewards": 10894
+  },
+  "rescue147": {
+    "completed": 147,
+    "quality": 130,
+    "selected": 108,
+    "mode_only": 30
+  },
+  "wave2_audit": {
+    "source_sha256": "e7680f4ddeb0ecdbc1e352f6cf47518645207dfdf9ab6f5c2bd0b3778a1da054",
+    "verdict": "FAIL",
+    "P1": [
+      "unchanged_inventory",
+      "candidate_segments_wording"
+    ],
+    "P2_pages": 8,
+    "P2_slots": 40,
+    "stress_only": {
+      "candidates": 285,
+      "parts": 173,
+      "original_pages": 213,
+      "excluded_reopen": 36,
+      "expected_immediate": [
+        1000.68,
+        1018.685
+      ],
+      "expected_extended": [
+        2861.304,
+        2930.38
+      ],
+      "table": [
+        "| 时期及桶 | 即时 RR / 对自然 p | 放宽 RR / 对自然 p | 仅五阶斜率及 95% 区间 |",
+        "|---|---|---|---|",
+        "| 全期 B 加回 | 0.89320 / 0.1851 | 0.94991 / 0.3082 | +3.35224 [0.37770, 4.88011] |",
+        "| 全期不断页加回 | 0.91280 / 0.4982 | 0.95325 / 0.2814 | +5.36784 [0.55091, 7.63075] |",
+        "| 改后 B 加回 | 0.88213 / 0.2560 | 0.93053 / 0.9460 | +2.13249 [−0.74616, 4.64564] |",
+        "| 改后不断页加回 | 0.93612 / 0.9809 | 0.95709 / 0.3960 | +3.12754 [−1.05905, 6.63088] |"
+      ]
+    }
+  }
+}

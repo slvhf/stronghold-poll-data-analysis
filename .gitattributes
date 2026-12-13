@@ -1,0 +1,6 @@
+# Preserve signed bytes, including mixed upstream line endings.
+* -text
+*.parquet binary
+*.csv whitespace=cr-at-eol
+*.md whitespace=cr-at-eol
+*.py whitespace=cr-at-eol

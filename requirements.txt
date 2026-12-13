@@ -1,12 +1,4 @@
-# Core dependencies for reproducing all statistical analyses (scripts/analysis/*)
-numpy>=1.26
-pandas>=2.1
-scipy>=1.11
-pyarrow>=14.0
-
-# Optional dependencies only required if re-running the raw video extraction pipeline (scripts/pipeline/*)
-# yt-dlp
-# opencv-python-headless
-# rapidocr-onnxruntime
-# pillow
-# requests
+numpy==2.4.6
+pandas==2.3.3
+pyarrow==24.0.0
+scipy==1.16.2
